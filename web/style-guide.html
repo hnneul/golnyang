@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이 스타일 가이드</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 이 페이지에서만 쓰는 색 견본 */
+    .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .swatch { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .swatch i { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--ink); flex: none; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="row" style="justify-content: space-between">
+      <button class="icon-btn" aria-label="뒤로">‹</button>
+      <h1 class="title" style="font-size: 18px">스타일 가이드</h1>
+      <span class="tag tag-ink">내 가게</span>
+    </div>
+
+    <h2 class="section">1. 색</h2>
+    <div class="swatches">
+      <div class="swatch"><i style="background: var(--ink)"></i>--ink<br />#34303A</div>
+      <div class="swatch"><i style="background: var(--sub)"></i>--sub<br />#6B6770</div>
+      <div class="swatch"><i style="background: var(--bg)"></i>--bg<br />#F7F5F1</div>
+      <div class="swatch"><i style="background: var(--surface)"></i>--surface<br />#FFFFFF</div>
+      <div class="swatch"><i style="background: var(--muted)"></i>--muted<br />#E7E3DD</div>
+      <div class="swatch"><i style="background: var(--line)"></i>--line<br />#CFCAC3</div>
+    </div>
+
+    <h2 class="section">2. 버튼</h2>
+    <div style="display: grid; gap: 10px">
+      <button class="btn btn-primary btn-block">📷 사진 한 장으로 할인 올리기</button>
+      <button class="btn btn-outline btn-block">가게 위치 보기</button>
+      <div class="row">
+        <button class="btn btn-outline btn-sm">수정</button>
+        <button class="btn btn-outline btn-sm">내리기</button>
+      </div>
+    </div>
+
+    <h2 class="section">3. 배지·태그</h2>
+    <div class="row">
+      <span class="badge-big badge">33%</span>
+      <span class="badge">25%</span>
+      <span class="tag">빵·디저트</span>
+      <span class="tag tag-ink">올라감</span>
+      <span class="tag">예약됨</span>
+      <span class="tag tag-muted">마감</span>
+    </div>
+
+    <h2 class="section">4. 할인 카드</h2>
+    <article class="card deal">
+      <div class="photo-slot">상품 사진</div>
+      <div class="deal-name">갓 구운 소금빵 2+1</div>
+      <div class="deal-row">
+        <span class="badge">33%</span>
+        <span class="deal-price">6,000원</span>
+        <span class="strike">9,000원</span>
+      </div>
+      <div class="deal-row"><span class="tag">⏰ 오늘 18:00까지</span><span class="sub">도보 3분 · 230m</span></div>
+    </article>
+
+    <h2 class="section">5. AI 추천 카드</h2>
+    <section class="card-dark">
+      <span class="chip-white">🐾 AI 추천</span>
+      <p style="margin: 12px 0 0">오늘 언제 올릴까요?</p>
+      <div class="big-time">오늘 17:30</div>
+      <ul style="padding-left: 18px; margin: 12px 0 16px">
+        <li>아라동 빵·디저트 결제가 18시에 가장 많아요</li>
+        <li>오늘은 맑아서 평소처럼 저녁에 손님이 많아요</li>
+        <li>우리 가게 글은 17시 전후에 가장 많이 봤어요</li>
+      </ul>
+      <div style="display: grid; gap: 8px">
+        <button class="btn btn-on-ink btn-block">17:30에 올리기 예약</button>
+        <button class="btn btn-ghost-on-ink btn-block">지금 바로 올리기</button>
+      </div>
+    </section>
+
+    <h2 class="section">6. 막대그래프</h2>
+    <section class="card-plain">
+      <div class="bars">
+        <div class="bar" style="--v: 22"></div>
+        <div class="bar" style="--v: 30"></div>
+        <div class="bar" style="--v: 52"></div>
+        <div class="bar" style="--v: 48"></div>
+        <div class="bar" style="--v: 26"></div>
+        <div class="bar" style="--v: 25"></div>
+        <div class="bar" style="--v: 50"></div>
+        <div class="bar is-top" style="--v: 100" data-label="64"></div>
+        <div class="bar" style="--v: 95"></div>
+        <div class="bar" style="--v: 66"></div>
+        <div class="bar" style="--v: 40"></div>
+        <div class="bar" style="--v: 18"></div>
+      </div>
+      <div class="bar-labels">
+        <span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+        <span>16</span><span class="is-top">17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+      </div>
+      <hr class="divider" />
+      <p class="sub" style="margin: 0">어제 우리 가게 글을 본 횟수 · 17시가 가장 많았어요</p>
+    </section>
+  </main>
+
+  <div class="bottom-bar">
+    <button class="btn btn-primary btn-block">📷 사진 한 장으로 할인 올리기</button>
+  </div>
+</body>
+</html>
