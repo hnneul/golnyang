@@ -1,0 +1,43 @@
+"""stores.json 확인: 필수 칸, 카드 데이터 업종 이름, 기준 위치에서의 거리.
+
+실행: python data/check_stores.py
+"""
+import csv
+import json
+import math
+from pathlib import Path
+
+HERE = Path(__file__).parent
+REQUIRED = ["id", "name", "category", "card_category", "icon", "lat", "lng", "address", "hours", "tone"]
+
+# 손님 위치 고르기 버튼에 쓸 기준점 (지도에서 다시 확인 필요)
+PLACES = {"제주대 정문": (33.4545, 126.5628)}
+
+
+def distance_km(lat1, lng1, lat2, lng2):
+    """두 좌표 사이 거리(km) - 하버사인 공식"""
+    r = 6371
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+stores = json.loads((HERE / "stores.json").read_text(encoding="utf-8"))
+with open(HERE / "ara_card.csv", encoding="utf-8") as f:
+    card_categories = {row["업종명"] for row in csv.DictReader(f)}
+
+ids = set()
+for s in stores:
+    missing = [k for k in REQUIRED if k not in s]
+    assert not missing, f"{s.get('id')}: 빠진 칸 {missing}"
+    assert s["id"] not in ids, f"id 중복: {s['id']}"
+    ids.add(s["id"])
+    assert s["card_category"] in card_categories, f"{s['id']}: 카드 데이터에 없는 업종 '{s['card_category']}'"
+
+name, (lat, lng) = next(iter(PLACES.items()))
+print(f"가게 {len(stores)}곳 확인 완료. {name}에서 거리:")
+for s in sorted(stores, key=lambda s: distance_km(lat, lng, s["lat"], s["lng"])):
+    d = distance_km(lat, lng, s["lat"], s["lng"])
+    print(f"  {s['id']} {s['name']:<10} {s['category']:<6} {d * 1000:>5.0f}m {'(1km 안)' if d <= 1 else '(1km 밖)'}")
