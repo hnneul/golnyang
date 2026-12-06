@@ -77,10 +77,12 @@ PHOTO_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "name": {"type": "string"},
+                    "name_guessed": {"type": "boolean", "description": "라벨을 못 읽어 모습으로 추정한 이름이면 true"},
                     "original_price": PRICE,
                     "sale_price": PRICE,
+                    "count": {"type": ["integer", "null"], "description": "확실히 셀 수 있을 때만, 아니면 null"},
                 },
-                "required": ["name", "original_price", "sale_price"],
+                "required": ["name", "name_guessed", "original_price", "sale_price", "count"],
                 "additionalProperties": False,
             },
         }
@@ -89,10 +91,12 @@ PHOTO_SCHEMA = {
     "additionalProperties": False,
 }
 PHOTO_PROMPT = """가게 사장님이 마감 할인으로 팔 상품 사진을 올렸어요.
-사진에 보이는 판매 상품을 모두 찾아 상품명, 원래 가격, 할인 가격을 적어 주세요.
-- 가격은 사진에 실제로 보이는 숫자만 적고, 안 보이면 null로 두세요. 추측하지 마세요.
-- 할인 표시가 없으면 sale_price는 null이에요.
-- 상품명은 한국어로 짧게 적어 주세요.
+사진에 보이는 판매 상품을 모두 찾아 상품명, 원래 가격, 할인 가격, 개수를 적어 주세요.
+- 같은 상품이 여러 개 있으면 한 줄로 합치세요.
+- count는 하나하나 확실히 셀 수 있을 때만 적으세요. 쌓여 있거나 가려져서 정확히 모르면 대충 세지 말고 null로 두세요.
+- 상품명은 라벨이나 가격표에서 읽은 그대로 한국어로 적으세요. 글씨가 안 읽히면 모습을 보고 추정한 이름(예: "김치")을 적고 name_guessed를 true로 하세요.
+- 가격은 사진에 실제로 보이는 숫자만 원 단위로 적고, 안 보이면 null로 두세요. 추측하지 마세요.
+- sale_price는 취소선, "할인", "마감", "세일" 같은 할인 표시가 있을 때만 적으세요. 세트 가격이나 그냥 적힌 가격은 original_price예요.
 - 판매 상품이 없는 사진이면 items를 빈 목록으로 두세요."""
 
 
