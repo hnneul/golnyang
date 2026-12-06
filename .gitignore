@@ -1,3 +1,5 @@
 .env
 # 원본 카드 소비 CSV (77MB). data/make_ara_csv.py로 아라동만 뽑아 씀
 카드 관광 읍면동 리 월별 통계_*.csv
+.venv/
+__pycache__/
