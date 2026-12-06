@@ -3,6 +3,7 @@
 실행 (golnyang 폴더에서): uvicorn server.app:app --reload
 열기: http://127.0.0.1:8000
 """
+import os
 from pathlib import Path
 
 import anthropic
@@ -13,6 +14,9 @@ from pydantic import BaseModel
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
+# 키가 비어 있으면 첫 요청에서 알 수 없는 TypeError가 나므로 시작할 때 막는다
+if not os.getenv("ANTHROPIC_API_KEY"):
+    raise SystemExit(".env에 ANTHROPIC_API_KEY를 넣어 주세요 (.env.example 참고)")
 
 MODEL = "claude-opus-5-5"
 client = anthropic.Anthropic()
