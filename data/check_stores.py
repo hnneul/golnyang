@@ -10,8 +10,11 @@ from pathlib import Path
 HERE = Path(__file__).parent
 REQUIRED = ["id", "name", "category", "card_category", "icon", "lat", "lng", "address", "hours", "tone"]
 
-# 손님 위치 고르기 버튼에 쓸 기준점 (지도에서 다시 확인 필요)
-PLACES = {"제주대 정문": (33.4545, 126.5628)}
+# 손님 위치 고르기 버튼에 쓸 기준점 (오픈스트리트맵 값, 첫 번째가 지도 중심이자 기본 위치)
+PLACES = {
+    "아라동 중앙로 사거리": (33.47445, 126.5456578),  # 아라동주민센터 아래 큰 사거리 (중앙로 × 아란7길·인다10길)
+    "아라동주민센터": (33.4762712, 126.5449451),
+}
 
 
 def distance_km(lat1, lng1, lat2, lng2):
