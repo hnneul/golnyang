@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이 · 지도 시험 페이지</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 지도 시험 페이지에서만 쓰는 모양 (#24) */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .place-select {
+      min-height: 44px; padding: 0 14px; border: var(--border); border-radius: var(--radius-pill);
+      background: var(--surface); font: inherit; font-weight: 800; color: var(--ink);
+    }
+    .map-box { border: var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); box-shadow: var(--lift); }
+    .map-box svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .pin { cursor: pointer; }
+    .pin .head { stroke: var(--ink); stroke-width: 5; }
+    .pin.near .head { fill: var(--surface); }
+    .pin.far .head { fill: var(--muted); stroke: var(--line-strong); }
+    .pin text { font-weight: 800; font-size: 30px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+    .pin.far text { fill: var(--sub); }
+    .pin.on .head { fill: var(--ink); }
+    .pin.on text { fill: var(--surface); }
+    .near-list { display: grid; gap: 10px; margin-top: 12px; }
+    .near-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; }
+    .near-item.on { outline: 3px solid var(--ink); }
+    .near-item b { display: block; font-size: var(--fs-md); }
+    .count { display: inline-grid; place-items: center; min-width: 32px; height: 32px; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 900; margin: 0 4px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top">
+      <h1 class="title" style="font-size: 20px">골냥이 지도</h1>
+      <select id="place" class="place-select" aria-label="내 위치 고르기"></select>
+    </div>
+
+    <div class="map-box">
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="제주대학교 주변 지도와 가게 위치">
+        <image id="base" href="map/ara_map.svg" />
+        <g id="overlay"></g>
+      </svg>
+    </div>
+
+    <h2 class="section">지금 내 근처 할인 <span class="count" id="count">0</span>곳</h2>
+    <p class="sub" id="hint">반경 1km 안 가게만 보여요. 지도 핀을 누르면 목록에서 표시돼요.</p>
+    <div class="near-list" id="list"></div>
+  </main>
+
+  <script>
+    // 손님 위치 고르기 (GPS 대신 직접 고르기, 첫 번째가 기본)
+    const PLACES = [
+      { name: "제주대 정문", lat: 33.4592796, lng: 126.5611458 },
+      { name: "제주대 후문", lat: 33.4509690, lng: 126.5582456 },
+      { name: "중앙도서관", lat: 33.452696, lng: 126.560939 },
+      { name: "제주대학교입구 정류장", lat: 33.4562670, lng: 126.5517500 },
+    ];
+    const RADIUS_M = 1000;
+    const VIEW_M = 1150; // 내 위치에서 위·아래·좌·우로 보여 줄 거리
+    const SHORT = { "빵·디저트": "빵", "분식": "분식", "카페": "카페", "정육": "고기", "반찬": "반찬", "과일": "과일", "한식": "국밥", "꽃": "꽃", "마트": "마트" };
+
+    let meta, stores = [], selected = null;
+    const $ = (s) => document.querySelector(s);
+    const NS = "http://www.w3.org/2000/svg";
+    const svgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+
+    // 위도·경도 → 지도 그림 위 좌표(m). tools/make_map.py 와 같은 식
+    function toMap(lat, lng) {
+      const c = meta.center;
+      return {
+        x: (lng - c.lng) * Math.cos((c.lat * Math.PI) / 180) * 111320,
+        y: -(lat - c.lat) * 110574,
+      };
+    }
+    // 두 좌표 사이 거리(m) - 하버사인 공식 (data/check_stores.py 와 같음)
+    function distanceM(a, b) {
+      const r = 6371000, rad = (d) => (d * Math.PI) / 180;
+      const dp = rad(b.lat - a.lat), dl = rad(b.lng - a.lng);
+      const h = Math.sin(dp / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dl / 2) ** 2;
+      return 2 * r * Math.asin(Math.sqrt(h));
+    }
+
+    // 고양이 머리 모양 핀 (귀 두 개 + 동그란 얼굴)
+    function catPin(x, y, label) {
+      const g = svgEl("g", { class: "pin", transform: `translate(${x} ${y}) scale(1.8)` });
+      g.append(
+        svgEl("path", { class: "head", d: "M-30 -14 L-26 -52 L-6 -30 Z M30 -14 L26 -52 L6 -30 Z", "stroke-linejoin": "round" }),
+        svgEl("circle", { class: "head", r: 34 }),
+      );
+      const t = svgEl("text", { y: 2 });
+      t.textContent = label;
+      g.append(t);
+      return g;
+    }
+
+    function render() {
+      const place = PLACES[$("#place").selectedIndex];
+      const me = toMap(place.lat, place.lng);
+      $("#map").setAttribute("viewBox", `${me.x - VIEW_M} ${me.y - VIEW_M} ${VIEW_M * 2} ${VIEW_M * 2}`);
+
+      const ov = $("#overlay");
+      ov.replaceChildren();
+      ov.append(svgEl("circle", { cx: me.x, cy: me.y, r: RADIUS_M, fill: "rgba(52,48,58,0.04)", stroke: "#34303A", "stroke-width": 5, "stroke-dasharray": "22 16" }));
+
+      const withD = stores.map((s) => ({ ...s, d: distanceM(place, s) })).sort((a, b) => a.d - b.d);
+      for (const s of [...withD].reverse()) {
+        const p = toMap(s.lat, s.lng);
+        const pin = catPin(p.x, p.y, SHORT[s.category] || s.category.slice(0, 2));
+        pin.classList.add(s.d <= RADIUS_M ? "near" : "far");
+        if (s.id === selected) pin.classList.add("on");
+        pin.addEventListener("click", () => { selected = s.id; render(); });
+        const title = svgEl("title"); title.textContent = `${s.name} · ${Math.round(s.d)}m`;
+        pin.append(title);
+        ov.append(pin);
+      }
+      // 내 위치
+      ov.append(svgEl("circle", { cx: me.x, cy: me.y, r: 42, fill: "#34303A", stroke: "#fff", "stroke-width": 14 }));
+      const meText = svgEl("text", { x: me.x, y: me.y - 70, "text-anchor": "middle", "font-size": 56, "font-weight": 900, fill: "#34303A", stroke: "#F7F5F1", "stroke-width": 10, "paint-order": "stroke" });
+      meText.textContent = "나";
+      ov.append(meText);
+
+      const near = withD.filter((s) => s.d <= RADIUS_M);
+      $("#count").textContent = near.length;
+      $("#list").replaceChildren(...near.map((s) => {
+        const item = document.createElement("article");
+        item.className = "card near-item" + (s.id === selected ? " on" : "");
+        item.innerHTML = `<div><span class="tag">${s.category}</span><b>${s.name}</b><span class="sub">도보 ${Math.max(1, Math.round(s.d / 80))}분 · ${Math.round(s.d)}m</span></div>`;
+        item.addEventListener("click", () => { selected = s.id; render(); });
+        return item;
+      }));
+      if (selected) document.querySelector(".near-item.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    async function start() {
+      $("#place").append(...PLACES.map((p) => new Option(p.name)));
+      $("#place").addEventListener("change", () => { selected = null; render(); });
+      meta = await (await fetch("map/map-meta.json")).json();
+      const [vx, vy, vw, vh] = meta.viewBox;
+      $("#base").setAttribute("x", vx); $("#base").setAttribute("y", vy);
+      $("#base").setAttribute("width", vw); $("#base").setAttribute("height", vh);
+      try {
+        // 지금은 가게 파일을 바로 읽음. 서버가 생기면 /api/nearby 로 바꾼다 (#23)
+        stores = await (await fetch("../data/stores.json")).json();
+      } catch {
+        $("#hint").textContent = "가게 데이터를 못 읽었어요. 저장소 맨 위 폴더에서 python -m http.server 로 열어 주세요.";
+      }
+      render();
+    }
+    start();
+  </script>
+</body>
+</html>

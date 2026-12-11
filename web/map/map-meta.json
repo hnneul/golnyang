@@ -1,0 +1,16 @@
+{
+  "center": {
+    "lat": 33.4592796,
+    "lng": 126.5611458,
+    "name": "제주대학교 정문"
+  },
+  "half_m": 1450,
+  "viewBox": [
+    -1450,
+    -1450,
+    2900,
+    2900
+  ],
+  "how_to": "x = (lng - center.lng) * cos(center.lat) * 111320, y = -(lat - center.lat) * 110574 (단위 m, SVG viewBox 좌표)",
+  "attribution": "© OpenStreetMap contributors"
+}
