@@ -1,10 +1,12 @@
 """골냥이 MCP 서버 (#9): Claude가 부를 도구를 모아 두는 곳.
 
 agent.py가 이 파일을 자식 프로세스로 띄워 stdio로 연결한다. 혼자 실행할 일은 없다.
-뒤에 register_deal, get_spending_pattern 등이 여기에 추가된다.
+뒤에 register_deal 등이 여기에 추가된다.
 """
+import csv
 import json
 import os
+from collections import defaultdict
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
@@ -15,7 +17,9 @@ from mcp.server.mcpserver import MCPServer  # mcp 2.x에서 FastMCP가 MCPServer
 from mcp.server.mcpserver.exceptions import ToolError  # 이걸로 내야 오류 문구가 Claude에게 전달됨
 
 load_dotenv(Path(__file__).parent.parent / ".env")  # 자식 프로세스에는 부모의 환경 변수가 일부만 넘어와서 직접 읽음
-STORES = json.loads((Path(__file__).parent.parent / "data" / "stores.json").read_text(encoding="utf-8"))
+DATA = Path(__file__).parent.parent / "data"
+STORES = json.loads((DATA / "stores.json").read_text(encoding="utf-8"))
+WEEKDAY = json.loads((DATA / "ara_weekday.json").read_text(encoding="utf-8"))  # data/make_weekday.py로 만듦
 
 mcp = MCPServer("golnyang")
 
@@ -25,15 +29,58 @@ DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, m
 SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
 
 
-@mcp.tool()
-def get_store(name: str) -> dict:
-    """가게 이름(일부만 써도 됨)이나 id(s01 등)로 가상 가게 정보를 찾는다.
-    업종, 카드 데이터 업종, 위치, 영업시간, 홍보글 말투가 들어 있다."""
+def find_store(name: str) -> dict:
     for s in STORES:
         if name == s["id"] or name in s["name"]:
             return s
     names = ", ".join(s["name"] for s in STORES)
     raise ToolError(f"'{name}' 가게가 없습니다. 있는 가게: {names}")
+
+
+@mcp.tool()
+def get_store(name: str) -> dict:
+    """가게 이름(일부만 써도 됨)이나 id(s01 등)로 가상 가게 정보를 찾는다.
+    업종, 카드 데이터 업종, 위치, 영업시간, 홍보글 말투가 들어 있다."""
+    return find_store(name)
+
+
+def load_card(months: int = 12) -> tuple[dict, str]:
+    """ara_card.csv → {업종: [0~23시 이용건수]}. 최근 months개월, 도민 + 내국인 관광객만
+    (외국인 관광객은 국적별로 행이 나뉘어 있고 동네 가게 손님과 거리가 멀어서 뺌)"""
+    with open(DATA / "ara_card.csv", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["관광객구분"] in ("도민", "내국인 관광객")]
+    recent = sorted({r["기준연월"] for r in rows})[-months:]
+    counts = defaultdict(lambda: [0] * 24)
+    for r in rows:
+        if r["기준연월"] in recent:
+            counts[r["업종명"]][int(r["시간대"])] += int(r["이용건수"])
+    return dict(counts), f"{recent[0][:4]}-{recent[0][4:]}~{recent[-1][:4]}-{recent[-1][4:]}"
+
+
+CARD, CARD_RANGE = load_card()
+
+
+@mcp.tool()
+def get_spending_pattern(store: str, day: str = "") -> dict:
+    """가게(이름 일부나 id) 업종의 아라동 시간대별 카드 결제 비율(%)과, 그날 요일의 유동인구 배율을 돌려준다.
+    결제 비율은 최근 12개월 도민 + 내국인 관광객 이용건수 기준. day는 YYYY-MM-DD, 비우면 오늘.
+    요일 배율은 1보다 크면 평소보다 동네에 사람이 많은 요일이다."""
+    s = find_store(store)
+    try:
+        d = date.fromisoformat(day) if day else date.today()
+    except ValueError:
+        raise ToolError(f"'{day}'는 날짜 형식이 아닙니다. YYYY-MM-DD로 주세요.")
+    counts = CARD[s["card_category"]]
+    total = sum(counts)
+    hourly = [{"hour": h, "share": round(c / total * 100, 1)} for h, c in enumerate(counts)]
+    wd = "월화수목금토일"[d.weekday()]
+    return {
+        "store": s["name"], "card_category": s["card_category"], "months": CARD_RANGE,
+        "hourly": hourly,
+        "peak_hours": sorted(range(24), key=lambda h: -counts[h])[:3],
+        "weekday": {"date": str(d), "weekday": wd, "factor": WEEKDAY["factor"][wd],
+                    "basis": f"아라동 유동인구 {WEEKDAY['from']}~{WEEKDAY['to']}"},
+    }
 
 
 def sky(code: int | None) -> str | None:
