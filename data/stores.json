@@ -1,193 +1,695 @@
 [
   {
     "id": "s01",
-    "name": "아라 베이커리",
-    "category": "빵·디저트",
+    "name": "골냥스 베이크샵",
+    "category": "빵집",
     "card_category": "음식점업",
     "icon": "bread",
-    "lat": 33.47348,
-    "lng": 126.5488,
-    "address": "제주시 아라동 인다4길 (가상)",
+    "intro": "매일 아침 7시 반, 갓 구운 빵 냄새로 골목을 깨워요",
+    "sells": [
+      "식빵",
+      "소금빵",
+      "크루아상",
+      "조각 케이크"
+    ],
+    "menu": [
+      {
+        "name": "소금빵",
+        "price": 3000,
+        "photo": null
+      },
+      {
+        "name": "우유식빵",
+        "price": 4800,
+        "photo": null
+      },
+      {
+        "name": "크루아상",
+        "price": 3800,
+        "photo": null
+      }
+    ],
+    "lat": 33.47332,
+    "lng": 126.546142,
+    "address": "제주시 아라동 인다12길 15 (가상)",
+    "phone": "064-000-0101",
     "hours": {
-      "open": "09:00",
-      "close": "20:00"
+      "open": "07:30",
+      "close": "21:00",
+      "break": null,
+      "closed_days": [
+        "월"
+      ]
     },
-    "tone": "다정하고 차분한 존댓말. '갓 구운', '따끈한' 같은 말을 자주 씀",
+    "tone": "다정하고 따뜻한 말투",
+    "notices": [
+      {
+        "date": "2026-12-11",
+        "text": "오늘 소금빵 2시에 한 번 더 구워요"
+      },
+      {
+        "date": "2026-12-09",
+        "text": "크리스마스 케이크 예약 받아요 (12/20까지)"
+      },
+      {
+        "date": "2026-12-05",
+        "text": "12월 휴무: 15일(월), 22일(월), 29일(월)"
+      },
+      {
+        "date": "2026-11-28",
+        "text": "우유식빵 가격이 4,500원 → 4,800원으로 올라요"
+      },
+      {
+        "date": "2026-11-20",
+        "text": "빵 봉투 대신 장바구니 가져오시면 200원 빼 드려요"
+      }
+    ],
+    "photo": "img/stores/01_bakery.jpg",
+    "thumb": "img/stores/thumb/01_bakery.jpg",
     "map": {
-      "x": 291.8,
-      "y": 107.3
+      "x": 45.0,
+      "y": 124.9
     }
   },
   {
     "id": "s02",
-    "name": "골목 분식",
-    "category": "분식",
-    "card_category": "음식점업",
-    "icon": "tteokbokki",
-    "lat": 33.47628,
-    "lng": 126.54166,
-    "address": "제주시 아라동 아란3길 (가상)",
+    "name": "골냥 청과",
+    "category": "과일가게",
+    "card_category": "소매업",
+    "icon": "fruit",
+    "intro": "새벽에 골라 온 제철 과일만 팔아요",
+    "sells": [
+      "귤",
+      "한라봉",
+      "사과",
+      "딸기",
+      "수입 과일"
+    ],
+    "menu": [
+      {
+        "name": "하우스 귤 1kg",
+        "price": 5000,
+        "photo": null
+      },
+      {
+        "name": "한라봉 3kg",
+        "price": 25000,
+        "photo": null
+      },
+      {
+        "name": "딸기 500g",
+        "price": 9900,
+        "photo": null
+      }
+    ],
+    "lat": 33.472867,
+    "lng": 126.543719,
+    "address": "제주시 아라동 아란5길 8 (가상)",
+    "phone": "064-000-0102",
     "hours": {
-      "open": "11:00",
-      "close": "21:00"
+      "open": "09:00",
+      "close": "21:00",
+      "break": null,
+      "closed_days": []
     },
-    "tone": "밝고 짧은 반말 섞인 말투, 느낌표를 자주 씀 ('오늘만 이 가격!')",
+    "tone": "시원시원하고 활기찬 말투",
+    "notices": [
+      {
+        "date": "2026-12-10",
+        "text": "한라봉 첫물 들어왔어요! 선물 상자 포장 가능"
+      },
+      {
+        "date": "2026-11-30",
+        "text": "귤 박스 배달은 아라동 안이면 무료예요"
+      }
+    ],
+    "photo": "img/stores/02_fruit.jpg",
+    "thumb": "img/stores/thumb/02_fruit.jpg",
     "map": {
-      "x": -371.2,
-      "y": -202.4
+      "x": -180.0,
+      "y": 175.0
     }
   },
   {
     "id": "s03",
-    "name": "카페 모퉁이",
-    "category": "카페",
-    "card_category": "음식점업",
-    "icon": "coffee",
-    "lat": 33.4725,
-    "lng": 126.54442,
-    "address": "제주시 아라동 아란9길 (가상)",
+    "name": "골냥 정육점",
+    "category": "정육점",
+    "card_category": "소매업",
+    "icon": "meat",
+    "intro": "제주 흑돼지를 매일 아침 직접 손질해요",
+    "sells": [
+      "흑돼지 오겹살",
+      "목살",
+      "한우 국거리",
+      "양념불고기"
+    ],
+    "menu": [
+      {
+        "name": "흑돼지 오겹살 600g",
+        "price": 21000,
+        "photo": null
+      },
+      {
+        "name": "흑돼지 목살 600g",
+        "price": 19000,
+        "photo": null
+      },
+      {
+        "name": "양념불고기 500g",
+        "price": 12000,
+        "photo": null
+      }
+    ],
+    "lat": 33.472641,
+    "lng": 126.548458,
+    "address": "제주시 아라동 인다13길 22 (가상)",
+    "phone": "064-000-0103",
     "hours": {
-      "open": "08:30",
-      "close": "22:00"
+      "open": "10:00",
+      "close": "20:00",
+      "break": null,
+      "closed_days": [
+        "일"
+      ]
     },
-    "tone": "감성적인 존댓말, 날씨·시간 이야기로 시작 ('비 오는 오후엔')",
+    "tone": "믿음직한 사장님 말투",
+    "notices": [
+      {
+        "date": "2026-12-10",
+        "text": "매주 수요일은 흑돼지 10% 할인"
+      },
+      {
+        "date": "2026-12-03",
+        "text": "연말 고기 선물 세트 예약 받아요"
+      },
+      {
+        "date": "2026-11-25",
+        "text": "한우 국거리 매일 오전 10시에 들어와요"
+      }
+    ],
+    "photo": "img/stores/03_butcher.jpg",
+    "thumb": "img/stores/thumb/03_butcher.jpg",
     "map": {
-      "x": -114.9,
-      "y": 215.6
+      "x": 260.0,
+      "y": 200.0
     }
   },
   {
     "id": "s04",
-    "name": "아라 정육점",
-    "category": "정육",
+    "name": "골냥 마트 아라점",
+    "category": "마트",
     "card_category": "소매업",
-    "icon": "meat",
-    "lat": 33.47177,
-    "lng": 126.53861,
-    "address": "제주시 아라동 아란서길 (가상)",
+    "icon": "cart",
+    "intro": "생필품부터 간식까지, 밤늦게까지 여는 동네 마트",
+    "sells": [
+      "생필품",
+      "라면",
+      "음료",
+      "과자",
+      "채소",
+      "계란"
+    ],
+    "menu": [
+      {
+        "name": "삼다수 2L 6병",
+        "price": 5500,
+        "photo": null
+      },
+      {
+        "name": "라면 5개입",
+        "price": 4200,
+        "photo": null
+      },
+      {
+        "name": "계란 30구",
+        "price": 7900,
+        "photo": null
+      }
+    ],
+    "lat": 33.470878,
+    "lng": 126.544096,
+    "address": "제주시 아라동 아란14길 31 (가상)",
+    "phone": "064-000-0104",
     "hours": {
-      "open": "10:00",
-      "close": "20:00"
+      "open": "08:00",
+      "close": "23:00",
+      "break": null,
+      "closed_days": []
     },
-    "tone": "믿음 주는 존댓말, 원산지·부위를 꼭 적음",
+    "tone": "깔끔한 안내 말투",
+    "notices": [
+      {
+        "date": "2026-12-01",
+        "text": "2만 원 이상 사면 아라동 안 무료 배달"
+      }
+    ],
+    "photo": "img/stores/04_mart.jpg",
+    "thumb": "img/stores/thumb/04_mart.jpg",
     "map": {
-      "x": -654.4,
-      "y": 296.3
+      "x": -145.0,
+      "y": 395.0
     }
   },
   {
     "id": "s05",
-    "name": "반찬가게 엄마손",
-    "category": "반찬",
-    "card_category": "소매업",
-    "icon": "side_dish",
-    "lat": 33.47798,
-    "lng": 126.55084,
-    "address": "제주시 아라동 아봉로 (가상)",
+    "name": "카페 골목길",
+    "category": "카페",
+    "card_category": "음식점업",
+    "icon": "coffee",
+    "intro": "골목 모퉁이에 숨은 조용한 카페",
+    "sells": [
+      "커피",
+      "제주 말차 라떼",
+      "수제 쿠키",
+      "케이크"
+    ],
+    "menu": [
+      {
+        "name": "아메리카노",
+        "price": 4000,
+        "photo": null
+      },
+      {
+        "name": "제주 말차 라떼",
+        "price": 5500,
+        "photo": null
+      },
+      {
+        "name": "당근 케이크",
+        "price": 6000,
+        "photo": null
+      }
+    ],
+    "lat": 33.474902,
+    "lng": 126.542158,
+    "address": "제주시 아라동 아란6길 12 (가상)",
+    "phone": "064-000-0105",
     "hours": {
-      "open": "09:00",
-      "close": "19:30"
+      "open": "10:00",
+      "close": "22:00",
+      "break": null,
+      "closed_days": [
+        "화"
+      ]
     },
-    "tone": "엄마 같은 다정한 말투 ('오늘 저녁 반찬 걱정 마세요~')",
+    "tone": "감성적인 말투",
+    "notices": [
+      {
+        "date": "2026-12-11",
+        "text": "12월 한정 귤 에이드 나왔어요"
+      },
+      {
+        "date": "2026-12-08",
+        "text": "콘센트 자리 늘렸어요, 공부하러 오세요"
+      },
+      {
+        "date": "2026-12-02",
+        "text": "12/24·25는 저녁 8시까지만 열어요"
+      },
+      {
+        "date": "2026-11-22",
+        "text": "텀블러 가져오시면 500원 할인"
+      }
+    ],
+    "photo": "img/stores/05_cafe.jpg",
+    "thumb": "img/stores/thumb/05_cafe.jpg",
     "map": {
-      "x": 481.2,
-      "y": -390.3
+      "x": -325.0,
+      "y": -50.0
     }
   },
   {
     "id": "s06",
-    "name": "새벽 청과",
-    "category": "과일",
+    "name": "골냥옷장",
+    "category": "옷가게",
     "card_category": "소매업",
-    "icon": "fruit",
-    "lat": 33.46807,
-    "lng": 126.55016,
-    "address": "제주시 아라동 (가상)",
+    "icon": "shirt",
+    "intro": "매일 꺼내 입고 싶은 데일리 옷",
+    "sells": [
+      "니트",
+      "셔츠",
+      "원피스",
+      "가방"
+    ],
+    "menu": [
+      {
+        "name": "케이블 니트",
+        "price": 39000,
+        "photo": null
+      },
+      {
+        "name": "린넨 셔츠",
+        "price": 32000,
+        "photo": null
+      },
+      {
+        "name": "캔버스 가방",
+        "price": 25000,
+        "photo": null
+      }
+    ],
+    "lat": 33.473817,
+    "lng": 126.544473,
+    "address": "제주시 아라동 아란5길 21 (가상)",
+    "phone": "064-000-0106",
     "hours": {
-      "open": "07:00",
-      "close": "21:00"
+      "open": "11:00",
+      "close": "21:00",
+      "break": null,
+      "closed_days": [
+        "수"
+      ]
     },
-    "tone": "시원시원한 말투, 산지·당도를 강조 ('서귀포에서 오늘 아침에 온')",
+    "tone": "친근한 언니 말투",
+    "notices": [
+      {
+        "date": "2026-12-09",
+        "text": "겨울 니트 신상 들어왔어요"
+      },
+      {
+        "date": "2026-11-27",
+        "text": "교환·환불은 구매 후 7일 안에 가능해요"
+      }
+    ],
+    "photo": "img/stores/06_clothing.jpg",
+    "thumb": "img/stores/thumb/06_clothing.jpg",
     "map": {
-      "x": 418.1,
-      "y": 705.5
+      "x": -110.0,
+      "y": 70.0
     }
   },
   {
     "id": "s07",
-    "name": "골냥 김밥",
-    "category": "분식",
-    "card_category": "음식점업",
-    "icon": "gimbap",
-    "lat": 33.47546,
-    "lng": 126.54585,
-    "address": "제주시 아라동 인다9길 (가상)",
+    "name": "골목 타로",
+    "category": "타로가게",
+    "card_category": "기타서비스업",
+    "icon": "tarot",
+    "intro": "따뜻한 차 한 잔과 함께 듣는 타로 상담",
+    "sells": [
+      "타로 상담",
+      "연애운",
+      "신년운세"
+    ],
+    "menu": [
+      {
+        "name": "기본 3장",
+        "price": 10000,
+        "photo": null
+      },
+      {
+        "name": "연애운",
+        "price": 15000,
+        "photo": null
+      },
+      {
+        "name": "2027 신년운세",
+        "price": 25000,
+        "photo": null
+      }
+    ],
+    "lat": 33.473862,
+    "lng": 126.551204,
+    "address": "제주시 아라동 인다11길 9 (가상)",
+    "phone": "064-000-0107",
     "hours": {
-      "open": "07:30",
-      "close": "20:00"
+      "open": "13:00",
+      "close": "22:00",
+      "break": null,
+      "closed_days": [
+        "월"
+      ]
     },
-    "tone": "부지런하고 친근한 존댓말, 학생을 자주 부름 ('시험 기간 든든하게')",
+    "tone": "신비롭고 차분한 말투",
+    "notices": [
+      {
+        "date": "2026-12-06",
+        "text": "2027 신년운세 예약 받아요"
+      }
+    ],
+    "photo": "img/stores/07_tarot.jpg",
+    "thumb": "img/stores/thumb/07_tarot.jpg",
     "map": {
-      "x": 17.8,
-      "y": -111.7
+      "x": 515.0,
+      "y": 65.0
     }
   },
   {
     "id": "s08",
-    "name": "한라 국밥",
-    "category": "한식",
-    "card_category": "음식점업",
-    "icon": "soup",
-    "lat": 33.46523,
-    "lng": 126.54875,
-    "address": "제주시 아라동 (가상)",
+    "name": "냥냥 소품점",
+    "category": "소품가게",
+    "card_category": "소매업",
+    "icon": "gift",
+    "intro": "고양이를 닮은 귀여운 소품이 가득해요",
+    "sells": [
+      "인형",
+      "키링",
+      "문구",
+      "에코백"
+    ],
+    "menu": [
+      {
+        "name": "고양이 키링",
+        "price": 6000,
+        "photo": null
+      },
+      {
+        "name": "고양이 인형(중)",
+        "price": 18000,
+        "photo": null
+      },
+      {
+        "name": "에코백",
+        "price": 15000,
+        "photo": null
+      }
+    ],
+    "lat": 33.468572,
+    "lng": 126.54555,
+    "address": "제주시 아라동 아란13길 5 (가상)",
+    "phone": "064-000-0108",
     "hours": {
-      "open": "10:30",
-      "close": "21:30"
+      "open": "11:00",
+      "close": "20:00",
+      "break": null,
+      "closed_days": [
+        "목"
+      ]
     },
-    "tone": "푸근한 아저씨 말투, 양과 온기를 강조 ('국물 넉넉히')",
-    "note": "1km 밖 가게 (반경 걸러내기 시연용)",
+    "tone": "귀엽고 발랄한 말투",
+    "notices": [
+      {
+        "date": "2026-12-10",
+        "text": "크리스마스 선물 포장 무료예요"
+      },
+      {
+        "date": "2026-12-04",
+        "text": "고양이 인형 새 색깔(치즈냥) 들어왔어요"
+      },
+      {
+        "date": "2026-11-26",
+        "text": "키링 3개 사면 1개 더 드려요"
+      }
+    ],
+    "photo": "img/stores/08_goods.jpg",
+    "thumb": "img/stores/thumb/08_goods.jpg",
     "map": {
-      "x": 287.1,
-      "y": 1019.5
+      "x": -10.0,
+      "y": 650.0
     }
   },
   {
     "id": "s09",
-    "name": "꽃담 꽃집",
-    "category": "꽃",
-    "card_category": "소매업",
-    "icon": "flower",
-    "lat": 33.47908,
-    "lng": 126.54653,
-    "address": "제주시 아라동 (가상)",
+    "name": "비스트로 골목 아라",
+    "category": "레스토랑",
+    "card_category": "음식점업",
+    "icon": "fork",
+    "intro": "제주 재료로 만드는 작은 양식당",
+    "sells": [
+      "파스타",
+      "리조또",
+      "스테이크",
+      "와인"
+    ],
+    "menu": [
+      {
+        "name": "흑돼지 크림 파스타",
+        "price": 17000,
+        "photo": null
+      },
+      {
+        "name": "딱새우 리조또",
+        "price": 19000,
+        "photo": null
+      },
+      {
+        "name": "채끝 스테이크",
+        "price": 32000,
+        "photo": null
+      }
+    ],
+    "lat": 33.475671,
+    "lng": 126.548242,
+    "address": "제주시 아라동 인다5길 14 (가상)",
+    "phone": "064-000-0109",
     "hours": {
-      "open": "10:00",
-      "close": "20:00"
+      "open": "11:30",
+      "close": "22:00",
+      "break": {
+        "start": "15:00",
+        "end": "17:00"
+      },
+      "closed_days": [
+        "월"
+      ]
     },
-    "tone": "부드럽고 예쁜 말투, 선물·기념일 이야기",
+    "tone": "정중하고 우아한 말투",
+    "notices": [
+      {
+        "date": "2026-12-07",
+        "text": "연말 코스 예약 받아요 (4인 이상)"
+      },
+      {
+        "date": "2026-11-29",
+        "text": "점심 세트(파스타+음료) 시작했어요"
+      }
+    ],
+    "photo": "img/stores/09_restaurant.jpg",
+    "thumb": "img/stores/thumb/09_restaurant.jpg",
     "map": {
-      "x": 81.0,
-      "y": -512.0
+      "x": 240.0,
+      "y": -135.0
     }
   },
   {
     "id": "s10",
-    "name": "동네 마트 아라점",
-    "category": "마트",
-    "card_category": "소매업",
-    "icon": "mart",
-    "lat": 33.47763,
-    "lng": 126.53654,
-    "address": "제주시 아라동 아연로 (가상)",
+    "name": "고양이반점",
+    "category": "중국집",
+    "card_category": "음식점업",
+    "icon": "noodle",
+    "intro": "30년 손맛 그대로, 동네 중국집",
+    "sells": [
+      "짜장면",
+      "짬뽕",
+      "탕수육",
+      "볶음밥"
+    ],
+    "menu": [
+      {
+        "name": "짜장면",
+        "price": 7000,
+        "photo": null
+      },
+      {
+        "name": "짬뽕",
+        "price": 8500,
+        "photo": null
+      },
+      {
+        "name": "탕수육(소)",
+        "price": 16000,
+        "photo": null
+      }
+    ],
+    "lat": 33.476304,
+    "lng": 126.534727,
+    "address": "제주시 아라동 아연로 140 (가상)",
+    "phone": "064-000-0110",
     "hours": {
-      "open": "08:00",
-      "close": "23:00"
+      "open": "11:00",
+      "close": "21:00",
+      "break": {
+        "start": "15:00",
+        "end": "16:30"
+      },
+      "closed_days": [
+        "일"
+      ]
     },
-    "tone": "정보 위주의 깔끔한 말투, 가격과 수량을 먼저 ('두부 1+1, 오늘 20시까지')",
+    "tone": "구수한 사장님 말투",
+    "notices": [
+      {
+        "date": "2026-12-01",
+        "text": "아라동 전 지역 배달돼요"
+      }
+    ],
+    "photo": "img/stores/10_chinese.jpg",
+    "thumb": "img/stores/thumb/10_chinese.jpg",
     "map": {
-      "x": -846.6,
-      "y": -351.6
+      "x": -1015.0,
+      "y": -205.0
+    }
+  },
+  {
+    "id": "s11",
+    "name": "골목 분식",
+    "category": "분식집",
+    "card_category": "음식점업",
+    "icon": "tteokbokki",
+    "intro": "학교 끝나고 들르던 바로 그 맛",
+    "sells": [
+      "떡볶이",
+      "김밥",
+      "라면",
+      "튀김",
+      "순대"
+    ],
+    "menu": [
+      {
+        "name": "떡볶이",
+        "price": 4500,
+        "photo": null
+      },
+      {
+        "name": "김밥",
+        "price": 3500,
+        "photo": null
+      },
+      {
+        "name": "라볶이",
+        "price": 6000,
+        "photo": null
+      }
+    ],
+    "lat": 33.47237,
+    "lng": 126.551904,
+    "address": "제주시 아라동 인다13길 48 (가상)",
+    "phone": "064-000-0111",
+    "hours": {
+      "open": "10:30",
+      "close": "21:30",
+      "break": null,
+      "closed_days": [
+        "일"
+      ]
+    },
+    "tone": "수다스럽고 정겨운 말투",
+    "notices": [
+      {
+        "date": "2026-12-11",
+        "text": "오후 3~5시 튀김 1+1"
+      },
+      {
+        "date": "2026-12-09",
+        "text": "기말고사 기간 학생증 보여주면 김밥 500원 할인"
+      },
+      {
+        "date": "2026-12-05",
+        "text": "라볶이 맵기 고를 수 있어요 (순한맛/보통/매운맛)"
+      },
+      {
+        "date": "2026-11-30",
+        "text": "순대 다시 팔아요"
+      },
+      {
+        "date": "2026-11-24",
+        "text": "12/1부터 일요일은 쉬어요"
+      }
+    ],
+    "photo": "img/stores/11_bunsik.jpg",
+    "thumb": "img/stores/thumb/11_bunsik.jpg",
+    "map": {
+      "x": 580.0,
+      "y": 230.0
     }
   }
 ]
