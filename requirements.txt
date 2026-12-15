@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+anthropic>=2.16
+python-dotenv

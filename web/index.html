@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <h1 class="title">골냥이 서버 연결 확인</h1>
+    <p class="sub">버튼을 누르면 Claude에게 "안녕"을 보내요.</p>
+    <button id="hello" class="btn btn-primary btn-block">Claude에게 인사하기</button>
+    <section class="card-plain" style="margin-top: 16px">
+      <p id="reply" style="margin: 0; white-space: pre-wrap">아직 보낸 말이 없어요.</p>
+    </section>
+  </main>
+  <script>
+    const btn = document.getElementById("hello");
+    const out = document.getElementById("reply");
+    btn.onclick = async () => {
+      btn.disabled = true;
+      out.textContent = "답을 기다리는 중...";
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: "안녕" }),
+        });
+        const data = await res.json();
+        out.textContent = res.ok ? data.reply : "오류: " + data.detail;
+      } catch (e) {
+        out.textContent = "서버에 연결할 수 없어요: " + e;
+      }
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>
