@@ -8,7 +8,9 @@ import math
 from pathlib import Path
 
 HERE = Path(__file__).parent
-REQUIRED = ["id", "name", "category", "card_category", "icon", "lat", "lng", "address", "hours", "tone"]
+REQUIRED = ["id", "name", "category", "card_category", "icon", "intro", "sells", "menu", "lat", "lng",
+            "address", "phone", "hours", "tone", "notices", "photo", "thumb", "map"]
+WEB = HERE.parent / "web"
 
 # 손님 위치 고르기 버튼에 쓸 기준점 (오픈스트리트맵 값, 첫 번째가 지도 중심이자 기본 위치)
 PLACES = {
@@ -38,9 +40,11 @@ for s in stores:
     assert s["id"] not in ids, f"id 중복: {s['id']}"
     ids.add(s["id"])
     assert s["card_category"] in card_categories, f"{s['id']}: 카드 데이터에 없는 업종 '{s['card_category']}'"
+    for key in ("photo", "thumb"):
+        assert (WEB / s[key]).exists(), f"{s['id']}: 사진 파일 없음 web/{s[key]}"
 
 name, (lat, lng) = next(iter(PLACES.items()))
 print(f"가게 {len(stores)}곳 확인 완료. {name}에서 거리:")
 for s in sorted(stores, key=lambda s: distance_km(lat, lng, s["lat"], s["lng"])):
     d = distance_km(lat, lng, s["lat"], s["lng"])
-    print(f"  {s['id']} {s['name']:<10} {s['category']:<6} {d * 1000:>5.0f}m {'(1km 안)' if d <= 1 else '(1km 밖)'}")
+    print(f"  {s['id']} {s['name']:<10} {s['category']:<5} 공지 {len(s['notices'])}개 {d * 1000:>5.0f}m {'(1km 안)' if d <= 1 else '(1km 밖)'}")
