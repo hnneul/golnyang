@@ -130,6 +130,13 @@ def photo(req: PhotoRequest):
     return json.loads(text_of(res))
 
 
+@app.get("/api/stores")
+def stores_list():
+    """사장님 화면(#14)에서 쓸 가게 목록. 로그인 대신 데모용으로 가게를 고를 때 쓴다."""
+    from server.mcp_server import STORES
+    return [{k: s[k] for k in ("id", "name", "category", "card_category", "intro", "address", "tone")} for s in STORES]
+
+
 @app.get("/api/places")
 def places():
     """손님이 고를 수 있는 위치 (화면의 위치 선택 버튼)"""
