@@ -2,14 +2,18 @@
 
 agent.py가 이 파일을 자식 프로세스로 띄워 stdio로 연결한다. 혼자 실행할 일은 없다.
 뒤에 register_deal 등이 여기에 추가된다.
+도구: get_store, get_spending_pattern, get_weather, find_nearby_deals(#23), get_view_stats(#20)
 """
 import csv
+import hashlib
 import json
+import math
 import os
+import random
 from collections import defaultdict
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,10 +24,16 @@ load_dotenv(Path(__file__).parent.parent / ".env")  # 자식 프로세스에는 
 DATA = Path(__file__).parent.parent / "data"
 STORES = json.loads((DATA / "stores.json").read_text(encoding="utf-8"))
 WEEKDAY = json.loads((DATA / "ara_weekday.json").read_text(encoding="utf-8"))  # data/make_weekday.py로 만듦
+DEALS_FILE = DATA / "deals.json"  # 할인 목록. register_deal(#12)도 이 파일에 쓴다
 
 mcp = MCPServer("golnyang")
 
 ARADONG = (33.4745, 126.5457)  # 아라동 중앙로 사거리 (지도 중심, PR #57)
+# 손님 위치로 고를 수 있는 곳 (data/check_stores.py의 PLACES와 같음)
+PLACES = {
+    "아라동 중앙로 사거리": (33.47445, 126.5456578),
+    "아라동주민센터": (33.4762712, 126.5449451),
+}
 # 시연용: .env에 DEMO_WEATHER=clear 또는 rain을 넣으면 실제 예보 대신 그 날씨로 고정
 DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
 SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
@@ -123,6 +133,85 @@ def get_weather(day: str = "") -> dict:
             h["temperature_2m"], h["precipitation"], h["precipitation_probability"], h["weather_code"]))
     ]
     return {"date": str(d), "place": "아라동", "hourly": hours}
+
+
+def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """두 위도·경도 사이 거리(m), 하버사인 공식"""
+    lat1, lng1, lat2, lng2 = map(math.radians, (*a, *b))
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+def parse_time(at: str) -> datetime:
+    try:
+        return datetime.fromisoformat(at) if at else datetime.now()
+    except ValueError:
+        raise ToolError(f"'{at}'는 시각 형식이 아닙니다. YYYY-MM-DDTHH:MM으로 주세요.")
+
+
+@mcp.tool()
+def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "") -> dict:
+    """손님 위치에서 반경 안에 있는 가게의, 지금 진행 중인 할인을 가까운 순으로 돌려준다.
+    할인은 start~end 기간 안이어야 하고, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
+    place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
+    far_count는 진행 중이지만 반경 밖이라 뺀 할인 수다."""
+    if place not in PLACES:
+        raise ToolError(f"'{place}'는 모르는 위치입니다. 고를 수 있는 곳: {', '.join(PLACES)}")
+    here, now = PLACES[place], parse_time(at)
+    stores = {s["id"]: s for s in STORES}
+    deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
+    near, far = [], 0
+    for d in deals:
+        if not datetime.fromisoformat(d["start"]) <= now <= datetime.fromisoformat(d["end"]):
+            continue  # 아직 시작 안 했거나 끝난 할인
+        if "hours" in d:  # 매일 정해진 시간에만 하는 할인 ("15:00-18:00")
+            open_, close = d["hours"].split("-")
+            if not open_ <= now.strftime("%H:%M") <= close:
+                continue
+        s = stores.get(d["store_id"])
+        if s is None:
+            continue
+        dist = round(distance_m(here, (s["lat"], s["lng"])))
+        if dist > radius_m:
+            far += 1
+            continue
+        near.append({
+            **d, "discount": round((1 - d["sale_price"] / d["price"]) * 100),
+            "store": s["name"], "category": s["category"], "distance_m": dist,
+            "address": s["address"], "thumb": s.get("thumb"), "map": s.get("map"),
+        })
+    near.sort(key=lambda x: x["distance_m"])
+    return {"place": place, "radius_m": radius_m, "at": now.isoformat(timespec="minutes"),
+            "count": len(near), "far_count": far, "deals": near}
+
+
+# 앱 화면을 여는 사람이 많은 시간 (점심 쉬는 시간, 퇴근길, 자기 전). 하루 합 100
+APP_USAGE = [1, 0.5, 0.3, 0.2, 0.2, 0.4, 1, 2.5, 4, 3.5, 3.5, 5, 7.5, 6, 4, 4, 4.5, 6, 8, 7.5, 7, 7, 5, 2.4]
+
+
+@mcp.tool()
+def get_view_stats(store: str, day: str = "") -> dict:
+    """가게 할인 글이 시간대별로 몇 번 조회됐는지 돌려준다 (시연용 가짜 기록, #25에서 진짜 기록으로 바꿈).
+    규칙: 앱 사용이 많은 시간 × 그 업종 손님이 결제하기 1시간 전 시간대가 많이 보이고,
+    중심에서 먼 가게일수록, 사람이 적은 요일일수록 조회가 줄어든다. day는 YYYY-MM-DD, 비우면 오늘."""
+    s = find_store(store)
+    try:
+        d = date.fromisoformat(day) if day else date.today()
+    except ValueError:
+        raise ToolError(f"'{day}'는 날짜 형식이 아닙니다. YYYY-MM-DD로 주세요.")
+    card = CARD[s["card_category"]]
+    card_total = sum(card)
+    # 결제 1시간 전에 할인을 찾아본다고 보고 카드 비율을 한 칸 앞으로 당김
+    weight = [0.5 * APP_USAGE[h] / 100 + 0.5 * card[(h + 1) % 24] / card_total for h in range(24)]
+    dist = distance_m(PLACES["아라동 중앙로 사거리"], (s["lat"], s["lng"]))
+    day_total = 300 * max(0.2, 1 - dist / 1500) * WEEKDAY["factor"]["월화수목금토일"[d.weekday()]]
+    rng = random.Random(hashlib.md5(f"{s['id']}{d}".encode()).hexdigest())  # 같은 가게·날짜면 늘 같은 값
+    views = [round(day_total * w * rng.uniform(0.85, 1.15)) for w in weight]
+    return {
+        "store": s["name"], "date": str(d), "fake": True,
+        "hourly": [{"hour": h, "views": v} for h, v in enumerate(views)],
+        "total": sum(views), "peak_hours": sorted(range(24), key=lambda h: -views[h])[:3],
+    }
 
 
 if __name__ == "__main__":
