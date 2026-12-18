@@ -2,7 +2,7 @@
 
 agent.py가 이 파일을 자식 프로세스로 띄워 stdio로 연결한다. 혼자 실행할 일은 없다.
 뒤에 register_deal 등이 여기에 추가된다.
-도구: get_store, get_spending_pattern, get_weather, find_nearby_deals(#23), get_view_stats(#20)
+도구: get_store, get_spending_pattern, get_weather, find_nearby_deals(#23), get_view_stats(#20), register_deal(#12)
 """
 import csv
 import hashlib
@@ -162,8 +162,9 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
     deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
     near, far = [], 0
     for d in deals:
-        if not datetime.fromisoformat(d["start"]) <= now <= datetime.fromisoformat(d["end"]):
-            continue  # 아직 시작 안 했거나 끝난 할인
+        # 예약(publish_at)이 있으면 그 시각부터 보인다. 없으면 할인 시작 시각부터
+        if not datetime.fromisoformat(d.get("publish_at", d["start"])) <= now <= datetime.fromisoformat(d["end"]):
+            continue  # 아직 안 올라왔거나 끝난 할인
         if "hours" in d:  # 매일 정해진 시간에만 하는 할인 ("15:00-18:00")
             open_, close = d["hours"].split("-")
             if not open_ <= now.strftime("%H:%M") <= close:
@@ -212,6 +213,47 @@ def get_view_stats(store: str, day: str = "") -> dict:
         "hourly": [{"hour": h, "views": v} for h, v in enumerate(views)],
         "total": sum(views), "peak_hours": sorted(range(24), key=lambda h: -views[h])[:3],
     }
+
+
+def at_time(d: date, hhmm: str, what: str) -> datetime:
+    try:
+        return datetime.combine(d, datetime.strptime(hhmm, "%H:%M").time())
+    except ValueError:
+        raise ToolError(f"{what} '{hhmm}'는 시각 형식이 아닙니다. HH:MM으로 주세요.")
+
+
+@mcp.tool()
+def register_deal(store: str, item: str, price: int, sale_price: int, start: str, end: str,
+                  publish_at: str = "", day: str = "", note: str = "", copy: str = "") -> dict:
+    """사장님 할인을 저장한다. 저장하면 find_nearby_deals로 손님 목록에 보인다.
+    start·end는 그날 할인 시간(HH:MM), day는 YYYY-MM-DD(비우면 오늘).
+    publish_at(HH:MM)은 손님 화면에 올라가는 시각(예약)이고, 비우면 바로 올라간다.
+    copy는 홍보 문구, note는 짧은 설명."""
+    s = find_store(store)
+    try:
+        d = date.fromisoformat(day) if day else date.today()
+    except ValueError:
+        raise ToolError(f"'{day}'는 날짜 형식이 아닙니다. YYYY-MM-DD로 주세요.")
+    t0, t1 = at_time(d, start, "시작"), at_time(d, end, "마감")
+    if t0 >= t1:
+        raise ToolError(f"마감({end})이 시작({start})보다 늦어야 합니다.")
+    if not 0 < sale_price < price:
+        raise ToolError(f"할인가({sale_price}원)는 0원보다 크고 원래 가격({price}원)보다 낮아야 합니다.")
+    pub = at_time(d, publish_at, "올릴 시각") if publish_at else datetime.now()
+    if pub >= t1:
+        raise ToolError(f"올릴 시각({pub:%H:%M})이 마감({end})보다 앞이어야 합니다.")
+
+    deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
+    # ponytail: 읽고-쓰기 사이 잠금 없음. 시연은 사장님 한 명이라 괜찮고, 동시에 여럿 올리면 DB로
+    deal = {"id": f"d{max((int(x['id'][1:]) for x in deals), default=0) + 1:02d}", "store_id": s["id"],
+            "item": item, "price": price, "sale_price": sale_price,
+            "start": t0.isoformat(timespec="minutes"), "end": t1.isoformat(timespec="minutes"),
+            "publish_at": pub.isoformat(timespec="minutes"), "note": note, "copy": copy}
+    deals.append(deal)
+    # 한 줄에 할인 하나씩 (data/deals.json 모양 유지, git diff 보기 쉽게)
+    DEALS_FILE.write_text("[\n" + ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals) + "\n]\n",
+                          encoding="utf-8")
+    return deal
 
 
 if __name__ == "__main__":
