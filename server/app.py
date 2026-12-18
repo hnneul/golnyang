@@ -8,6 +8,7 @@ import base64
 import binascii
 import json
 import os
+from datetime import date
 from pathlib import Path
 
 import anthropic
@@ -17,7 +18,8 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from server.mcp_server import register_deal
+from server import agent
+from server.mcp_server import find_store, get_spending_pattern, register_deal
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -153,6 +155,69 @@ def post_deal(req: DealRequest):
                              publish_at=req.publish_at, copy=req.copy_text)
     except ToolError as e:
         raise HTTPException(400, str(e))
+
+
+RECOMMEND_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "best_time": {"type": "string", "description": "HH:MM, 30분 단위"},
+        "reason": {"type": "array", "items": {"type": "string"}, "description": "세 줄"},
+    },
+    "required": ["best_time", "reason"],
+    "additionalProperties": False,
+}
+RECOMMEND_TOOLS = {"get_spending_pattern", "get_weather", "find_nearby_deals", "get_view_stats"}
+RECOMMEND_PROMPT = """오늘은 {today}({today_wd})입니다. 사장님 가게는 {name}({category})이고,
+영업 {open}~{close}{brk}, 휴무 {closed}입니다.
+{day}({wd})에 할인 글을 손님 화면에 올릴 가장 좋은 시각 하나를 골라 주세요.
+
+- get_spending_pattern(store="{id}", day="{day}")과 get_weather(day="{day}")를 꼭 부르세요.
+- find_nearby_deals(at="{day}T15:00"), (at="{day}T18:00")처럼 시각을 바꿔 불러 주변 가게 할인 시간을 보세요.
+- 골목 조율: 밥집(레스토랑, 중국집, 분식집)과 빵집은 서로 돕는 사이라 할인 시간을 맞추고
+  (밥 먹으러 나온 손님이 빵도 사 가게), 빵집과 카페는 손님을 나눠 갖는 사이라 시간을 엇갈리게 하세요.
+- 손님은 결제하기 1시간쯤 전에 할인을 찾아봅니다. 비 예보가 있으면 그 시간대 걸어 다니는 손님이 줄어요.
+- get_view_stats는 시연용 가짜 조회 기록이니 참고로만 쓰세요.
+- 영업시간 안에서 HH:00 또는 HH:30으로 고르세요.
+- reason은 딱 세 줄, 줄마다 도구에서 받은 숫자를 하나 이상 넣고 도구에 없는 숫자는 쓰지 마세요."""
+
+
+@app.get("/api/recommend")
+async def recommend(store: str, day: str = "", weather: str = ""):
+    """사장님 화면의 '언제 올릴까요?' (#21). weather는 시연용 clear/rain, 비우면 실제 예보."""
+    try:
+        s = find_store(store)
+        d = date.fromisoformat(day) if day else date.today()
+        pattern = get_spending_pattern(s["id"], str(d))
+    except (ToolError, ValueError) as e:
+        raise HTTPException(400, str(e))
+    if weather not in ("", "clear", "rain"):
+        raise HTTPException(400, "weather는 clear나 rain만 됩니다")
+
+    # 그래프와 기준선은 AI 없이 서버가 계산 (문 닫은 시간은 0)
+    share = {x["hour"]: x["share"] for x in pattern["hourly"]}
+    hourly = [{"hour": h, "score": share.get(h, 0)} for h in range(24)]
+    peak = pattern["peak_hours"][0]
+    baseline = f"{peak - 1 if peak - 1 in share else peak:02d}:00"  # 결제가 가장 많은 시간 1시간 전
+
+    wd = "월화수목금토일"[d.weekday()]
+    h = s["hours"]
+    if wd in h["closed_days"]:
+        return {"best_time": None, "reason": [f"{d} {wd}요일은 쉬는 날이에요"], "hourly": hourly,
+                "baseline": None, "tools": []}
+
+    brk = f", 브레이크 {h['break']['start']}~{h['break']['end']}" if h.get("break") else ""
+    system = RECOMMEND_PROMPT.format(
+        today=date.today(), today_wd="월화수목금토일"[date.today().weekday()], name=s["name"], category=s["category"],
+        open=h["open"], close=h["close"], brk=brk, closed=", ".join(h["closed_days"]) or "없음",
+        day=d, wd=wd, id=s["id"])
+    try:
+        res = await agent.ask(f"{d} {s['name']} 할인, 몇 시에 올릴까요?", system=system,
+                              schema=RECOMMEND_SCHEMA, demo_weather=weather, only=RECOMMEND_TOOLS)
+    except anthropic.APIError as e:
+        raise HTTPException(502, f"Claude 호출 실패: {e}")
+    if res["stop_reason"] != "end_turn":
+        raise HTTPException(502, f"추천을 끝내지 못했어요 ({res['stop_reason']})")
+    return {**json.loads(res["reply"]), "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}
 
 
 # 맨 마지막에 둬야 /api 경로를 가리지 않음

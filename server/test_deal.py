@@ -15,7 +15,7 @@ today = date.today().isoformat()
 
 # 시연 흐름: 15시에 17:30으로 예약 → 17:29엔 안 보이고 17:30엔 보임 → 21시 마감 뒤엔 안 보임
 d = m.register_deal("s01", "버터 소금빵 4개 세트", 12000, 6000, "18:00", "21:00", publish_at="17:30", copy="반값이에요")
-assert d["id"] == "d10" and d["publish_at"] == f"{today}T17:30", d
+assert d["id"] == "d11" and d["publish_at"] == f"{today}T17:30", d
 seen = lambda at: "버터 소금빵 4개 세트" in [x["item"] for x in m.find_nearby_deals(at=f"{today}T{at}")["deals"]]
 assert not seen("17:29") and seen("17:30") and seen("20:59") and not seen("21:01")
 print("예약 확인:", d)
@@ -24,7 +24,7 @@ print("예약 확인:", d)
 soon = (datetime.now() + timedelta(minutes=1)).isoformat(timespec="minutes")
 if soon < f"{today}T23:59":
     d2 = m.register_deal("골목 분식", "김밥", 3500, 2500, "23:00", "23:59")
-    assert d2["id"] == "d11" and "김밥" in [x["item"] for x in m.find_nearby_deals(at=soon)["deals"]]
+    assert d2["id"] == "d12" and "김밥" in [x["item"] for x in m.find_nearby_deals(at=soon)["deals"]]
 
 for bad in (("s01", "빵", 3000, 3000, "18:00", "21:00"),  # 할인 안 됨
             ("s01", "빵", 3000, 1500, "21:00", "18:00"),  # 마감이 시작보다 앞
