@@ -1,7 +1,7 @@
 """Claude tool use 반복문 (#9): MCP 서버의 도구 목록을 Claude에게 넘기고,
 Claude가 도구를 부르면 실행해 결과를 돌려주는 일을 답이 나올 때까지 반복한다.
 
-시험 (golnyang 폴더에서): python -m server.agent "아라 베이커리 몇 시에 닫아?"
+시험 (golnyang 폴더에서): python -m server.agent "골냥스 베이크샵 몇 시에 닫아?"
 """
 import asyncio
 import json
@@ -48,5 +48,5 @@ async def ask(message: str) -> dict:
 
 
 if __name__ == "__main__":
-    q = sys.argv[1] if len(sys.argv) > 1 else "아라 베이커리 몇 시에 닫아?"
+    q = sys.argv[1] if len(sys.argv) > 1 else "골냥스 베이크샵 몇 시에 닫아?"
     print(json.dumps(asyncio.run(ask(q)), ensure_ascii=False, indent=2))
