@@ -3,7 +3,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from server.mcp_server import get_spending_pattern
 
-for store in ("아라 베이커리", "s04"):  # 음식점업, 소매업
+for store in ("s01", "s04"):  # 음식점업, 소매업 (이름은 바뀔 수 있어 id로)
     p = get_spending_pattern(store, "2026-12-12")
     assert len(p["hourly"]) == 24 and abs(sum(x["share"] for x in p["hourly"]) - 100) < 0.5
     assert p["weekday"]["weekday"] == "토" and p["peak_hours"][0] == max(p["hourly"], key=lambda x: x["share"])["hour"]
