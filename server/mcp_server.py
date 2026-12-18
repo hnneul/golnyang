@@ -1,17 +1,28 @@
 """골냥이 MCP 서버 (#9): Claude가 부를 도구를 모아 두는 곳.
 
 agent.py가 이 파일을 자식 프로세스로 띄워 stdio로 연결한다. 혼자 실행할 일은 없다.
-뒤에 register_deal, get_spending_pattern, get_weather 등이 여기에 추가된다.
+뒤에 register_deal, get_spending_pattern 등이 여기에 추가된다.
 """
 import json
+import os
+import urllib.parse
+import urllib.request
+from datetime import date, timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
 from mcp.server.mcpserver import MCPServer  # mcp 2.x에서 FastMCP가 MCPServer로 이름이 바뀜
 from mcp.server.mcpserver.exceptions import ToolError  # 이걸로 내야 오류 문구가 Claude에게 전달됨
 
+load_dotenv(Path(__file__).parent.parent / ".env")  # 자식 프로세스에는 부모의 환경 변수가 일부만 넘어와서 직접 읽음
 STORES = json.loads((Path(__file__).parent.parent / "data" / "stores.json").read_text(encoding="utf-8"))
 
 mcp = MCPServer("golnyang")
+
+ARADONG = (33.4745, 126.5457)  # 아라동 중앙로 사거리 (지도 중심, PR #57)
+# 시연용: .env에 DEMO_WEATHER=clear 또는 rain을 넣으면 실제 예보 대신 그 날씨로 고정
+DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
+SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
 
 
 @mcp.tool()
@@ -23,6 +34,48 @@ def get_store(name: str) -> dict:
             return s
     names = ", ".join(s["name"] for s in STORES)
     raise ToolError(f"'{name}' 가게가 없습니다. 있는 가게: {names}")
+
+
+def sky(code: int | None) -> str | None:
+    """WMO 날씨 코드 → 한국어 (코드 이하인 첫 구간)"""
+    return None if code is None else next(name for top, name in SKY if code <= top)
+
+
+@mcp.tool()
+def get_weather(day: str = "") -> dict:
+    """아라동의 시간별 날씨 예보(기온, 강수량, 강수확률, 하늘)를 돌려준다.
+    day는 YYYY-MM-DD, 비우면 오늘. 오늘부터 7일 안만 된다."""
+    today = date.today()
+    try:
+        d = date.fromisoformat(day) if day else today
+    except ValueError:
+        raise ToolError(f"'{day}'는 날짜 형식이 아닙니다. YYYY-MM-DD로 주세요.")
+    if not today <= d <= today + timedelta(days=6):
+        raise ToolError(f"{today}부터 {today + timedelta(days=6)}까지만 예보가 있습니다.")
+
+    demo = os.environ.get("DEMO_WEATHER", "")
+    if demo in DEMO_WEATHER:
+        # ponytail: 시연 고정 모드는 인터넷 없이도 되게 기온을 10도로 둠. 실제 기온이 필요하면 예보를 받아 하늘만 덮어쓰기
+        code, mm, prob = DEMO_WEATHER[demo]
+        hours = [{"hour": h, "temp_c": 10.0, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)} for h in range(24)]
+        return {"date": str(d), "place": "아라동", "hourly": hours}  # 시연 표시는 빼야 Claude가 진짜 비처럼 다룸
+
+    q = urllib.parse.urlencode({
+        "latitude": ARADONG[0], "longitude": ARADONG[1], "timezone": "Asia/Seoul",
+        "hourly": "temperature_2m,precipitation,precipitation_probability,weather_code",
+        "start_date": d, "end_date": d,
+    })
+    try:
+        with urllib.request.urlopen(f"https://api.open-meteo.com/v1/forecast?{q}", timeout=10) as r:
+            h = json.load(r)["hourly"]
+    except OSError as e:
+        raise ToolError(f"날씨 예보를 받지 못했습니다: {e}")
+    hours = [
+        {"hour": i, "temp_c": t, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)}
+        for i, (t, mm, prob, code) in enumerate(zip(
+            h["temperature_2m"], h["precipitation"], h["precipitation_probability"], h["weather_code"]))
+    ]
+    return {"date": str(d), "place": "아라동", "hourly": hours}
 
 
 if __name__ == "__main__":
