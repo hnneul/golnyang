@@ -4,6 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>골냥이 로그인</title>
+  <script>
+    // 첫 방문이면 환영 화면부터 (가입 화면에서 #owner로 돌아올 때는 제외)
+    if (!location.hash && !localStorage.getItem("welcomed")) location.replace("welcome.html");
+  </script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <style>
