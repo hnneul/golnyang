@@ -172,8 +172,15 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
         if s is None:
             continue
         hours = s.get("hours")
-        if isinstance(hours, dict) and not hours["open"] <= now.strftime("%H:%M") <= hours["close"]:
-            continue  # 가게 문 닫은 시간
+        if isinstance(hours, dict):
+            hm = now.strftime("%H:%M")
+            if "월화수목금토일"[now.weekday()] in hours.get("closed_days", []):
+                continue  # 그날 쉬는 가게 (휴무일)
+            if not hours["open"] <= hm <= hours["close"]:
+                continue  # 가게 문 닫은 시간
+            br = hours.get("break")
+            if br and br["start"] <= hm < br["end"]:
+                continue  # 브레이크 타임
         dist = round(distance_m(here, (s["lat"], s["lng"])))
         if dist > radius_m:
             far += 1
