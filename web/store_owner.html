@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>골냥이 · 내 가게</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#34303A; --sub:#6B6770; --bg:#F7F5F1; --surface:#FFFFFF;
+    --muted:#E7E3DD; --line:#CFCAC3; --line2:#B9B3AB;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--ink);
+    font-family:"Do Hyeon","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif; -webkit-font-smoothing:antialiased}
+  .phone{position:relative; width:100%; max-width:430px; margin:0 auto; min-height:100dvh; background:var(--bg); padding-bottom:96px}
+  @media(min-width:460px){ .phone{width:390px; margin:24px auto; min-height:844px; border-radius:32px; box-shadow:0 10px 40px #34303a1f; overflow:hidden} }
+
+  .top{position:sticky; top:0; z-index:5; display:flex; align-items:center; height:56px; padding:0 16px; background:var(--bg)}
+  .top h1{flex:1; text-align:center; font-size:16px; font-weight:800; margin:0 0 0 54px}
+  .mine{display:flex; align-items:center; gap:6px; padding:6px 13px; border:2px solid var(--ink); border-radius:999px; background:#fff; font-size:12.5px; font-weight:800; white-space:nowrap}
+  .mine svg{width:15px}
+
+  .wrap{padding:4px 18px 0}
+  section{margin-top:26px}
+  .sec-h{display:flex; align-items:baseline; gap:8px; margin:0 0 12px}
+  .sec-h b{font-size:17px; font-weight:800}
+  .sec-h small{font-size:11.5px; color:var(--sub); font-weight:600}
+
+  /* 가게 헤더 */
+  .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
+  .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
+  .avatar svg{width:34px}
+  .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em}
+  .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
+  .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
+  .dot{color:var(--line2)}
+
+  /* 미니 지도 */
+  .minimap{position:relative; height:140px; margin-top:16px; border:2px solid var(--ink); border-radius:20px; overflow:hidden;
+    background:#F0ECE4; background-image:linear-gradient(#e4ded5 2px,transparent 2px),linear-gradient(90deg,#e4ded5 2px,transparent 2px); background-size:46px 46px; background-position:center}
+  .road{position:absolute; background:#fff; border:1.5px solid var(--line)}
+  .r1{left:0; right:0; top:56px; height:24px}
+  .r2{top:0; bottom:0; left:150px; width:24px}
+  .map-pin{position:absolute; left:50%; top:44%; transform:translate(-50%,-100%); display:grid; justify-items:center}
+  .map-pin .cat{width:38px; height:38px; border-radius:50%; background:var(--ink); border:3px solid #fff; display:grid; place-items:center; box-shadow:0 3px 0 #0002}
+  .map-pin .cat svg{width:21px; color:#fff}
+  .map-pin .lbl{margin-top:5px; padding:3px 9px; background:#fff; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap}
+
+  /* AI 추천 카드 (어두운 배경) */
+  .ai{margin-top:26px; background:var(--ink); color:#fff; border-radius:24px; padding:22px 20px}
+  .ai .pill{display:inline-flex; align-items:center; gap:5px; padding:5px 12px; background:#ffffff26; border-radius:999px; font-size:12px; font-weight:800}
+  .ai .pill svg{width:13px}
+  .ai .q{margin:14px 0 2px; font-size:14px; color:#ffffffcc}
+  .ai .big{font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1.1}
+  .ai .big b{color:#fff}
+  .ai .big .time{font-size:48px}
+  .ai .reasons{display:grid; gap:12px; margin:20px 0 4px}
+  .ai .reasons li{display:flex; align-items:flex-start; gap:11px; font-size:13px; color:#ffffffde; list-style:none; line-height:1.4}
+  .ai .reasons .ic{width:30px; height:30px; border-radius:9px; background:#ffffff1f; display:grid; place-items:center; flex:none}
+  .ai .reasons .ic svg{width:16px}
+  .ai .go{width:100%; min-height:50px; margin-top:16px; border:0; border-radius:15px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:800; cursor:pointer}
+
+  /* 조회수 그래프 */
+  .chart{border:2px solid var(--ink); border-radius:18px; background:#fff; padding:18px 16px 14px}
+  .bars{display:flex; align-items:flex-end; gap:6px; height:150px}
+  .bars .col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end}
+  .bars .bar{width:100%; background:var(--muted); border-radius:6px 6px 0 0}
+  .bars .col.on .bar{background:var(--ink)}
+  .bars .col .n{font-size:11px; font-weight:800; color:var(--ink); opacity:0}
+  .bars .col.on .n{opacity:1}
+  .bars .col .h{font-size:10.5px; color:var(--sub)}
+  .bars .col.on .h{color:var(--ink); font-weight:800}
+  .chart .cap{margin-top:12px; font-size:12px; color:var(--sub)}
+
+  /* 올린 할인 관리 */
+  .deals{display:grid; gap:10px}
+  .deal{display:flex; align-items:center; gap:12px; border:2px solid var(--ink); border-radius:16px; background:#fff; padding:13px 14px}
+  .deal.ended{border-color:var(--line); opacity:.55}
+  .deal .ic{width:40px; height:40px; border-radius:11px; border:1.5px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
+  .deal.ended .ic{border-color:var(--line)}
+  .deal .ic svg{width:22px; color:var(--ink)}
+  .deal .mid{flex:1; min-width:0}
+  .deal .d-name{font-size:14.5px; font-weight:800}
+  .deal .d-sub{display:flex; align-items:center; gap:7px; margin-top:5px; font-size:11.5px; color:var(--sub)}
+  .badge{font-size:11px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .b-wait{border:1.5px solid var(--ink); color:var(--ink)}
+  .b-live{background:var(--ink); color:#fff}
+  .b-end{background:var(--muted); color:var(--sub)}
+  .deal .acts{display:flex; gap:7px; flex:none}
+  .deal .acts button{border:1.5px solid var(--ink); border-radius:11px; background:#fff; color:var(--ink); font:inherit; font-size:12px; font-weight:800; padding:8px 11px; cursor:pointer}
+  .deal .acts .down{background:var(--ink); color:#fff}
+
+  /* 하단 버튼 */
+  .cta-bar{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); pointer-events:none}
+  @media(min-width:460px){ .cta-bar{position:absolute} }
+  .cta{pointer-events:auto; width:100%; max-width:394px; min-height:58px; border:0; border-radius:18px; background:var(--ink); color:#fff; font:inherit; font-size:17px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px}
+  .cta svg{width:19px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <h1>가게 정보</h1>
+    <span class="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>내 가게</span>
+  </div>
+
+  <div class="wrap">
+    <!-- 가게 헤더 -->
+    <div class="store-head">
+      <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
+      <div>
+        <div class="name">골냥스 베이크샵</div>
+        <div class="meta"><span class="chip">빵·디저트</span><span class="dot">·</span><span>영업 09:00 ~ 20:00</span></div>
+      </div>
+    </div>
+
+    <!-- 미니 지도 -->
+    <div class="minimap" aria-label="가게 위치 지도">
+      <div class="road r1"></div><div class="road r2"></div>
+      <div class="map-pin">
+        <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
+        <div class="lbl">골냥스 베이크샵</div>
+      </div>
+    </div>
+
+    <!-- AI 추천 카드 -->
+    <div class="ai">
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 .5-4 3.5 1.5 5-4.5-3-4.5 3 1.5-5-4-3.5 5-.5z"/></svg>AI 추천</span>
+      <p class="q">오늘 언제 올릴까요?</p>
+      <div class="big">오늘 <b class="time">17:00</b> <b>추천합니다.</b></div>
+      <ul class="reasons">
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><span>아라동 음식점 결제가 18시에 가장 많아요</span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></span><span>오늘은 맑아서 저녁에 손님이 더 많아요</span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l6-4 6 4v10M9 20v-5h6v5M19 20V7l-4-2.5"/></svg></span><span>옆 비스트로가 18시에 저녁 할인을 시작해요</span></li>
+      </ul>
+      <button class="go" id="toRecommend">추천 이유 보고 올리기</button>
+    </div>
+
+    <!-- 시간대별 조회 수 -->
+    <section>
+      <div class="sec-h"><b>시간대별 조회 수</b><small>예시 기록</small></div>
+      <div class="chart">
+        <div class="bars" id="bars"></div>
+        <p class="cap">어제 우리 가게 글을 본 횟수 · 17시가 가장 많았어요</p>
+      </div>
+    </section>
+
+    <!-- 올린 할인 관리 -->
+    <section>
+      <div class="sec-h"><b>올린 할인</b></div>
+      <div class="deals">
+        <div class="deal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
+          <div class="mid">
+            <div class="d-name">소금빵</div>
+            <div class="d-sub"><span class="badge b-wait">예약됨</span><span>오늘 17:00 공개</span></div>
+          </div>
+          <div class="acts"><button>수정</button><button class="down">내리기</button></div>
+        </div>
+        <div class="deal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
+          <div class="mid">
+            <div class="d-name">버터 크루아상</div>
+            <div class="d-sub"><span class="badge b-live">진행 중</span><span>20:00까지</span></div>
+          </div>
+          <div class="acts"><button>수정</button><button class="down">내리기</button></div>
+        </div>
+        <div class="deal ended">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7V5h8v2"/></svg></div>
+          <div class="mid">
+            <div class="d-name">우유 식빵</div>
+            <div class="d-sub"><span class="badge b-end">마감</span><span>어제 20:00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta" id="newDeal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진 한 장으로 할인 올리기</button>
+  </div>
+</div>
+
+<script>
+  // 조회수 막대 그래프 (10~21시, 17시 강조). 값은 예시 기록
+  const data = [12,18,22,28,20,24,34,64,46,32,24,16];
+  const hours = [10,11,12,13,14,15,16,17,18,19,20,21];
+  const max = Math.max(...data), peak = data.indexOf(max);
+  document.getElementById("bars").innerHTML = data.map((v,i) =>
+    `<div class="col ${i===peak?"on":""}"><span class="n">${v}</span><span class="bar" style="height:${Math.round(v/max*100)}%"></span><span class="h">${hours[i]}</span></div>`
+  ).join("");
+
+  // 할인 올리기 → 사진 올리기 흐름, 추천 보기 → 추천 화면
+  document.getElementById("newDeal").onclick = () => { location.href = "owner.html"; };
+  document.getElementById("toRecommend").onclick = () => { location.href = "recommend.html"; };
+</script>
+</body>
+</html>
