@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>골냥이 · 가게 정보</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#34303A; --sub:#6B6770; --bg:#F7F5F1; --surface:#FFFFFF;
+    --muted:#E7E3DD; --line:#CFCAC3; --line2:#B9B3AB;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Do Hyeon","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 모바일 폭 고정, PC에서는 가운데 390 프레임 */
+  .phone{position:relative; width:100%; max-width:430px; margin:0 auto; min-height:100dvh; background:var(--bg); padding-bottom:96px}
+  @media(min-width:460px){ .phone{width:390px; margin:24px auto; min-height:844px; border-radius:32px; box-shadow:0 10px 40px #34303a1f; overflow:hidden} }
+
+  /* 상단 바 */
+  .top{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; height:56px; padding:0 16px;
+    background:var(--bg)}
+  .back{width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:#fff; display:grid; place-items:center; cursor:pointer; flex:none}
+  .back svg{width:16px}
+  .top h1{flex:1; text-align:center; font-size:16px; font-weight:800; margin:0 40px 0 0}
+
+  .wrap{padding:4px 18px 0}
+  section{margin-top:26px}
+  .sec-h{font-size:17px; font-weight:800; margin:0 0 12px}
+
+  /* 가게 헤더 */
+  .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
+  .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
+  .avatar svg{width:34px}
+  .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.2}
+  .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
+  .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
+  .dot{color:var(--line2)}
+
+  /* 미니 지도 */
+  .minimap{position:relative; height:150px; margin-top:16px; border:2px solid var(--ink); border-radius:20px; overflow:hidden;
+    background:#F0ECE4; background-image:
+      linear-gradient(#e4ded5 2px,transparent 2px),linear-gradient(90deg,#e4ded5 2px,transparent 2px);
+    background-size:46px 46px; background-position:center}
+  .road{position:absolute; background:#fff; border:1.5px solid var(--line)}
+  .r1{left:0; right:0; top:62px; height:26px}
+  .r2{top:0; bottom:0; left:150px; width:26px}
+  .map-pin{position:absolute; left:50%; top:46%; transform:translate(-50%,-100%); display:grid; justify-items:center}
+  .map-pin .cat{width:40px; height:40px; border-radius:50%; background:var(--ink); border:3px solid #fff; display:grid; place-items:center; box-shadow:0 3px 0 #0002}
+  .map-pin .cat svg{width:22px; color:#fff}
+  .map-pin .lbl{margin-top:5px; padding:3px 9px; background:#fff; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap}
+
+  /* 오늘의 할인 — 홍보 카드(랜덤 템플릿 자리) */
+  .promo-slot{position:relative}
+  .promo-slot .slot-tag{position:absolute; top:-9px; right:12px; z-index:2; display:flex; align-items:center; gap:4px;
+    padding:3px 10px; background:#fff; border:1.5px solid var(--line); border-radius:999px; font-size:11px; font-weight:700; color:var(--sub)}
+  .promo-slot .slot-tag svg{width:11px}
+  /* 아래 카드는 템플릿 예시 1종(실제로는 4종 중 랜덤으로 자동 생성되어 들어감) */
+  .promo{border:2px solid var(--ink); border-radius:24px; background:#fff; box-shadow:0 8px 0 var(--ink); padding:22px 20px 18px}
+  .promo .pstore{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800}
+  .promo .pstore .chip{font-size:11px; padding:3px 9px}
+  .promo .headline{font-size:34px; font-weight:800; letter-spacing:-.035em; line-height:1.14; margin:14px 0 10px}
+  .promo .pbody{font-size:14px; color:var(--sub); line-height:1.45; margin:0 0 14px}
+  .promo .checks{display:grid; gap:9px; margin:4px 0 2px}
+  .promo .checks li{display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; list-style:none}
+  .promo .checks svg{width:17px; color:var(--ink); flex:none}
+  .promo .checks .strike{color:var(--line2); text-decoration:line-through; text-decoration-thickness:2px; font-weight:500}
+  .promo .checks .sale{display:inline-block; background:var(--ink); color:#fff; font-weight:800; border-radius:12px; padding:3px 11px; font-size:14px; margin-left:2px}
+  .promo .prow{position:relative; margin-top:14px; display:flex; justify-content:flex-end}
+  .promo .pphoto{width:150px; height:150px; border-radius:18px; background:var(--muted); display:grid; place-items:center; color:var(--line2); font-weight:800; font-size:16px; transform:rotate(-2deg); box-shadow:0 5px 0 #CFCAC3}
+  .promo .badge{position:absolute; left:14px; top:-2px; width:84px; height:84px; display:grid; place-items:center; color:#fff; font-weight:900; font-size:24px}
+  .promo .badge svg{position:absolute; inset:0; width:100%; height:100%}
+  .promo .badge span{position:relative; z-index:1}
+  .promo ul{margin:0; padding:0}
+  .promo .tags{margin-top:16px; font-size:12.5px; color:var(--sub)}
+
+  /* 사장님 한마디 */
+  .quote{border:2px solid var(--ink); border-radius:20px; background:#fff; padding:18px; font-size:14.5px; line-height:1.55; position:relative}
+  .quote::before{content:""; position:absolute; left:24px; top:-9px; width:14px; height:14px; background:#fff; border-left:2px solid var(--ink); border-top:2px solid var(--ink); transform:rotate(45deg)}
+
+  /* 다른 할인 */
+  .deals2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .deal2{border:2px solid var(--ink); border-radius:18px; background:#fff; padding:14px}
+  .deal2 .thumb{width:46px; height:46px; border-radius:12px; background:var(--muted); display:grid; place-items:center; margin-bottom:10px}
+  .deal2 .thumb svg{width:26px; color:var(--ink)}
+  .deal2 .d-name{font-size:14px; font-weight:800; letter-spacing:-.01em}
+  .deal2 .d-price{margin-top:8px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .deal2 .pct{background:var(--ink); color:#fff; font-weight:800; font-size:12px; border-radius:999px; padding:3px 9px}
+  .deal2 .now{font-size:15px; font-weight:800}
+  .deal2 .was{font-size:12px; color:var(--line2); text-decoration:line-through}
+  .deal2 .till{margin-top:7px; font-size:11.5px; color:var(--sub)}
+
+  /* 가게 정보 */
+  .info{border:2px solid var(--ink); border-radius:18px; background:#fff; overflow:hidden}
+  .info .row{display:flex; gap:14px; padding:15px 16px; font-size:13.5px}
+  .info .row + .row{border-top:1.5px solid var(--muted)}
+  .info .k{width:64px; flex:none; color:var(--sub); font-weight:700}
+  .info .v{font-weight:600}
+
+  /* 하단 버튼 */
+  .cta-bar{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); pointer-events:none}
+  @media(min-width:460px){ .cta-bar{position:absolute} }
+  .cta{pointer-events:auto; width:100%; max-width:394px; min-height:58px; border:0; border-radius:18px; background:var(--ink); color:#fff;
+    font:inherit; font-size:17px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px}
+  .cta svg{width:19px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <button class="back" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>가게 정보</h1>
+  </div>
+
+  <div class="wrap">
+    <!-- 가게 헤더 -->
+    <div class="store-head">
+      <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
+      <div>
+        <div class="name" id="storeName">골냥스 베이크샵</div>
+        <div class="meta"><span class="chip" id="storeCat">빵·디저트</span><span class="dot">·</span><span id="walk">도보 4분</span></div>
+      </div>
+    </div>
+
+    <!-- 미니 지도 -->
+    <div class="minimap" aria-label="가게 위치 지도">
+      <div class="road r1"></div><div class="road r2"></div>
+      <div class="map-pin">
+        <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
+        <div class="lbl">골냥스 베이크샵</div>
+      </div>
+    </div>
+
+    <!-- 오늘의 할인: 홍보 카드(4종 중 랜덤 템플릿 자리) -->
+    <section>
+      <h2 class="sec-h">오늘의 할인</h2>
+      <div class="promo-slot">
+        <span class="slot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>골냥이</span>
+        <div class="promo">
+          <div class="pstore"><span class="chip">빵집</span><span>골냥스 베이크샵</span></div>
+          <div class="headline">오늘만 소금빵<br>반값!</div>
+          <p class="pbody">오후에 한 번 더 구웠어요. 따끈할 때 오세요!</p>
+          <div class="prow">
+            <div class="badge"><svg viewBox="0 0 100 100"><polygon points="50,0 55.7,6.9 62.9,1.7 66.7,9.8 75,6.7 76.5,15.5 85.4,14.6 84.5,23.5 93.3,25 90.2,33.4 98.3,37.1 93.1,44.3 100,50 93.1,55.7 98.3,62.9 90.2,66.7 93.3,75 84.5,76.5 85.4,85.4 76.5,84.5 75,93.3 66.7,90.2 62.9,98.3 55.7,93.1 50,100 44.3,93.1 37.1,98.3 33.4,90.2 25,93.3 23.5,84.5 14.6,85.4 15.5,76.5 6.7,75 9.8,66.7 1.7,62.9 6.9,55.7 0,50 6.9,44.3 1.7,37.1 9.8,33.4 6.7,25 15.5,23.5 14.6,14.6 23.5,15.5 25,6.7 33.4,9.8 37.1,1.7 44.3,6.9" fill="#34303A" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><span>50%</span></div>
+            <div class="pphoto">PHOTO</div>
+          </div>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>12/23(수) 17:00~20:00</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>아라동 인다12길</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>소금빵 <span class="strike">3,000원</span><span class="sale">1,500원</span></li>
+          </ul>
+          <div class="tags">#아라동 #소금빵 #마감할인</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사장님 한마디 -->
+    <section>
+      <h2 class="sec-h">사장님 한마디</h2>
+      <div class="quote" id="ownerWord">오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따끈하게 기다릴게요!</div>
+    </section>
+
+    <!-- 다른 할인 -->
+    <section>
+      <h2 class="sec-h">다른 할인도 있어요</h2>
+      <div class="deals2" id="deals2">
+        <div class="deal2">
+          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
+          <div class="d-name">버터 크루아상</div>
+          <div class="d-price"><span class="pct">25%</span><span class="now">3,000원</span><span class="was">4,000원</span></div>
+          <div class="till">~ 19:00까지</div>
+        </div>
+        <div class="deal2">
+          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7V5h8v2"/></svg></div>
+          <div class="d-name">우유 식빵</div>
+          <div class="d-price"><span class="pct">20%</span><span class="now">4,000원</span><span class="was">5,000원</span></div>
+          <div class="till">~ 20:00까지</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 가게 정보 -->
+    <section>
+      <h2 class="sec-h">가게 정보</h2>
+      <div class="info">
+        <div class="row"><span class="k">주소</span><span class="v" id="addr">제주시 아라동 인다12길 15</span></div>
+        <div class="row"><span class="k">영업시간</span><span class="v" id="hours">매일 09:00 ~ 20:00</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta" id="locBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>가게 위치 보기</button>
+  </div>
+</div>
+
+<script>
+  // 뒤로가기 / 위치 보기 (실제 라우팅은 손님 지도 화면과 연결 예정)
+  document.getElementById("back").onclick = () => history.length > 1 ? history.back() : (location.href = "customer.html");
+  document.getElementById("locBtn").onclick = () => { location.href = "customer.html"; };
+
+  // ?store=s01 로 들어오면 그 가게 정보로 채우기 (API 연결은 추후)
+  // 홍보 카드(오늘의 할인)는 4종 템플릿 중 랜덤으로 자동 생성되어 이 자리에 들어갈 예정
+</script>
+</body>
+</html>
