@@ -9,6 +9,7 @@ import base64
 import binascii
 import json
 import os
+import secrets
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -210,6 +211,28 @@ def nearby(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, a
         return find_nearby_deals(place, radius_m, at)
     except ToolError as e:
         raise HTTPException(400, str(e))
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+# 준비된 가게 계정 (#45): s01@golnyang.example ~ s11@golnyang.example, 비밀번호는 모두 .env의 DEMO_PASSWORD
+ACCOUNTS = {f"{s['id']}@golnyang.example": s for s in STORES}
+
+
+@app.post("/api/login")
+def login(req: LoginRequest):
+    """맞으면 가게 id와 이름, 틀리면 401.
+    ponytail: 시연용이라 맞는지만 확인하고 로그인 상태는 남기지 않음. 실제 서비스라면 세션, 가게별 비밀번호 해시, 시도 제한이 필요"""
+    expected = os.getenv("DEMO_PASSWORD")
+    if not expected:  # 비어 있으면 빈 비밀번호로 들어올 수 있으니 막는다
+        raise HTTPException(503, ".env에 DEMO_PASSWORD를 넣어 주세요 (.env.example 참고)")
+    store = ACCOUNTS.get(req.email.strip().lower())
+    if not secrets.compare_digest(req.password.encode(), expected.encode()) or not store:
+        raise HTTPException(401, "이메일 또는 비밀번호가 맞지 않아요")
+    return {"store_id": store["id"], "name": store["name"]}
 
 
 class DealHours(BaseModel):
