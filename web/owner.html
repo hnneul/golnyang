@@ -61,6 +61,8 @@
     .donepill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 800; background: #fff; }
     .donepill svg { width: 13px; }
     .reading { display: flex; align-items: center; gap: 10px; padding: 16px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; margin-bottom: 14px; }
+    .readfail { padding: 15px 16px; background: #fff; border: 2px solid var(--line2); border-radius: 16px; font-size: 13.5px; line-height: 1.55; color: var(--sub); margin-bottom: 14px; }
+    .readfail b { color: var(--ink); }
     .spin { width: 20px; height: 20px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: sp .8s linear infinite; }
     @keyframes sp { to { transform: rotate(360deg); } }
 
@@ -163,9 +165,10 @@
       <div class="shotrow">
         <img class="thumb" id="shotImg" src="" alt="올린 사진" />
         <div class="meta"><div class="l">올린 사진</div><button class="re" id="reshoot">다른 사진 올리기</button></div>
-        <span class="donepill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg>읽기 완료</span>
+        <span class="donepill" id="donePill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg>읽기 완료</span>
       </div>
       <div class="reading hidden" id="reading"><span class="spin"></span>AI가 사진을 읽는 중...</div>
+      <div class="readfail hidden" id="readFail"><b>사진을 잘 못 읽었어요.</b> 상품 이름과 가격을 아래에 직접 입력해 주세요.</div>
       <div id="items"></div>
       <button class="btn-line" id="addItem" style="margin-bottom:14px">+ 상품 직접 추가</button>
 
@@ -264,15 +267,21 @@
     }
 
     // 2단계: AI가 상품 읽기 (실제 연결은 하늘 #11 /api/photo)
+    const EMPTY_ITEM = () => ({ name: "", name_guessed: false, original_price: null, sale_price: null });
     async function readPhoto() {
-      $("reading").classList.remove("hidden"); $("items").innerHTML = "";
-      let data;
+      $("reading").classList.remove("hidden"); $("readFail").classList.add("hidden");
+      $("donePill").classList.add("hidden"); $("items").innerHTML = "";
       try {
         const res = await fetch("/api/photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: photoData }) });
-        if (!res.ok) throw 0; data = await res.json();
-      } catch { data = { items: [{ name: "버터 소금빵 4개 세트", name_guessed: false, original_price: 12000, sale_price: 6000 }] }; }
-      $("reading").classList.add("hidden");
-      items = data.items.length ? data.items : [{ name: "", name_guessed: false, original_price: null, sale_price: null }];
+        if (!res.ok) throw 0;
+        const data = await res.json();
+        items = data.items && data.items.length ? data.items : [EMPTY_ITEM()];
+        $("reading").classList.add("hidden"); $("donePill").classList.remove("hidden");
+      } catch {
+        // 사진 인식 실패: 예시 상품 대신 안내 + 빈 칸
+        items = [EMPTY_ITEM()];
+        $("reading").classList.add("hidden"); $("readFail").classList.remove("hidden");
+      }
       renderItems();
     }
     function renderItems() {
@@ -290,10 +299,20 @@
         </div>`;
       }).join("");
     }
+    // 가격을 한 글자 칠 때마다 목록 전체를 다시 그리면 입력창이 사라져 포커스를 잃는다
+    // (1500이 1만 남던 버그). 그래서 할인율 숫자만 바꿔 준다.
+    function updatePct(i) {
+      const it = items[i], card = $("items").children[i];
+      if (!card) return;
+      const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
+      const el = card.querySelector(".pct");
+      el.textContent = pct ? pct + "%" : "—";
+      el.classList.toggle("zero", !pct);
+    }
     $("items").addEventListener("input", (e) => {
       const k = e.target.dataset.k, i = e.target.dataset.i; if (!k) return;
       items[i][k] = e.target.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value;
-      if (k.includes("price")) renderItems();
+      if (k.includes("price")) updatePct(+i);
     });
     $("items").addEventListener("click", (e) => { if (e.target.dataset.rm != null) { items.splice(+e.target.dataset.rm, 1); renderItems(); } });
     $("addItem").onclick = () => { items.push({ name: "", name_guessed: false, original_price: null, sale_price: null }); renderItems(); };
