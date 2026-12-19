@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from server import agent
+from server import agent, owner
 from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spending_pattern, get_view_stats,
                                minutes, register_deal)
 
@@ -35,6 +35,7 @@ if not os.getenv("ANTHROPIC_API_KEY"):
 MODEL = "claude-opus-5-5"
 client = anthropic.Anthropic()
 app = FastAPI(title="골냥이")
+app.include_router(owner.router)  # 내 가게 홈, 손님용 가게 상세 (#50)
 
 
 class ChatRequest(BaseModel):
@@ -312,7 +313,9 @@ def alley_deals(store_id: str, d: date) -> list[dict]:
     seen = {}
     for m in range(0, 24 * 60, 30):
         for x in find_nearby_deals(at=f"{d}T{hhmm(m)}")["deals"]:
-            if x["store_id"] != store_id:
+            # 여러 날 내내 하는 할인은 시간을 정한 게 아니라서 뺀다 (영업시간에만 보여 00:00으로는 못 거름)
+            all_day = "hours" not in x and x["start"][:10] != x["end"][:10]
+            if x["store_id"] != store_id and not all_day:
                 seen.setdefault(x["id"], {"store": x["store"], "start": hhmm(m)})["end"] = hhmm(m)
     return [x for x in seen.values() if x["start"] != "00:00" and x["start"] < x["end"]]
 
