@@ -31,8 +31,8 @@
 
   /* 가게 헤더 */
   .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
-  .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
-  .avatar svg{width:34px}
+  .avatar{width:58px; height:58px; flex:none}
+  .avatar img{width:100%; height:100%; display:block}
   .store-head .name{font-size:22px; line-height:1.15}
   .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:13px; color:var(--sub)}
   .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; color:var(--ink)}
@@ -48,17 +48,9 @@
   .quote{border:2px solid var(--ink); border-radius:20px; background:#fff; padding:18px; font-size:15px; line-height:1.6; position:relative}
   .quote::before{content:""; position:absolute; left:24px; top:-9px; width:14px; height:14px; background:#fff; border-left:2px solid var(--ink); border-top:2px solid var(--ink); transform:rotate(45deg)}
 
-  /* 다른 할인 */
+  /* 다른 할인 (피그마 실제 에셋) */
   .deals2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-  .deal2{border:2px solid var(--ink); border-radius:18px; background:#fff; padding:14px}
-  .deal2 .thumb{width:46px; height:46px; border-radius:12px; background:var(--muted); display:grid; place-items:center; margin-bottom:10px}
-  .deal2 .thumb svg{width:26px; color:var(--ink)}
-  .deal2 .d-name{font-size:15px}
-  .deal2 .d-price{margin-top:9px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
-  .deal2 .pct{background:var(--ink); color:#fff; font-size:12px; border-radius:999px; padding:3px 9px}
-  .deal2 .now{font-size:16px}
-  .deal2 .was{font-size:12px; color:var(--line2); text-decoration:line-through}
-  .deal2 .till{margin-top:8px; font-size:12px; color:var(--sub)}
+  .deals2 img{width:100%; display:block}
 
   /* 가게 정보 */
   .info{border:2px solid var(--ink); border-radius:18px; background:#fff; overflow:hidden}
@@ -83,7 +75,7 @@
   <div class="wrap">
     <!-- 가게 헤더 -->
     <div class="store-head">
-      <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
+      <div class="avatar"><img src="img/store/cat_avatar.png" alt="" /></div>
       <div>
         <div class="name" id="storeName">골냥스 베이크샵</div>
         <div class="meta"><span class="chip" id="storeCat">빵·디저트</span><span class="dot">·</span><span id="walk">도보 4분</span></div>
@@ -109,18 +101,8 @@
     <section>
       <h2 class="sec-h">다른 할인도 있어요</h2>
       <div class="deals2" id="deals2">
-        <div class="deal2">
-          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
-          <div class="d-name">버터 크루아상</div>
-          <div class="d-price"><span class="pct">25%</span><span class="now">3,000원</span></div>
-          <div class="till"><span class="was">4,000원</span> · ~19:00까지</div>
-        </div>
-        <div class="deal2">
-          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7V5h8v2"/></svg></div>
-          <div class="d-name">우유 식빵</div>
-          <div class="d-price"><span class="pct">20%</span><span class="now">4,000원</span></div>
-          <div class="till"><span class="was">5,000원</span> · ~20:00까지</div>
-        </div>
+        <img src="img/store/deal_card_1.png" alt="버터 크루아상 25% 3,000원" />
+        <img src="img/store/deal_card_2.png" alt="우유 식빵 20% 4,000원" />
       </div>
     </section>
 
