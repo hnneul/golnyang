@@ -32,23 +32,15 @@
 
   /* 가게 헤더 */
   .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
-  .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
-  .avatar svg{width:34px}
+  .avatar{width:58px; height:58px; flex:none}
+  .avatar img{width:100%; height:100%; display:block}
   .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em}
   .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
   .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
   .dot{color:var(--line2)}
 
-  /* 미니 지도 */
-  .minimap{position:relative; height:140px; margin-top:16px; border:2px solid var(--ink); border-radius:20px; overflow:hidden;
-    background:#F0ECE4; background-image:linear-gradient(#e4ded5 2px,transparent 2px),linear-gradient(90deg,#e4ded5 2px,transparent 2px); background-size:46px 46px; background-position:center}
-  .road{position:absolute; background:#fff; border:1.5px solid var(--line)}
-  .r1{left:0; right:0; top:56px; height:24px}
-  .r2{top:0; bottom:0; left:150px; width:24px}
-  .map-pin{position:absolute; left:50%; top:44%; transform:translate(-50%,-100%); display:grid; justify-items:center}
-  .map-pin .cat{width:38px; height:38px; border-radius:50%; background:var(--ink); border:3px solid #fff; display:grid; place-items:center; box-shadow:0 3px 0 #0002}
-  .map-pin .cat svg{width:21px; color:#fff}
-  .map-pin .lbl{margin-top:5px; padding:3px 9px; background:#fff; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap}
+  /* 미니 지도 (피그마 실제 에셋) */
+  .minimap{display:block; width:100%; margin-top:16px; border-radius:18px}
 
   /* AI 추천 카드 (어두운 배경) */
   .ai{margin-top:26px; background:var(--ink); color:#fff; border-radius:24px; padding:22px 20px}
@@ -80,9 +72,8 @@
   .deals{display:grid; gap:10px}
   .deal{display:flex; align-items:center; gap:12px; border:2px solid var(--ink); border-radius:16px; background:#fff; padding:13px 14px}
   .deal.ended{border-color:var(--line); opacity:.55}
-  .deal .ic{width:40px; height:40px; border-radius:11px; border:1.5px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
-  .deal.ended .ic{border-color:var(--line)}
-  .deal .ic svg{width:22px; color:var(--ink)}
+  .deal .ic{width:42px; height:42px; flex:none}
+  .deal .ic img{width:100%; height:100%; display:block}
   .deal .mid{flex:1; min-width:0}
   .deal .d-name{font-size:14.5px; font-weight:800}
   .deal .d-sub{display:flex; align-items:center; gap:7px; margin-top:5px; font-size:11.5px; color:var(--sub)}
@@ -111,21 +102,15 @@
   <div class="wrap">
     <!-- 가게 헤더 -->
     <div class="store-head">
-      <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
+      <div class="avatar"><img src="img/store/cat_avatar.png" alt="" /></div>
       <div>
         <div class="name">골냥스 베이크샵</div>
         <div class="meta"><span class="chip">빵·디저트</span><span class="dot">·</span><span>영업 09:00 ~ 20:00</span></div>
       </div>
     </div>
 
-    <!-- 미니 지도 -->
-    <div class="minimap" aria-label="가게 위치 지도">
-      <div class="road r1"></div><div class="road r2"></div>
-      <div class="map-pin">
-        <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
-        <div class="lbl">골냥스 베이크샵</div>
-      </div>
-    </div>
+    <!-- 미니 지도 (피그마 실제 에셋) -->
+    <img class="minimap" src="img/store/minimap.png" alt="가게 위치 지도" />
 
     <!-- AI 추천 카드 -->
     <div class="ai">
@@ -154,7 +139,7 @@
       <div class="sec-h"><b>올린 할인</b></div>
       <div class="deals">
         <div class="deal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
+          <div class="ic"><img src="img/store/cat_avatar.png" alt="" /></div>
           <div class="mid">
             <div class="d-name">소금빵</div>
             <div class="d-sub"><span class="badge b-wait">예약됨</span><span>오늘 17:00 공개</span></div>
@@ -162,7 +147,7 @@
           <div class="acts"><button>수정</button><button class="down">내리기</button></div>
         </div>
         <div class="deal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
+          <div class="ic"><img src="img/store/cat_avatar.png" alt="" /></div>
           <div class="mid">
             <div class="d-name">버터 크루아상</div>
             <div class="d-sub"><span class="badge b-live">진행 중</span><span>20:00까지</span></div>
@@ -170,7 +155,7 @@
           <div class="acts"><button>수정</button><button class="down">내리기</button></div>
         </div>
         <div class="deal ended">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7V5h8v2"/></svg></div>
+          <div class="ic"><img src="img/store/cat_avatar.png" alt="" /></div>
           <div class="mid">
             <div class="d-name">우유 식빵</div>
             <div class="d-sub"><span class="badge b-end">마감</span><span>어제 20:00</span></div>
