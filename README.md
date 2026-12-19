@@ -30,6 +30,8 @@
 |---|---|---|
 | 시간대별 카드 소비 패턴 (2023-01 ~ 2026-10) | 제주관광빅데이터플랫폼 | `data/ara_card.csv` (아라동만 추출) |
 | 읍면동 내국인 유동인구 | 제주데이터허브 API | `data/check_footfall.py` (최신 자료 확인용) |
+| 가상 가게 11곳 (이름·주소 번지·전화번호는 지어낸 값) | 직접 만듦 | `data/stores_table.csv` → `data/stores.json` |
+| 가게 사진 | AI 생성 이미지 (ChatGPT) | `web/img/stores/` |
 
 `ara_card.csv` 컬럼: 기준연월, 관광객구분(도민/관광객), 업종명, 시간대(00~23), 카드 매출액(원), 이용건수
 
@@ -95,7 +97,7 @@ cp .env.example .env   # 그다음 .env에 ANTHROPIC_API_KEY, JEJU_HUB_KEY 값 �
 |---|---|---|
 | 서버·AI | FastAPI, Claude 연결, 사진 인식·홍보글 API, 추천 로직 | — |
 | MCP | `register_deal`, `get_spending_pattern`, `get_weather` | `get_view_stats`, `find_nearby_deals` |
-| 데이터 | 카드 CSV, 유동인구 API 요일 보정 | 가상 가게 10곳 JSON |
+| 데이터 | 카드 CSV, 유동인구 API 요일 보정 | 가상 가게 11곳 JSON |
 | 화면·디자인 | 타이밍 추천 화면 | 마스코트·아이콘·로고, 피그마, 등록·홍보글·손님 목록 화면, 전체 스타일 |
 | 문서·발표 | README 실행 방법, 도구 호출 로그 | README 틀, 발표 자료, 시연 흐름 |
 
