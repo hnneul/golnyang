@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이 사장님 가입</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 피그마 '회원가입' 섹션(249:7994), 390px 화면 기준 */
+    .signup { display: flex; flex-direction: column; max-width: 440px; min-height: 100dvh; margin: 0 auto; background: #f9f7f4; font-size: 11px; line-height: 16px; }
+    :where(.signup) :is(p, h2, h3) { line-height: inherit; }
+    .sub { color: var(--sub); font-size: inherit; }
+    .signup > * { flex-shrink: 0; } /* PC에서 높이가 정해져도 눌리지 않게 */
+
+    /* 위쪽: 뒤로, 제목, 사장님 배지 */
+    .top { position: relative; display: flex; align-items: center; justify-content: center; min-height: 78px; padding: 40px 24px 0; }
+    .top h1 { font-size: 16px; line-height: 24px; outline: 0; }
+    .back { position: absolute; left: 16px; top: 12.6px; width: 44px; height: 44px; }
+    .back img { position: absolute; }
+    .badge { position: absolute; right: 34px; top: 46px; display: grid; place-items: center; width: 56px; height: 26px; background: url("img/signup/badge.svg"); color: #fff; font-size: 13px; }
+
+    /* 안내 말풍선 */
+    .hello { position: relative; display: flex; align-items: center; gap: 20px; height: 63px; margin: 24px 24px 0; }
+    .paw { flex: none; width: 45.77px; height: 39.8px; background: url("img/signup/paw.png") center / contain no-repeat; mask: url("img/signup/paw-mask.svg") center / 45.77px 39.8px no-repeat; mask-mode: luminance; }
+    .bubble { position: absolute; left: 56px; top: .5px; }
+    .hello div { position: relative; }
+    .hello h2 { margin-bottom: 6px; font-size: 20px; line-height: 28px; }
+
+    /* 진행 단계 */
+    .steps { display: flex; justify-content: center; align-items: center; gap: 8px; height: 24px; margin: 11px 24px 0; padding: 0; list-style: none; color: var(--sub); }
+    .steps li { flex: 0 0 86px; text-align: center; }
+    .steps li + li { position: relative; margin-left: 34px; }
+    .steps li + li::before { content: ""; position: absolute; left: -34px; top: 7px; width: 26px; height: 2px; background: #cfc9c1; opacity: .6; }
+    .steps [aria-current] { color: var(--ink); }
+
+    /* 단계별 내용과 아래 고정 버튼 */
+    .step { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .body { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+    .bottom { position: sticky; bottom: 0; height: 108px; padding: 12px 24px 0; background: #f9f7f4; text-align: center; }
+    .bottom .main-btn { min-height: 52px; border-radius: 19px; font-size: 14px; }
+    .bottom .main-btn:disabled { opacity: .35; cursor: default; }
+    .bottom p { line-height: 44px; color: var(--sub); }
+    .bottom a { display: inline-block; padding: 0 8px; color: var(--ink); text-underline-offset: 2px; }
+    .bottom > a { font-size: 12px; line-height: 44px; }
+
+    /* 입력칸 */
+    .field { display: grid; gap: 8px; }
+    .field > label, .label { font-size: 12px; line-height: 18px; }
+    .label { display: flex; justify-content: space-between; }
+    .label span { color: #8a8590; font-size: 11px; line-height: 16px; }
+    .input { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 12px; background: var(--surface); }
+    .input:not(:has(> img:first-child)) { padding: 0 18px; }
+    .input:focus-within { outline: 2px solid var(--ink); }
+    .input > span { flex: 1; min-width: 0; }
+    /* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대해서, 16px로 두고 14px 크기로 줄여 보여줌 */
+    .input input, .input select {
+      display: block; width: 114.29%; height: 46px; margin: 0 -14.29% 0 0; padding: 0; border: 0; outline: 0; appearance: none;
+      background: none; font-size: 16px; transform: scale(.875); transform-origin: 0 50%;
+    }
+    .input input::placeholder, .input select:invalid { color: #8a8590; opacity: 1; }
+    .input select { color: var(--ink); cursor: pointer; }
+    .input:has([readonly]) { background: #f9f7f4; }
+    .input:has(select) { position: relative; }
+    .input:has(select) img { position: absolute; right: 18px; pointer-events: none; }
+    .eye { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -12px; border-radius: 12px; }
+    .help { color: var(--sub); }
+    .bad .input { border-color: #d92e38; }
+    .bad .help, .help.bad { color: #d92e38; }
+
+    /* 동의 */
+    .agrees > label { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid #cfc9c1; font-size: 16px; line-height: 24px; cursor: pointer; }
+    .agrees ul { margin: 0; padding: 10px 0 0; list-style: none; }
+    .agree { display: flex; align-items: center; height: 36px; }
+    .agree label { flex: 1; display: flex; align-items: center; gap: 12px; height: 36px; cursor: pointer; }
+    .agree button { display: grid; place-items: center end; width: 44px; height: 36px; }
+    .check:checked { background: var(--ink) url("img/signup/check.svg") center / 12px 11px no-repeat; }
+
+    /* 사업자 인증 */
+    .lookup { display: flex; gap: 8px; }
+    .lookup .input { flex: 1; }
+    .lookup button { width: 64px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12px; }
+    .lookup button:disabled { opacity: .35; cursor: default; }
+    .upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 144px; padding: 24px; border: 1px dashed var(--ink); border-radius: 12px; background: var(--surface); text-align: center; cursor: pointer; }
+    .upload:has(:focus-visible) { outline: 2px solid var(--ink); }
+    .upload b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 20px; }
+
+    /* 가게 정보 */
+    #store .body { gap: 16px; }
+    #store .field { gap: 10px; }
+    .map-btn { height: 32px; border: 1px solid var(--ink); border-radius: 12px; background: var(--surface); font-size: 12px; }
+    #map .body { gap: 8px; line-height: 24px; }
+    #map .body img { align-self: center; margin-bottom: 16px; }
+
+    /* 신청 완료, 승인 상태 */
+    .big { font-size: 24px; line-height: 32px; }
+    .mid { font-size: 12px; line-height: 18px; }
+    .group { display: grid; gap: 8px; }
+    #done .body { align-items: center; justify-content: center; gap: 34px; text-align: center; }
+    #done .group:first-child { justify-items: center; gap: 18px; }
+    #status .body { gap: 28px; }
+    #status .steps { margin: 4px 0; }
+    #status hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #cfc9c1; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .step { animation: appear .28s ease-out; }
+      @keyframes appear { from { opacity: 0; } }
+    }
+    @media (min-width: 441px) { .signup { height: min(844px, 100dvh); overflow-y: auto; scrollbar-width: none; } }
+  </style>
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <main class="phone signup" id="screen">
+    <header class="top">
+      <button class="back" id="back" type="button" aria-label="뒤로">
+        <img src="img/signup/back-bg.svg" alt="" style="left: .4px; top: .5px" />
+        <img src="img/signup/back-border.svg" alt="" style="left: 0; top: 0" />
+        <img src="img/signup/back-arrow.svg" alt="" style="left: 17.5px; top: 14.1px" />
+      </button>
+      <h1 id="title" tabindex="-1"></h1>
+      <span class="badge">사장님</span>
+    </header>
+
+    <div class="hello" id="hello">
+      <span class="paw"></span>
+      <img class="bubble" src="img/signup/bubble.svg" alt="" />
+      <div><h2 id="hello-title"></h2><p class="sub" id="hello-text"></p></div>
+    </div>
+    <ol class="steps" id="steps"><li>1 사업자 인증</li><li>2 가게 정보</li><li>3 신청 완료</li></ol>
+
+    <!-- 1. 회원가입 -->
+    <form class="step" id="account" novalidate>
+      <div class="body">
+        <div class="field"><label for="name">대표자 이름 *</label>
+          <span class="input"><img src="img/signup/person.svg" alt="" /><span><input id="name" autocomplete="name" placeholder="대표자 이름을 입력해 주세요" required /></span></span>
+        </div>
+        <div class="field"><label for="phone">휴대폰 번호 *</label>
+          <span class="input"><img src="img/signup/smartphone.svg" alt="" /><span><input id="phone" type="tel" autocomplete="tel" maxlength="13" placeholder="휴대폰 번호를 입력해 주세요" pattern="01[016789]-\d{3,4}-\d{4}" aria-describedby="phone-help" required /></span></span>
+          <p class="help" id="phone-help" data-error="휴대폰 번호를 다시 확인해 주세요.">대표자 본인의 휴대폰 번호를 입력해 주세요.</p>
+        </div>
+        <div class="field"><label for="email">이메일 *</label>
+          <span class="input"><img src="img/signup/mail.svg" alt="" /><span><input id="email" type="email" autocomplete="email" placeholder="이메일을 입력해 주세요" aria-describedby="email-help" required /></span></span>
+          <p class="help" id="email-help" data-error="이메일 주소를 다시 확인해 주세요."></p>
+        </div>
+        <div class="field"><label for="password">비밀번호 *</label>
+          <span class="input"><img src="img/signup/lock.svg" alt="" /><span><input id="password" type="password" autocomplete="new-password" placeholder="비밀번호를 입력해 주세요" pattern="(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,}" aria-describedby="password-help" required /></span>
+            <button class="eye" type="button" aria-label="비밀번호 보기"><img src="img/signup/eye-off.svg" alt="" /></button></span>
+          <p class="help" id="password-help" data-error="8자 이상 · 영문, 숫자, 특수문자를 모두 포함해 주세요">8자 이상 · 영문, 숫자, 특수문자를 포함해 주세요</p>
+        </div>
+        <div class="field"><label for="password2">비밀번호 확인 *</label>
+          <span class="input"><img src="img/signup/lock.svg" alt="" /><span><input id="password2" type="password" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요" aria-describedby="password2-help" required /></span>
+            <button class="eye" type="button" aria-label="비밀번호 보기"><img src="img/signup/eye-off.svg" alt="" /></button></span>
+          <p class="help" id="password2-help" data-error="비밀번호가 일치하지 않아요. 다시 확인해 주세요."></p>
+        </div>
+        <div class="agrees">
+          <label><input class="check" type="checkbox" id="all" /> 약관 전체 동의</label>
+          <ul>
+            <li class="agree"><label><input class="check" type="checkbox" required /> [필수] 만 14세 이상이에요</label></li>
+            <li class="agree"><label><input class="check" type="checkbox" required /> [필수] 사장님 서비스 이용약관 동의</label>
+              <button type="button" data-terms="service" aria-label="서비스 이용약관 보기"><img src="img/signup/chevron-right.svg" alt="" /></button></li>
+            <li class="agree"><label><input class="check" type="checkbox" required /> [필수] 개인정보 수집·이용 동의</label>
+              <button type="button" data-terms="privacy" aria-label="개인정보 수집·이용 보기"><img src="img/signup/chevron-right.svg" alt="" /></button></li>
+            <li class="agree"><label><input class="check" type="checkbox" /> [선택] 사장님 소식·운영 팁 받기</label>
+              <button type="button" data-terms="privacy" aria-label="선택 동의 안내 보기"><img src="img/signup/chevron-right.svg" alt="" /></button></li>
+          </ul>
+        </div>
+        <p class="sub">시연용 화면이라 입력한 내용은 저장하거나 보내지 않아요.</p>
+      </div>
+      <div class="bottom">
+        <button class="main-btn">다음</button>
+        <p>이미 계정이 있나요? <a href="index.html#owner">로그인</a></p>
+      </div>
+    </form>
+
+    <!-- 2. 사업자 인증 -->
+    <form class="step" id="business" novalidate>
+      <div class="body">
+        <div class="field"><label for="number">사업자등록번호 *</label>
+          <div class="lookup">
+            <span class="input"><span><input id="number" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="사업자등록번호 10자리" pattern="\d{3}-\d{2}-\d{5}" aria-describedby="number-help" required /></span></span>
+            <button type="button" id="lookup">조회</button>
+          </div>
+          <p id="number-help" role="status" style="min-height: 24px; line-height: 24px"></p>
+        </div>
+        <div class="field"><span class="label">사업자등록증 사진 *</span>
+          <label class="upload">
+            <input class="sr-only" id="photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-help" />
+            <img src="img/signup/description.svg" alt="" />
+            <b id="photo-name"></b><span class="sub" id="photo-text"></span>
+          </label>
+          <p class="help" id="photo-help" role="status" style="white-space: pre-line"></p>
+        </div>
+        <div class="agree">
+          <label><input class="check" type="checkbox" required /> [필수] 사업자 정보 확인·보관 동의</label>
+          <button type="button" data-terms="business" aria-label="사업자 정보 확인·보관 안내 보기"><img src="img/signup/chevron-right.svg" alt="" /></button>
+        </div>
+      </div>
+      <div class="bottom"><button class="main-btn"></button></div>
+    </form>
+
+    <!-- 3. 가게 정보 -->
+    <form class="step" id="store" novalidate>
+      <div class="body">
+        <p class="sub" style="margin-bottom: 8px">가게 이름과 주소는 사업자등록증에서 가져와요. (시연용 예시)</p>
+        <div class="field"><label for="shop">가게 이름 *</label>
+          <span class="input"><img src="img/signup/storefront.svg" alt="" /><span><input id="shop" value="골냥스 베이크샵" readonly /></span></span>
+        </div>
+        <div class="field"><label for="address">가게 주소 *</label>
+          <span class="input"><img src="img/signup/location-on.svg" alt="" /><span><input id="address" value="제주시 아라동 인다12길 15" readonly /></span></span>
+          <span class="input"><span><input id="detail" autocomplete="off" aria-label="상세 주소" placeholder="상세 주소를 입력해 주세요" /></span></span>
+          <button class="map-btn" type="button" id="open-map">지도에서 위치 확인</button>
+        </div>
+        <div class="field"><div class="label"><label for="type">업종 *</label><span>5개 업종 중 선택</span></div>
+          <span class="input"><span><select id="type" required>
+            <option value="" hidden>업종을 선택해 주세요</option>
+            <option>음식점업</option><option>소매업</option><option>숙박업</option><option>예술스포츠여가업</option><option>기타서비스업</option>
+          </select></span><img src="img/signup/expand-more.svg" alt="" /></span>
+        </div>
+        <div class="field"><label for="tel">가게 전화번호 (선택)</label>
+          <span class="input"><img src="img/signup/call.svg" alt="" /><span><input id="tel" type="tel" autocomplete="off" maxlength="13" placeholder="가게 전화번호를 입력해 주세요" /></span></span>
+        </div>
+      </div>
+      <div class="bottom"><button class="main-btn">가게 등록 신청하기</button></div>
+    </form>
+
+    <!-- 3-1. 가게 위치 -->
+    <section class="step" id="map">
+      <div class="body">
+        <img src="img/signup/map.svg" width="342" height="310" alt="가게 위치가 표시된 지도" />
+        <h3>선택한 위치</h3>
+        <p>제주시 아라동 인다12길 15</p>
+        <p>지도에서 가게 입구 위치를 확인해 주세요.</p>
+      </div>
+      <div class="bottom"><button class="main-btn" type="button" data-back>이 위치로 적용</button></div>
+    </section>
+
+    <!-- 4. 신청 완료 -->
+    <section class="step" id="done">
+      <div class="body">
+        <div class="group"><span class="paw"></span><h2 class="big">신청이 잘 접수됐어요</h2><p class="sub">사업자등록증과 가게 정보를 확인하고 있어요.</p></div>
+        <div class="group"><h3 class="mid">승인까지 1~2일 걸려요</h3><p class="sub">승인이 완료되면 할인 등록을 시작할 수 있어요.</p></div>
+        <div class="group sub"><h3>시연에서는 준비된 계정을 써요</h3><p>준비된 가게 계정으로 로그인해<br />할인 등록을 이어서 보여 드려요.</p></div>
+      </div>
+      <div class="bottom"><button class="main-btn" type="button" id="open-status">승인 상태 확인하기</button><a href="index.html#owner">로그인</a></div>
+    </section>
+
+    <!-- 5. 승인 상태 -->
+    <section class="step" id="status">
+      <div class="body">
+        <div class="group"><p class="mid">승인 대기</p><h2 class="big">가게 정보를<br />검토하고 있어요</h2><p class="mid sub">사업자등록증과 가게 정보를 확인하고 있어요.</p></div>
+        <div class="group"><h3 style="font-size: 14px; line-height: 20px">진행 상태</h3>
+          <ol class="steps"><li>1 접수 완료</li><li aria-current="step">2 검토 중</li><li>3 승인 완료</li></ol>
+          <p class="mid sub">접수 완료 후 순서대로 검토하고 있어요.<br />승인까지 1~2일이 걸려요.</p></div>
+        <hr />
+        <div class="group"><h3 class="mid">신청한 가게</h3><p style="font-size: 16px; line-height: 24px">골냥스 베이크샵</p>
+          <p class="mid sub" id="applied"></p><p class="sub">예시 가게 · 시연용 신청 내역</p></div>
+        <div class="group"><h3 class="mid">승인 후 할인 등록을 시작할 수 있어요</h3><p class="sub">승인 전에는 할인 등록을 이용할 수 없어요.<br />시연은 준비된 가게 계정으로 이어서 진행해요.</p></div>
+      </div>
+      <div class="bottom"><button class="main-btn" type="button" data-back>확인</button><a href="index.html#owner">로그인</a></div>
+    </section>
+  </main>
+
+  <script src="terms.js"></script>
+  <script>
+    /* 시연용: 계정 만들기·사업자 조회·등록증 읽기·승인은 화면 예시만 보여 주고, 입력값은 어디에도 보내거나 저장하지 않음 */
+    const $ = (id) => document.getElementById(id);
+
+    /* ---------- 단계 이동: 주소 뒤 #이름으로 구분해 휴대폰 뒤로 가기도 그대로 동작 ---------- */
+    // [위쪽 제목, 말풍선 제목, 말풍선 설명, 진행 단계 번호]
+    const SCREENS = {
+      account: ["회원가입", "어서 오세요, 사장님!", "계정을 만든 뒤 가게 등록을 진행해요"],
+      business: ["가게 등록", "사업자를 인증해 주세요", "등록증을 올리면 가게 정보를 채워 드려요", 1],
+      store: ["가게 등록", "가게 정보를 확인해 주세요", "등록증 정보와 업종을 확인해 주세요", 2],
+      map: ["가게 위치 선택", "가게 위치를 확인해 주세요", "지도에서 가게 입구 위치를 확인해 주세요", 2],
+      done: ["가게 등록", "", "", 3],
+      status: ["승인 상태", ""],
+    };
+    function show() {
+      const id = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : "account";
+      const [title, hello, text, step] = SCREENS[id];
+      for (const s of document.querySelectorAll(".step")) s.hidden = s.id !== id;
+      $("title").textContent = title;
+      $("hello").hidden = !hello;
+      $("hello-title").textContent = hello;
+      $("hello-text").textContent = text;
+      $("steps").hidden = !step;
+      [...$("steps").children].forEach((li, i) => { li.ariaCurrent = i + 1 === step ? "step" : null; });
+      if (id === "business") updateBusiness();
+      if (id === "status") $("applied").textContent = `${$("type").value} · ${$("address").value}`;
+      $("screen").scrollTop = 0;
+      scrollTo(0, 0);
+    }
+    onhashchange = () => { show(); $("title").focus({ preventScroll: true }); };
+    const go = (id) => { location.hash = id; };
+    $("back").onclick = () => {
+      if ($("account").hidden) history.back();
+      else location.href = "index.html#owner";
+    };
+    document.querySelectorAll("[data-back]").forEach((b) => { b.onclick = () => history.back(); });
+    $("open-map").onclick = () => go("map");
+    $("open-status").onclick = () => go("status");
+    document.querySelectorAll("[data-terms]").forEach((b) => {
+      b.onclick = () => openTerms(["service", "privacy", "business"], b.dataset.terms);
+    });
+
+    /* ---------- 입력 확인 ---------- */
+    const hyphen = (value, sizes) => { // 숫자만 남기고 정해진 길이마다 - 넣기
+      let d = value.replace(/\D/g, ""), out = [];
+      for (const n of sizes) if (d) { out.push(d.slice(0, n)); d = d.slice(n); }
+      return out.join("-");
+    };
+    const phoneHyphen = (v) => {
+      const n = v.replace(/\D/g, "").length, area = /^\D*0\D*2/.test(v) ? 2 : 3;
+      return hyphen(v, [area, n - area > 7 ? 4 : 3, 4]);
+    };
+    const formatters = { phone: phoneHyphen, tel: phoneHyphen, number: (v) => hyphen(v, [3, 2, 5]) };
+
+    function markError(input) {
+      const help = $(input.id + "-help");
+      if (!help?.dataset.error) return;
+      help.dataset.normal ??= help.textContent;
+      const bad = !!input.value && !input.validity.valid;
+      input.closest(".field").classList.toggle("bad", bad);
+      input.ariaInvalid = bad;
+      help.textContent = bad ? help.dataset.error : help.dataset.normal;
+      help.hidden = !help.textContent;
+    }
+    const updateButton = (form) => { form.querySelector(".bottom .main-btn").disabled = !form.checkValidity(); };
+
+    for (const form of document.forms) {
+      if (!form.classList.contains("step")) continue; // 약관 창의 확인 버튼 제외
+      form.oninput = ({ target }) => {
+        // 글자를 중간에서 고칠 때는 커서가 튀지 않게 그대로 둠
+        if (formatters[target.id] && target.selectionStart === target.value.length) target.value = formatters[target.id](target.value);
+        if (target.id.startsWith("password")) {
+          $("password2").setCustomValidity($("password").value === $("password2").value ? "" : "다름");
+          if (target.id === "password" && $("password2").closest(".bad")) markError($("password2"));
+        }
+        if (target.closest(".bad")) markError(target); // 고치는 중이면 바로 다시 확인
+        updateButton(form);
+      };
+      form.onchange = ({ target }) => { // 입력을 마쳤을 때
+        if (formatters[target.id]) target.value = formatters[target.id](target.value);
+        markError(target);
+        if (target.id === "password" && $("password2").value) markError($("password2"));
+        updateButton(form);
+      };
+      form.querySelectorAll("input").forEach(markError);
+      updateButton(form);
+    }
+
+    /* ---------- 1. 회원가입 ---------- */
+    const agrees = [...document.querySelectorAll(".agrees li input")];
+    $("all").onchange = () => { agrees.forEach((c) => { c.checked = $("all").checked; }); };
+    agrees.forEach((c) => { c.onchange = () => { $("all").checked = agrees.every((a) => a.checked); }; });
+    document.querySelectorAll(".eye").forEach((b) => {
+      b.onclick = () => {
+        const input = b.parentElement.querySelector("input"), visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        b.firstChild.src = visible ? "img/login/eye.svg" : "img/signup/eye-off.svg";
+        b.firstChild.width = visible ? 17.3 : 20;
+        b.ariaLabel = visible ? "비밀번호 숨기기" : "비밀번호 보기";
+      };
+    });
+    $("account").onsubmit = (e) => { e.preventDefault(); go("business"); };
+
+    /* ---------- 2. 사업자 인증 ---------- */
+    let checked = false; // 조회를 마쳤는지
+    function updateBusiness() {
+      const file = $("photo").files[0], badFile = file && !["image/jpeg", "image/png"].includes(file.type);
+      $("lookup").disabled = !$("number").validity.valid;
+      $("lookup").textContent = checked ? "재조회" : "조회";
+      $("number-help").textContent = checked ? "사업자 정보 확인이 완료됐어요. (시연용 예시)" : "";
+      $("photo-name").textContent = file ? file.name : "사업자등록증 사진 올리기";
+      $("photo-text").textContent = !file ? "JPG, PNG · 글자가 선명한 사진" : badFile ? "사진을 눌러 다시 올릴 수 있어요" : "업로드 완료 · 사진을 누르면 변경할 수 있어요";
+      $("photo-help").classList.toggle("bad", !!badFile);
+      const verified = checked && file && !badFile;
+      $("photo-help").textContent = badFile ? "JPG, PNG 사진만 올릴 수 있어요."
+        : verified ? `상호명: ${$("shop").value} · 대표자: ${$("name").value}\n등록번호와 등록증 정보가 일치해요. (시연용 예시)`
+        : "네 모서리가 모두 보이도록 촬영해 주세요.\n상호명·대표자·등록번호가 선명해야 해요.";
+      $("hello-title").textContent = verified ? "사업자 인증이 완료됐어요" : SCREENS.business[1];
+      const button = $("business").querySelector(".bottom .main-btn");
+      button.disabled = !verified || !$("business").checkValidity();
+      button.textContent = button.disabled ? "다음" : "가게 정보 확인하기";
+    }
+    $("number").addEventListener("input", () => { checked = false; });
+    $("business").addEventListener("input", updateBusiness);
+    $("business").addEventListener("change", updateBusiness);
+    $("lookup").onclick = () => { checked = true; updateBusiness(); };
+    $("business").onsubmit = (e) => { e.preventDefault(); go("store"); };
+
+    /* ---------- 3. 가게 정보 ---------- */
+    $("store").onsubmit = (e) => { e.preventDefault(); go("done"); };
+
+    // 새로 열면 앞 단계 입력이 없으니 항상 처음부터
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    show();
+  </script>
+</body>
+</html>
