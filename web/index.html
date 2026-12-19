@@ -223,7 +223,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email.value.trim(), password: password.value }),
         });
-        if (res.ok) return void (location.href = "owner.html?store=" + (await res.json()).store_id);
+        if (res.ok) return void (location.href = "customer.html?owner=" + (await res.json()).store_id);
         showError(res.status === 401
           ? "이메일 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요."
           : "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.");

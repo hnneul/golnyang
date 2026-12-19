@@ -103,6 +103,10 @@
   .info .k{width:64px; flex:none; color:var(--sub); font-weight:700}
   .info .v{font-weight:600}
 
+  .none{margin:0; padding:26px 16px; border:2px dashed var(--line2); border-radius:20px; text-align:center; font-size:14px; color:var(--sub)}
+  .promo img.pphoto{object-fit:cover}
+  [hidden]{display:none !important}
+
   /* 하단 버튼 */
   .cta-bar{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); pointer-events:none}
   @media(min-width:460px){ .cta-bar{position:absolute} }
@@ -123,8 +127,8 @@
     <div class="store-head">
       <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
       <div>
-        <div class="name" id="storeName">골냥스 베이크샵</div>
-        <div class="meta"><span class="chip" id="storeCat">빵·디저트</span><span class="dot">·</span><span id="walk">도보 4분</span></div>
+        <div class="name" id="storeName"></div>
+        <div class="meta"><span class="chip" id="storeCat"></span><span class="dot">·</span><span id="walk"></span></div>
       </div>
     </div>
 
@@ -133,29 +137,30 @@
       <div class="road r1"></div><div class="road r2"></div>
       <div class="map-pin">
         <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
-        <div class="lbl">골냥스 베이크샵</div>
+        <div class="lbl" id="mapName"></div>
       </div>
     </div>
 
     <!-- 오늘의 할인: 홍보 카드(4종 중 랜덤 템플릿 자리) -->
     <section>
       <h2 class="sec-h">오늘의 할인</h2>
-      <div class="promo-slot">
+      <p class="none" id="noDeal" hidden>지금은 올라온 할인이 없어요</p>
+      <div class="promo-slot" id="promo">
         <span class="slot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>골냥이</span>
         <div class="promo">
-          <div class="pstore"><span class="chip">빵집</span><span>골냥스 베이크샵</span></div>
-          <div class="headline">오늘만 소금빵<br>반값!</div>
-          <p class="pbody">오후에 한 번 더 구웠어요. 따끈할 때 오세요!</p>
+          <div class="pstore"><span class="chip" id="pCat"></span><span id="pStore"></span></div>
+          <div class="headline" id="pHead"></div>
+          <p class="pbody" id="pBody"></p>
           <div class="prow">
-            <div class="badge"><svg viewBox="0 0 100 100"><polygon points="50,0 55.7,6.9 62.9,1.7 66.7,9.8 75,6.7 76.5,15.5 85.4,14.6 84.5,23.5 93.3,25 90.2,33.4 98.3,37.1 93.1,44.3 100,50 93.1,55.7 98.3,62.9 90.2,66.7 93.3,75 84.5,76.5 85.4,85.4 76.5,84.5 75,93.3 66.7,90.2 62.9,98.3 55.7,93.1 50,100 44.3,93.1 37.1,98.3 33.4,90.2 25,93.3 23.5,84.5 14.6,85.4 15.5,76.5 6.7,75 9.8,66.7 1.7,62.9 6.9,55.7 0,50 6.9,44.3 1.7,37.1 9.8,33.4 6.7,25 15.5,23.5 14.6,14.6 23.5,15.5 25,6.7 33.4,9.8 37.1,1.7 44.3,6.9" fill="#34303A" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><span>50%</span></div>
-            <div class="pphoto">PHOTO</div>
+            <div class="badge"><svg viewBox="0 0 100 100"><polygon points="50,0 55.7,6.9 62.9,1.7 66.7,9.8 75,6.7 76.5,15.5 85.4,14.6 84.5,23.5 93.3,25 90.2,33.4 98.3,37.1 93.1,44.3 100,50 93.1,55.7 98.3,62.9 90.2,66.7 93.3,75 84.5,76.5 85.4,85.4 76.5,84.5 75,93.3 66.7,90.2 62.9,98.3 55.7,93.1 50,100 44.3,93.1 37.1,98.3 33.4,90.2 25,93.3 23.5,84.5 14.6,85.4 15.5,76.5 6.7,75 9.8,66.7 1.7,62.9 6.9,55.7 0,50 6.9,44.3 1.7,37.1 9.8,33.4 6.7,25 15.5,23.5 14.6,14.6 23.5,15.5 25,6.7 33.4,9.8 37.1,1.7 44.3,6.9" fill="#34303A" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><span id="pPct"></span></div>
+            <img class="pphoto" id="pPhoto" alt="" />
           </div>
           <ul class="checks">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>12/23(수) 17:00~20:00</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>아라동 인다12길</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>소금빵 <span class="strike">3,000원</span><span class="sale">1,500원</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pTime"></span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pAddr"></span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pItem"></span><span class="strike" id="pWas"></span><span class="sale" id="pNow"></span></li>
           </ul>
-          <div class="tags">#아라동 #소금빵 #마감할인</div>
+          <div class="tags" id="pTags"></div>
         </div>
       </div>
     </section>
@@ -163,34 +168,21 @@
     <!-- 사장님 한마디 -->
     <section>
       <h2 class="sec-h">사장님 한마디</h2>
-      <div class="quote" id="ownerWord">오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따끈하게 기다릴게요!</div>
+      <div class="quote" id="ownerWord"></div>
     </section>
 
     <!-- 다른 할인 -->
     <section>
-      <h2 class="sec-h">다른 할인도 있어요</h2>
-      <div class="deals2" id="deals2">
-        <div class="deal2">
-          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg></div>
-          <div class="d-name">버터 크루아상</div>
-          <div class="d-price"><span class="pct">25%</span><span class="now">3,000원</span><span class="was">4,000원</span></div>
-          <div class="till">~ 19:00까지</div>
-        </div>
-        <div class="deal2">
-          <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 7V5h8v2"/></svg></div>
-          <div class="d-name">우유 식빵</div>
-          <div class="d-price"><span class="pct">20%</span><span class="now">4,000원</span><span class="was">5,000원</span></div>
-          <div class="till">~ 20:00까지</div>
-        </div>
-      </div>
+      <h2 class="sec-h" id="othersHead">다른 할인도 있어요</h2>
+      <div class="deals2" id="deals2"></div>
     </section>
 
     <!-- 가게 정보 -->
     <section>
       <h2 class="sec-h">가게 정보</h2>
       <div class="info">
-        <div class="row"><span class="k">주소</span><span class="v" id="addr">제주시 아라동 인다12길 15</span></div>
-        <div class="row"><span class="k">영업시간</span><span class="v" id="hours">매일 09:00 ~ 20:00</span></div>
+        <div class="row"><span class="k">주소</span><span class="v" id="addr"></span></div>
+        <div class="row"><span class="k">영업시간</span><span class="v" id="hours"></span></div>
       </div>
     </section>
   </div>
@@ -201,12 +193,73 @@
 </div>
 
 <script>
-  // 뒤로가기 / 위치 보기 (실제 라우팅은 손님 지도 화면과 연결 예정)
-  document.getElementById("back").onclick = () => history.length > 1 ? history.back() : (location.href = "customer.html");
-  document.getElementById("locBtn").onclick = () => { location.href = "customer.html"; };
+  // 주소 예: store.html?store=s01&deal=d01 (시연용 시각은 &at=2026-12-23T17:30)
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search), storeId = q.get("store") || "s01";
+  const won = (n) => n.toLocaleString("ko-KR") + "원";
+  const walkMin = (m) => Math.max(1, Math.round(m / 67)); // 목록 화면과 같은 계산 (약 4km/h)
+  const BREAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg>`;
 
-  // ?store=s01 로 들어오면 그 가게 정보로 채우기 (API 연결은 추후)
-  // 홍보 카드(오늘의 할인)는 4종 템플릿 중 랜덤으로 자동 생성되어 이 자리에 들어갈 예정
+  // 지도로 돌아갈 때 사장님인지, 시연용 시각 같은 값은 그대로 넘김
+  function mapUrl(more) {
+    const p = new URLSearchParams(q);
+    ["store", "deal"].forEach((k) => p.delete(k));
+    Object.entries(more || {}).forEach(([k, v]) => p.set(k, v));
+    return "customer.html?" + p;
+  }
+  $("back").onclick = () => { location.href = mapUrl(); };
+  $("locBtn").onclick = () => { location.href = mapUrl({ focus: storeId }); };
+
+  // 글은 모두 textContent로 넣음 (상품 이름이 HTML로 읽히지 않게)
+  function add(parent, tag, cls, text) {
+    const e = parent.appendChild(document.createElement(tag));
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function showDeal(d, s, day) {
+    $("pCat").textContent = s.category; $("pStore").textContent = s.name;
+    $("pHead").replaceChildren(`오늘만 ${d.item}`, document.createElement("br"), d.discount === 50 ? "반값!" : `${d.discount}% 할인!`);
+    $("pBody").textContent = d.note.replace(/\s*\([^)]*시연용\)/, "") || s.intro; // 예시 데이터의 시연용 메모는 빼고 보여 줌
+    $("pPct").textContent = d.discount + "%";
+    $("pPhoto").src = s.photo;
+    $("pTime").textContent = `${day.getMonth() + 1}/${day.getDate()}(${"일월화수목금토"[day.getDay()]}) ${d.start}~${d.end}`;
+    $("pAddr").textContent = s.address.replace("제주시 ", "").replace(" (가상)", "");
+    $("pItem").textContent = d.item; $("pWas").textContent = won(d.price); $("pNow").textContent = won(d.sale_price);
+    $("pTags").textContent = `#아라동 #${d.item.replace(/\s/g, "")} #마감할인`;
+  }
+
+  (async () => {
+    try {
+      const p = new URLSearchParams();
+      ["place", "at"].forEach((k) => q.get(k) && p.set(k, q.get(k)));
+      const res = await fetch(`/api/store/${encodeURIComponent(storeId)}?${p}`), r = await res.json();
+      if (!res.ok) throw new Error(r.detail);
+      const s = r.store, main = r.deals.find((d) => d.id === q.get("deal")) || r.deals[0];
+      $("storeName").textContent = $("mapName").textContent = s.name;
+      $("storeCat").textContent = s.category;
+      $("walk").textContent = `도보 ${walkMin(r.distance_m)}분`;
+      $("addr").textContent = s.address;
+      $("hours").textContent = `${s.hours.open} ~ ${s.hours.close}` + (s.hours.closed_days.length ? ` · ${s.hours.closed_days.join(", ")}요일 휴무` : "");
+      $("ownerWord").textContent = (main && main.copy) || s.intro;
+      $("noDeal").hidden = !!main; $("promo").hidden = !main;
+      if (main) showDeal(main, s, q.get("at") ? new Date(q.get("at")) : new Date());
+      const others = r.deals.filter((d) => d !== main);
+      $("othersHead").hidden = !others.length;
+      others.forEach((d) => {
+        const box = add($("deals2"), "div", "deal2");
+        add(box, "div", "thumb").innerHTML = BREAD;
+        add(box, "div", "d-name", d.item);
+        const price = add(box, "div", "d-price");
+        add(price, "span", "pct", d.discount + "%"); add(price, "span", "now", won(d.sale_price)); add(price, "span", "was", won(d.price));
+        add(box, "div", "till", `~ ${d.end}까지`);
+      });
+    } catch (e) {
+      $("storeName").textContent = "가게 정보를 불러오지 못했어요";
+      $("promo").hidden = true; $("othersHead").hidden = true;
+    }
+  })();
 </script>
 </body>
 </html>

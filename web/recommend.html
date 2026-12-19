@@ -114,7 +114,7 @@
       return el;
     }
 
-    $("back").onclick = () => (history.length > 1 ? history.back() : (location.href = "./"));
+    $("back").onclick = () => { location.href = "store_owner.html?" + q; };  // 내 가게 홈으로
 
     function show(r) {
       const a = hr(r.best_time), z = hr(r.end_time);
@@ -129,7 +129,9 @@
       $("rViews").textContent = `어제 이 시간에 손님이 ${seen}번 봤어요 (예시 기록)`;
       drawLane(r, a, z);
       drawBars(r.hourly, a, z);
-      $("cta").href = `owner.html?store=${encodeURIComponent(q.get("store"))}&start=${r.best_time}`;
+      const next = new URLSearchParams(q);
+      next.set("start", r.best_time); next.set("end", r.end_time);
+      $("cta").href = "owner.html?" + next;
       $("status").hidden = true; $("result").hidden = false;
     }
 
@@ -172,10 +174,27 @@
       });
     }
 
+    // 내 가게 홈에서 방금 받은 추천이 있으면 그대로 씀 (AI를 두 번 부르지 않고, 두 화면의 시간이 같게)
+    function apiQuery() {
+      const p = new URLSearchParams({ store: q.get("store") });
+      ["day", "weather", "at"].forEach((k) => q.get(k) && p.set(k, q.get(k)));
+      return p.toString();
+    }
+    function saved() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem("recommend"));
+        return s && s.key === apiQuery() && Date.now() - s.saved < 10 * 60 * 1000 ? s.r : null;
+      } catch { return null; }
+    }
+    async function ask() {
+      const res = await fetch("/api/recommend?" + apiQuery()), r = await res.json();
+      if (!res.ok) throw new Error(typeof r.detail === "string" ? r.detail : "");
+      return r;
+    }
+
     (async () => {
       try {
-        const res = await fetch("/api/recommend?" + q), r = await res.json();
-        if (!res.ok) throw new Error(typeof r.detail === "string" ? r.detail : "");
+        const r = saved() || await ask();
         $("store").textContent = r.store;
         if (r.best_time) show(r); else $("status").textContent = r.message;
       } catch (e) {
