@@ -23,6 +23,8 @@ from server import agent
 from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spending_pattern, get_view_stats,
                                minutes, register_deal)
 
+from server.mcp_server import PLACES, find_nearby_deals
+
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
 # 키가 비어 있으면 첫 요청에서 알 수 없는 TypeError가 나므로 시작할 때 막는다
@@ -186,6 +188,28 @@ def photo(req: PhotoRequest):
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": PHOTO_SCHEMA}},
     )
     return json.loads(text_of(res))
+
+
+@app.get("/api/stores")
+def stores_list():
+    """사장님 화면(#14)에서 쓸 가게 목록. 로그인 대신 데모용으로 가게를 고를 때 쓴다."""
+    from server.mcp_server import STORES
+    return [{k: s[k] for k in ("id", "name", "category", "card_category", "intro", "address", "tone")} for s in STORES]
+
+
+@app.get("/api/places")
+def places():
+    """손님이 고를 수 있는 위치 (화면의 위치 선택 버튼)"""
+    return [{"name": n, "lat": lat, "lng": lng} for n, (lat, lng) in PLACES.items()]
+
+
+@app.get("/api/nearby")
+def nearby(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = ""):
+    """손님 목록 화면(#24): 반경 안 진행 중인 할인. Claude 없이 MCP 도구 함수를 바로 부른다."""
+    try:
+        return find_nearby_deals(place, radius_m, at)
+    except ToolError as e:
+        raise HTTPException(400, str(e))
 
 
 class DealHours(BaseModel):

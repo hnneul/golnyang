@@ -23,7 +23,7 @@ print("예약 확인:", d)
 # 예약 없이 올리면 바로 보임 (할인 시작 전이어도)
 soon = (datetime.now() + timedelta(minutes=1)).isoformat(timespec="minutes")
 if soon < f"{today}T23:59":
-    d2 = m.register_deal("골목 분식", "김밥", 3500, 2500, "23:00", "23:59")
+    d2 = m.register_deal("골냥 마트 아라점", "김밥", 3500, 2500, "23:00", "23:59")
     assert d2["id"] == "d12" and "김밥" in [x["item"] for x in m.find_nearby_deals(at=soon)["deals"]]
 
 for bad in (("s01", "빵", 3000, 3000, "18:00", "21:00"),  # 할인 안 됨
