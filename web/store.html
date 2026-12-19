@@ -14,74 +14,65 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{
-    background:var(--bg); color:var(--ink);
+  body{background:var(--bg); color:var(--ink);
     font-family:"Do Hyeon","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  /* 모바일 폭 고정, PC에서는 가운데 390 프레임 */
+    -webkit-font-smoothing:antialiased; letter-spacing:-.01em}
   .phone{position:relative; width:100%; max-width:430px; margin:0 auto; min-height:100dvh; background:var(--bg); padding-bottom:96px}
   @media(min-width:460px){ .phone{width:390px; margin:24px auto; min-height:844px; border-radius:32px; box-shadow:0 10px 40px #34303a1f; overflow:hidden} }
 
-  /* 상단 바 */
-  .top{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; height:56px; padding:0 16px;
-    background:var(--bg)}
+  .top{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; height:56px; padding:0 16px; background:var(--bg)}
   .back{width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:#fff; display:grid; place-items:center; cursor:pointer; flex:none}
   .back svg{width:16px}
-  .top h1{flex:1; text-align:center; font-size:16px; font-weight:800; margin:0 40px 0 0}
+  .top h1{flex:1; text-align:center; font-size:17px; margin:0 40px 0 0}
 
   .wrap{padding:4px 18px 0}
   section{margin-top:26px}
-  .sec-h{font-size:17px; font-weight:800; margin:0 0 12px}
+  .sec-h{font-size:18px; margin:0 0 12px}
 
   /* 가게 헤더 */
   .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
   .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
   .avatar svg{width:34px}
-  .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.2}
-  .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
-  .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
+  .store-head .name{font-size:22px; line-height:1.15}
+  .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:13px; color:var(--sub)}
+  .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; color:var(--ink)}
   .dot{color:var(--line2)}
 
-  /* 미니 지도 */
-  .minimap{position:relative; height:150px; margin-top:16px; border:2px solid var(--ink); border-radius:20px; overflow:hidden;
-    background:#F0ECE4; background-image:
-      linear-gradient(#e4ded5 2px,transparent 2px),linear-gradient(90deg,#e4ded5 2px,transparent 2px);
-    background-size:46px 46px; background-position:center}
-  .road{position:absolute; background:#fff; border:1.5px solid var(--line)}
-  .r1{left:0; right:0; top:62px; height:26px}
-  .r2{top:0; bottom:0; left:150px; width:26px}
-  .map-pin{position:absolute; left:50%; top:46%; transform:translate(-50%,-100%); display:grid; justify-items:center}
-  .map-pin .cat{width:40px; height:40px; border-radius:50%; background:var(--ink); border:3px solid #fff; display:grid; place-items:center; box-shadow:0 3px 0 #0002}
-  .map-pin .cat svg{width:22px; color:#fff}
-  .map-pin .lbl{margin-top:5px; padding:3px 9px; background:#fff; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap}
+  /* 미니 지도 (피그마 실제 에셋) */
+  .minimap{position:relative; margin-top:16px}
+  .minimap > img{display:block; width:100%; border-radius:18px}
+  .minimap .face{position:absolute; left:46.6%; top:31%; width:6.8%; height:16%; display:grid; place-items:center; background:#fff} /* 그림 속 핀 얼굴에 업종 아이콘 */
+  .minimap .face img{width:100%; height:100%; object-fit:contain}
+  .minimap .lbl{position:absolute; right:3.8%; bottom:8%; min-width:22.5%; height:16.5%; padding:0 10px; display:grid; place-items:center; background:#fff; border:1.2px solid var(--ink); border-radius:999px; font-size:11px; white-space:nowrap}
 
-  /* 오늘의 할인 — 홍보 카드(랜덤 템플릿 자리) */
-  .promo-slot{position:relative}
-  .promo-slot .slot-tag{position:absolute; top:-9px; right:12px; z-index:2; display:flex; align-items:center; gap:4px;
-    padding:3px 10px; background:#fff; border:1.5px solid var(--line); border-radius:999px; font-size:11px; font-weight:700; color:var(--sub)}
-  .promo-slot .slot-tag svg{width:11px}
-  /* 아래 카드는 템플릿 예시 1종(실제로는 4종 중 랜덤으로 자동 생성되어 들어감) */
-  .promo{border:2px solid var(--ink); border-radius:24px; background:#fff; box-shadow:0 8px 0 var(--ink); padding:22px 20px 18px}
-  .promo .pstore{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800}
-  .promo .pstore .chip{font-size:11px; padding:3px 9px}
-  .promo .headline{font-size:34px; font-weight:800; letter-spacing:-.035em; line-height:1.14; margin:14px 0 10px}
-  .promo .pbody{font-size:14px; color:var(--sub); line-height:1.45; margin:0 0 14px}
-  .promo .checks{display:grid; gap:9px; margin:4px 0 2px}
-  .promo .checks li{display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; list-style:none}
-  .promo .checks svg{width:17px; color:var(--ink); flex:none}
-  .promo .checks .strike{color:var(--line2); text-decoration:line-through; text-decoration-thickness:2px; font-weight:500}
-  .promo .checks .sale{display:inline-block; background:var(--ink); color:#fff; font-weight:800; border-radius:12px; padding:3px 11px; font-size:14px; margin-left:2px}
-  .promo .prow{position:relative; margin-top:14px; display:flex; justify-content:flex-end}
-  .promo .pphoto{width:150px; height:150px; border-radius:18px; background:var(--muted); display:grid; place-items:center; color:var(--line2); font-weight:800; font-size:16px; transform:rotate(-2deg); box-shadow:0 5px 0 #CFCAC3}
-  .promo .badge{position:absolute; left:14px; top:-2px; width:84px; height:84px; display:grid; place-items:center; color:#fff; font-weight:900; font-size:24px}
+  /* 오늘의 할인 — 홍보 카드(피그마 카드 모양 그대로, 내용은 할인마다 바뀜) */
+  .promo .mark{display:flex; justify-content:flex-end; align-items:center; gap:4px; font-size:11px; padding-right:4px}
+  .promo .mark svg{width:11px}
+  .promo .pstore{display:flex; align-items:center; gap:8px; margin:6px 0 12px; font-size:15px}
+  .promo .pstore .chip{padding:3px 8px; font-size:10px; background:var(--muted)}
+  .promo .board{position:relative; padding:34px 16px 16px; border:1.5px solid var(--ink); border-top-width:8px; border-bottom-width:4px; border-radius:8px; background:#fff}
+  .promo .horn{position:absolute; right:12px; top:-22px; width:32px; height:32px; display:grid; place-items:center; border:1.5px solid var(--ink); border-bottom-width:3px; border-radius:9px; background:#fff; transform:rotate(6deg)}
+  .promo .horn svg{width:17px}
+  .promo .headline{font-size:40px; line-height:1.15; word-break:keep-all}
+  .promo .pbody{margin:14px 0 26px; font-size:14px; line-height:1.4; word-break:keep-all}
+  .promo .prow{display:flex; gap:10px; padding-top:22px; border-top:1.5px dashed var(--line)}
+  .promo ul{flex:1; min-width:0; display:grid; align-content:center; gap:11px; margin:0; padding:0; list-style:none}
+  .promo li{display:flex; align-items:flex-start; gap:7px; font-size:13px; line-height:1.3}
+  .promo li > svg{width:15px; flex:none}
+  .promo li > div{display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px}
+  .promo .was{color:var(--line2); text-decoration:line-through}
+  .promo .sale{padding:3px 8px; border-radius:5px; background:var(--ink); color:#fff; font-size:16px; transform:rotate(-2deg)}
+  .promo .shot{position:relative; flex:none; width:112px; height:116px; margin:4px 2px 4px 14px}
+  .promo .shot img{width:100%; height:100%; object-fit:cover; border:1.5px solid var(--ink); border-bottom-width:4px; border-radius:8px; transform:rotate(3deg)}
+  .promo .badge{position:absolute; left:-24px; top:-32px; width:56px; height:56px; display:grid; place-items:center; color:#fff; font-size:18px; transform:rotate(-8deg)}
   .promo .badge svg{position:absolute; inset:0; width:100%; height:100%}
-  .promo .badge span{position:relative; z-index:1}
-  .promo ul{margin:0; padding:0}
-  .promo .tags{margin-top:16px; font-size:12.5px; color:var(--sub)}
+  .promo .badge span{position:relative}
+  .promo .tags{margin-top:10px; font-size:11.5px; color:var(--sub)}
+  .none{margin:0; padding:26px 16px; border:2px dashed var(--line2); border-radius:20px; text-align:center; font-size:14px; color:var(--sub)}
+  [hidden]{display:none !important}
 
   /* 사장님 한마디 */
-  .quote{border:2px solid var(--ink); border-radius:20px; background:#fff; padding:18px; font-size:14.5px; line-height:1.55; position:relative}
+  .quote{border:2px solid var(--ink); border-radius:20px; background:#fff; padding:18px; font-size:15px; line-height:1.6; position:relative}
   .quote::before{content:""; position:absolute; left:24px; top:-9px; width:14px; height:14px; background:#fff; border-left:2px solid var(--ink); border-top:2px solid var(--ink); transform:rotate(45deg)}
 
   /* 다른 할인 */
@@ -89,29 +80,23 @@
   .deal2{border:2px solid var(--ink); border-radius:18px; background:#fff; padding:14px}
   .deal2 .thumb{width:46px; height:46px; border-radius:12px; background:var(--muted); display:grid; place-items:center; margin-bottom:10px}
   .deal2 .thumb svg{width:26px; color:var(--ink)}
-  .deal2 .d-name{font-size:14px; font-weight:800; letter-spacing:-.01em}
-  .deal2 .d-price{margin-top:8px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
-  .deal2 .pct{background:var(--ink); color:#fff; font-weight:800; font-size:12px; border-radius:999px; padding:3px 9px}
-  .deal2 .now{font-size:15px; font-weight:800}
+  .deal2 .d-name{font-size:15px}
+  .deal2 .d-price{margin-top:9px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .deal2 .pct{background:var(--ink); color:#fff; font-size:12px; border-radius:999px; padding:3px 9px}
+  .deal2 .now{font-size:16px}
   .deal2 .was{font-size:12px; color:var(--line2); text-decoration:line-through}
-  .deal2 .till{margin-top:7px; font-size:11.5px; color:var(--sub)}
+  .deal2 .till{margin-top:8px; font-size:12px; color:var(--sub)}
 
   /* 가게 정보 */
   .info{border:2px solid var(--ink); border-radius:18px; background:#fff; overflow:hidden}
-  .info .row{display:flex; gap:14px; padding:15px 16px; font-size:13.5px}
+  .info .row{display:flex; gap:14px; padding:15px 16px; font-size:14px}
   .info .row + .row{border-top:1.5px solid var(--muted)}
-  .info .k{width:64px; flex:none; color:var(--sub); font-weight:700}
-  .info .v{font-weight:600}
-
-  .none{margin:0; padding:26px 16px; border:2px dashed var(--line2); border-radius:20px; text-align:center; font-size:14px; color:var(--sub)}
-  .promo img.pphoto{object-fit:cover}
-  [hidden]{display:none !important}
+  .info .k{width:66px; flex:none; color:var(--sub)}
 
   /* 하단 버튼 */
   .cta-bar{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); pointer-events:none}
   @media(min-width:460px){ .cta-bar{position:absolute} }
-  .cta{pointer-events:auto; width:100%; max-width:394px; min-height:58px; border:0; border-radius:18px; background:var(--ink); color:#fff;
-    font:inherit; font-size:17px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px}
+  .cta{pointer-events:auto; width:100%; max-width:394px; min-height:58px; border:0; border-radius:18px; background:var(--ink); color:#fff; font:inherit; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px}
   .cta svg{width:19px}
 </style>
 </head>
@@ -132,36 +117,34 @@
       </div>
     </div>
 
-    <!-- 미니 지도 -->
-    <div class="minimap" aria-label="가게 위치 지도">
-      <div class="road r1"></div><div class="road r2"></div>
-      <div class="map-pin">
-        <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
-        <div class="lbl" id="mapName"></div>
-      </div>
+    <!-- 미니 지도 (피그마 실제 에셋) -->
+    <div class="minimap">
+      <img src="img/store/minimap.png" alt="가게 위치 지도" />
+      <span class="face"><img id="mapIcon" alt="" /></span>
+      <span class="lbl" id="mapName"></span>
     </div>
 
-    <!-- 오늘의 할인: 홍보 카드(4종 중 랜덤 템플릿 자리) -->
+    <!-- 오늘의 할인: 홍보 카드 -->
     <section>
       <h2 class="sec-h">오늘의 할인</h2>
       <p class="none" id="noDeal" hidden>지금은 올라온 할인이 없어요</p>
-      <div class="promo-slot" id="promo">
-        <span class="slot-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>골냥이</span>
-        <div class="promo">
-          <div class="pstore"><span class="chip" id="pCat"></span><span id="pStore"></span></div>
+      <div class="promo" id="promo" hidden>
+        <div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18" cy="9" rx="2.2" ry="2.8"/><path d="M12 11c3.5 0 6 3.5 6 6 0 2-1.6 3-3 3-1.3 0-2-.7-3-.7s-1.7.7-3 .7c-1.4 0-3-1-3-3 0-2.5 2.5-6 6-6z"/></svg>골냥이</div>
+        <div class="pstore"><span class="chip" id="pCat"></span><span id="pStore"></span></div>
+        <div class="board">
+          <span class="horn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M8 14l1 5h2.5l-1-4M18 9.5a4 4 0 0 1 0 5"/></svg></span>
           <div class="headline" id="pHead"></div>
           <p class="pbody" id="pBody"></p>
           <div class="prow">
-            <div class="badge"><svg viewBox="0 0 100 100"><polygon points="50,0 55.7,6.9 62.9,1.7 66.7,9.8 75,6.7 76.5,15.5 85.4,14.6 84.5,23.5 93.3,25 90.2,33.4 98.3,37.1 93.1,44.3 100,50 93.1,55.7 98.3,62.9 90.2,66.7 93.3,75 84.5,76.5 85.4,85.4 76.5,84.5 75,93.3 66.7,90.2 62.9,98.3 55.7,93.1 50,100 44.3,93.1 37.1,98.3 33.4,90.2 25,93.3 23.5,84.5 14.6,85.4 15.5,76.5 6.7,75 9.8,66.7 1.7,62.9 6.9,55.7 0,50 6.9,44.3 1.7,37.1 9.8,33.4 6.7,25 15.5,23.5 14.6,14.6 23.5,15.5 25,6.7 33.4,9.8 37.1,1.7 44.3,6.9" fill="#34303A" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><span id="pPct"></span></div>
-            <img class="pphoto" id="pPhoto" alt="" />
+            <ul>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#34303A"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pTime"></span></li>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#34303A"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pAddr"></span></li>
+              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#34303A"/><path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span id="pItem"></span><span class="was" id="pWas"></span><span class="sale" id="pNow"></span></div></li>
+            </ul>
+            <div class="shot"><img id="pPhoto" alt="" /><div class="badge"><svg viewBox="0 0 100 100"><polygon points="50,0 55.7,6.9 62.9,1.7 66.7,9.8 75,6.7 76.5,15.5 85.4,14.6 84.5,23.5 93.3,25 90.2,33.4 98.3,37.1 93.1,44.3 100,50 93.1,55.7 98.3,62.9 90.2,66.7 93.3,75 84.5,76.5 85.4,85.4 76.5,84.5 75,93.3 66.7,90.2 62.9,98.3 55.7,93.1 50,100 44.3,93.1 37.1,98.3 33.4,90.2 25,93.3 23.5,84.5 14.6,85.4 15.5,76.5 6.7,75 9.8,66.7 1.7,62.9 6.9,55.7 0,50 6.9,44.3 1.7,37.1 9.8,33.4 6.7,25 15.5,23.5 14.6,14.6 23.5,15.5 25,6.7 33.4,9.8 37.1,1.7 44.3,6.9" fill="#34303A" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><span id="pPct"></span></div></div>
           </div>
-          <ul class="checks">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pTime"></span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pAddr"></span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span id="pItem"></span><span class="strike" id="pWas"></span><span class="sale" id="pNow"></span></li>
-          </ul>
-          <div class="tags" id="pTags"></div>
         </div>
+        <div class="tags" id="pTags"></div>
       </div>
     </section>
 
@@ -199,6 +182,8 @@
   const won = (n) => n.toLocaleString("ko-KR") + "원";
   const walkMin = (m) => Math.max(1, Math.round(m / 67)); // 목록 화면과 같은 계산 (약 4km/h)
   const BREAD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg>`;
+
+  const ICON = { 빵집: "bread", 과일가게: "apple", 정육점: "meat", 마트: "cart", 카페: "cup", 옷가게: "shirt", 타로가게: "tarot", 소품가게: "gift", 레스토랑: "pan", 중국집: "bowl", 분식집: "pot" };
 
   // 지도로 돌아갈 때 사장님인지, 시연용 시각 같은 값은 그대로 넘김
   function mapUrl(more) {
@@ -239,6 +224,7 @@
       const s = r.store, main = r.deals.find((d) => d.id === q.get("deal")) || r.deals[0];
       $("storeName").textContent = $("mapName").textContent = s.name;
       $("storeCat").textContent = s.category;
+      $("mapIcon").src = `img/ui/icon_${ICON[s.category] || "gift"}.png`;
       $("walk").textContent = `도보 ${walkMin(r.distance_m)}분`;
       $("addr").textContent = s.address;
       $("hours").textContent = `${s.hours.open} ~ ${s.hours.close}` + (s.hours.closed_days.length ? ` · ${s.hours.closed_days.join(", ")}요일 휴무` : "");
@@ -252,8 +238,9 @@
         add(box, "div", "thumb").innerHTML = BREAD;
         add(box, "div", "d-name", d.item);
         const price = add(box, "div", "d-price");
-        add(price, "span", "pct", d.discount + "%"); add(price, "span", "now", won(d.sale_price)); add(price, "span", "was", won(d.price));
-        add(box, "div", "till", `~ ${d.end}까지`);
+        add(price, "span", "pct", d.discount + "%"); add(price, "span", "now", won(d.sale_price));
+        const till = add(box, "div", "till");
+        add(till, "span", "was", won(d.price)); till.append(` · ~${d.end}까지`);
       });
     } catch (e) {
       $("storeName").textContent = "가게 정보를 불러오지 못했어요";
