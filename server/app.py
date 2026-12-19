@@ -14,7 +14,10 @@ import anthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import BaseModel, Field
+
+from server.mcp_server import register_deal
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -125,6 +128,31 @@ def photo(req: PhotoRequest):
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": PHOTO_SCHEMA}},
     )
     return json.loads(text_of(res))
+
+
+class DealHours(BaseModel):
+    start: str  # "18:00"
+    end: str
+
+
+class DealRequest(BaseModel):
+    store_id: str
+    item: str
+    price: int
+    sale_price: int
+    hours: DealHours
+    publish_at: str = ""  # "17:30"이면 그때 손님 화면에 올라감(예약), 비우면 바로
+    copy_text: str = Field("", alias="copy")  # 혜린 #70 형식은 "copy". BaseModel.copy와 이름이 겹쳐서 바꿔 받음
+
+
+@app.post("/api/deals")
+def post_deal(req: DealRequest):
+    """사장님 화면의 '할인 올리기' (#12). 저장한 할인을 돌려준다."""
+    try:
+        return register_deal(req.store_id, req.item, req.price, req.sale_price, req.hours.start, req.hours.end,
+                             publish_at=req.publish_at, copy=req.copy_text)
+    except ToolError as e:
+        raise HTTPException(400, str(e))
 
 
 # 맨 마지막에 둬야 /api 경로를 가리지 않음
