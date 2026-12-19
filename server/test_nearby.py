@@ -18,7 +18,8 @@ for place in PLACES:  # 두 위치 모두 1km 안 할인만, 가까운 순
     print(place, f"{r['count']}개, 반경 밖 {r['far_count']}개:",
           ", ".join(f"{x['store']} {x['item']} {x['distance_m']}m" for x in r["deals"]))
 
-wide = find_nearby_deals(radius_m=1100, at="2026-12-23T15:30")
+# 17:00: 고양이반점 브레이크(15:00~16:30)가 끝나 영업 중
+wide = find_nearby_deals(radius_m=1100, at="2026-12-23T17:00")
 assert "고양이반점" in [x["store"] for x in wide["deals"]], "반경을 넓히면 보여야 함"
 morning = find_nearby_deals(at="2026-12-23T08:00")
 assert all(x["store"] != "골냥스 베이크샵" for x in morning["deals"]), "15시 시작 할인이 아침에 보임"
