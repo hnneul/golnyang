@@ -8,7 +8,7 @@ import base64
 import binascii
 import json
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import anthropic
@@ -19,7 +19,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from server import agent
-from server.mcp_server import find_store, get_spending_pattern, register_deal
+from server.mcp_server import (find_nearby_deals, find_store, get_spending_pattern, get_view_stats, minutes,
+                               register_deal)
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -198,6 +199,22 @@ RECOMMEND_PROMPT = """오늘은 {today}({today_wd})입니다. 사장님 가게�
   주변에 할인이 없으면 nearby에 없다고 쓰세요. 조회 기록은 가짜라 reason에 쓰지 마세요."""
 
 
+def hhmm(m: int) -> str:
+    return f"{m // 60:02d}:{m % 60:02d}"
+
+
+def alley_deals(store_id: str, d: date) -> list[dict]:
+    """추천 화면의 '골목 할인 시간' (#22): 그날 시간을 정해 할인하는 옆 가게와 그 시간.
+    find_nearby_deals를 30분마다 불러 처음·마지막으로 보인 시각을 쓴다. 하루 종일 하는 할인은 뺀다."""
+    # ponytail: 30분 단위라 17:45 시작은 18:00으로 보임. 더 정확해야 하면 deals.json의 hours를 직접 읽기
+    seen = {}
+    for m in range(0, 24 * 60, 30):
+        for x in find_nearby_deals(at=f"{d}T{hhmm(m)}")["deals"]:
+            if x["store_id"] != store_id:
+                seen.setdefault(x["id"], {"store": x["store"], "start": hhmm(m)})["end"] = hhmm(m)
+    return [x for x in seen.values() if x["start"] != "00:00" and x["start"] < x["end"]]
+
+
 @app.get("/api/recommend")
 async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
     """사장님 화면의 '언제 올릴까요?' (#21). weather는 시연용 clear/rain, 비우면 실제 예보.
@@ -221,12 +238,12 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
     wd = "월화수목금토일"[d.weekday()]
     h = s["hours"]
     # 고를 수 있는 시각: 영업시간 안의 30분 단위, 오늘이면 지금부터
-    slots = [t for t in (f"{m // 60:02d}:{m % 60:02d}" for m in range(0, 24 * 60, 30))
+    slots = [t for t in map(hhmm, range(0, 24 * 60, 30))
              if h["open"] <= t < h["close"] and (d > now.date() or t >= f"{now:%H:%M}")]
     closed = wd in h["closed_days"]
     if closed or not slots:
         why = f"{wd}요일은 쉬는 날이에요" if closed else "영업이 곧 끝나서 올릴 시간이 없어요"
-        return {"best_time": None, "reason": None, "message": f"{d.month}/{d.day} {why}",
+        return {"best_time": None, "reason": None, "message": f"{d.month}/{d.day} {why}", "store": s["name"],
                 "hourly": hourly, "baseline": None, "tools": []}
 
     # 기준선: 남은 시간 중 결제가 가장 많은 시간의 1시간 전
@@ -249,7 +266,12 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
         raise HTTPException(502, f"Claude 호출 실패: {e}")
     if res["stop_reason"] != "end_turn":
         raise HTTPException(502, f"추천을 끝내지 못했어요 ({res['stop_reason']})")
-    return {**json.loads(res["reply"]), "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}
+    out = json.loads(res["reply"])
+    return {**out, "store": s["name"],
+            "end_time": hhmm(min(minutes(out["best_time"]) + 120, minutes(h["close"]))),  # 화면에는 2시간으로 보여 줌
+            "views": get_view_stats(s["id"], str(d - timedelta(days=1)))["hourly"],  # 어제 조회 (시연용 가짜 기록)
+            "alley": alley_deals(s["id"], d),
+            "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}
 
 
 # 맨 마지막에 둬야 /api 경로를 가리지 않음
