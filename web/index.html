@@ -75,7 +75,7 @@
     .login-form:not(.failed) .main-btn { margin-top: 5.3px; }
     .login-form.failed .main-btn { min-height: 70px; border-radius: 23.8px; font-size: 19.5px; }
     .join { padding-top: 18.6px; text-align: center; color: #8a8590; font-size: 13.3px; }
-    .join button { padding: 12px 4px; margin: -12px 0; color: var(--ink); font-size: 12px; }
+    .join a { text-decoration: none; padding: 12px 4px; margin: -12px 0; color: var(--ink); font-size: 12px; }
 
     /* 손님 */
     .browse { display: grid; justify-items: center; gap: 18.6px; padding-top: 13.4px; text-align: center; }
@@ -155,7 +155,7 @@
         </div>
       </form>
 
-      <p class="join for-owner">골냥이가 처음이신가요? <button type="button" data-notice="join">회원가입</button></p>
+      <p class="join for-owner">골냥이가 처음이신가요? <a href="signup.html">회원가입</a></p>
       <div class="links terms-links">
         <button type="button" id="open-terms">이용약관</button>
         <span aria-hidden="true">·</span>
@@ -186,6 +186,8 @@
   <script src="terms.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
+
+    if (location.hash === "#owner") document.querySelector("[value=owner]").checked = true; // 가입 화면에서 돌아온 경우
 
     /* ---------- 사장님 로그인 ---------- */
     const form = $("login"), { email, password } = form.elements;
@@ -230,7 +232,6 @@
     /* ---------- 안내 팝업 ---------- */
     const NOTICES = {
       find: ["계정 찾기 안내", "시연에서는 이메일 찾기와\n비밀번호 재설정을 지원하지 않아요.\n준비된 가게 계정으로 로그인해 주세요."],
-      join: ["회원가입 안내", "회원가입은 아직 준비 중이에요.\n준비된 가게 계정으로 로그인해 주세요."],
     };
     document.querySelectorAll("[data-notice]").forEach((b) => {
       b.onclick = () => {
