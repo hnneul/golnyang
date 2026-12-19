@@ -36,6 +36,7 @@ PLACES = {
 }
 # 시연용: .env에 DEMO_WEATHER=clear 또는 rain을 넣으면 실제 예보 대신 그 날씨로 고정
 DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
+DEMO_RAIN_FROM = 18  # 시연용 비는 저녁부터: 하루 종일 오면 날씨가 추천 시각을 바꿀 수 없음
 SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
 
 
@@ -70,24 +71,41 @@ def load_card(months: int = 12) -> tuple[dict, str]:
 CARD, CARD_RANGE = load_card()
 
 
+def minutes(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def open_hours(hours: dict) -> list[int]:
+    """영업시간(브레이크 타임 제외)과 조금이라도 겹치는 시간대. 07:30 오픈이면 7시 포함, 21:00 마감이면 21시 제외"""
+    spans = [(minutes(hours["open"]), minutes(hours["close"]))]
+    if b := hours.get("break"):
+        spans = [(spans[0][0], minutes(b["start"])), (minutes(b["end"]), spans[0][1])]
+    return [h for h in range(24) if any(a < (h + 1) * 60 and h * 60 < z for a, z in spans)]
+
+
 @mcp.tool()
 def get_spending_pattern(store: str, day: str = "") -> dict:
     """가게(이름 일부나 id) 업종의 아라동 시간대별 카드 결제 비율(%)과, 그날 요일의 유동인구 배율을 돌려준다.
-    결제 비율은 최근 12개월 도민 + 내국인 관광객 이용건수 기준. day는 YYYY-MM-DD, 비우면 오늘.
+    결제 비율은 최근 12개월 도민 + 내국인 관광객 이용건수 기준이고, 가게가 문을 연 시간대만 넣어 다시 계산한다.
+    day는 YYYY-MM-DD, 비우면 오늘.
     요일 배율은 1보다 크면 평소보다 동네에 사람이 많은 요일이다."""
     s = find_store(store)
     try:
         d = date.fromisoformat(day) if day else date.today()
     except ValueError:
         raise ToolError(f"'{day}'는 날짜 형식이 아닙니다. YYYY-MM-DD로 주세요.")
-    counts = CARD[s["card_category"]]
-    total = sum(counts)
-    hourly = [{"hour": h, "share": round(c / total * 100, 1)} for h, c in enumerate(counts)]
+    if s["card_category"] not in CARD:
+        raise ToolError(f"'{s['card_category']}' 업종은 카드 데이터에 없습니다. 있는 업종: {', '.join(CARD)}")
+    hours = open_hours(s["hours"])
+    counts = {h: CARD[s["card_category"]][h] for h in hours}
+    total = sum(counts.values())
+    hourly = [{"hour": h, "share": round(c / total * 100, 1)} for h, c in counts.items()]
     wd = "월화수목금토일"[d.weekday()]
     return {
         "store": s["name"], "card_category": s["card_category"], "months": CARD_RANGE,
         "hourly": hourly,
-        "peak_hours": sorted(range(24), key=lambda h: -counts[h])[:3],
+        "peak_hours": sorted(counts, key=lambda h: -counts[h])[:3],
         "weekday": {"date": str(d), "weekday": wd, "factor": WEEKDAY["factor"][wd],
                     "basis": f"아라동 유동인구 {WEEKDAY['from']}~{WEEKDAY['to']}"},
     }
@@ -113,8 +131,10 @@ def get_weather(day: str = "") -> dict:
     demo = os.environ.get("DEMO_WEATHER", "")
     if demo in DEMO_WEATHER:
         # ponytail: 시연 고정 모드는 인터넷 없이도 되게 기온을 10도로 둠. 실제 기온이 필요하면 예보를 받아 하늘만 덮어쓰기
-        code, mm, prob = DEMO_WEATHER[demo]
-        hours = [{"hour": h, "temp_c": 10.0, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)} for h in range(24)]
+        hours = []
+        for h in range(24):
+            code, mm, prob = (3, 0.0, 20) if demo == "rain" and h < DEMO_RAIN_FROM else DEMO_WEATHER[demo]
+            hours.append({"hour": h, "temp_c": 10.0, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)})
         return {"date": str(d), "place": "아라동", "hourly": hours}  # 시연 표시는 빼야 Claude가 진짜 비처럼 다룸
 
     q = urllib.parse.urlencode({
