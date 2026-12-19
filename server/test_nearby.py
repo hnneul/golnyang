@@ -23,6 +23,8 @@ assert "고양이반점" in [x["store"] for x in wide["deals"]], "반경을 넓�
 morning = find_nearby_deals(at="2026-12-23T08:00")
 assert all(x["store"] != "골냥스 베이크샵" for x in morning["deals"]), "15시 시작 할인이 아침에 보임"
 
+assert find_nearby_deals(at="2026-12-23T03:00")["count"] == 0, "새벽 3시엔 문 연 가게가 없음"
+
 for store in ("골냥스 베이크샵", "s07"):
     v = get_view_stats(store, "2026-12-23")
     assert len(v["hourly"]) == 24 and v["total"] > 0 and v == get_view_stats(store, "2026-12-23")
