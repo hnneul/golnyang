@@ -170,22 +170,35 @@ def parse_time(at: str) -> datetime:
 
 
 @mcp.tool()
-def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "") -> dict:
+def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "",
+                      origin_store: str = "", include_scheduled: bool = False) -> dict:
     """손님 위치에서 반경 안에 있는 가게의, 지금 진행 중인 할인을 가까운 순으로 돌려준다.
     할인은 start~end 기간 안이어야 하고, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
     place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
-    far_count는 진행 중이지만 반경 밖이라 뺀 할인 수다."""
-    if place not in PLACES:
+    far_count는 반경 밖이라 뺀 할인 수다. origin_store를 주면 그 가게를 기준으로 검색하고
+    자기 가게는 뺀다. include_scheduled는 해당 날짜의 예약 할인도 포함한다."""
+    if not origin_store and place not in PLACES:
         raise ToolError(f"'{place}'는 모르는 위치입니다. 고를 수 있는 곳: {', '.join(PLACES)}")
-    here, now = PLACES[place], parse_time(at)
+    origin = find_store(origin_store) if origin_store else None
+    here = (origin["lat"], origin["lng"]) if origin else PLACES[place]
+    now = parse_time(at)
     stores = {s["id"]: s for s in STORES}
     deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
     near, far = [], 0
     for d in deals:
         # 예약(publish_at)이 있으면 그 시각부터 보인다. 없으면 할인 시작 시각부터
-        if not datetime.fromisoformat(d.get("publish_at", d["start"])) <= now <= datetime.fromisoformat(d["end"]):
-            continue  # 아직 안 올라왔거나 끝난 할인
-        if "hours" in d:  # 매일 정해진 시간에만 하는 할인 ("15:00-18:00")
+        if origin and d["store_id"] == origin["id"]:
+            continue
+        published = datetime.fromisoformat(d.get("publish_at") or d["start"])
+        start = datetime.fromisoformat(d["start"])
+        end = datetime.fromisoformat(d["end"])
+        if include_scheduled:
+            # 추천에서는 해당 날짜에 공개·진행될 예약도 함께 확인한다.
+            if published.date() > now.date() or start.date() > now.date() or end < now:
+                continue
+        elif not published <= now <= end:
+            continue
+        if "hours" in d and not include_scheduled:  # 매일 정해진 시간에만 하는 할인 ("15:00-18:00")
             open_, close = d["hours"].split("-")
             if not open_ <= now.strftime("%H:%M") <= close:
                 continue
