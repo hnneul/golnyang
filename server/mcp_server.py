@@ -36,6 +36,7 @@ PLACES = {
 }
 # 시연용: .env에 DEMO_WEATHER=clear 또는 rain을 넣으면 실제 예보 대신 그 날씨로 고정
 DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
+DEMO_RAIN_FROM = 18  # 시연용 비는 저녁부터: 하루 종일 오면 날씨가 추천 시각을 바꿀 수 없음
 SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
 
 
@@ -130,8 +131,10 @@ def get_weather(day: str = "") -> dict:
     demo = os.environ.get("DEMO_WEATHER", "")
     if demo in DEMO_WEATHER:
         # ponytail: 시연 고정 모드는 인터넷 없이도 되게 기온을 10도로 둠. 실제 기온이 필요하면 예보를 받아 하늘만 덮어쓰기
-        code, mm, prob = DEMO_WEATHER[demo]
-        hours = [{"hour": h, "temp_c": 10.0, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)} for h in range(24)]
+        hours = []
+        for h in range(24):
+            code, mm, prob = (3, 0.0, 20) if demo == "rain" and h < DEMO_RAIN_FROM else DEMO_WEATHER[demo]
+            hours.append({"hour": h, "temp_c": 10.0, "precip_mm": mm, "precip_prob": prob, "sky": sky(code)})
         return {"date": str(d), "place": "아라동", "hourly": hours}  # 시연 표시는 빼야 Claude가 진짜 비처럼 다룸
 
     q = urllib.parse.urlencode({
