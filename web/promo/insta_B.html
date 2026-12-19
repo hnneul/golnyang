@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>골냥이 피드 B · 가격 강조</title>
+<meta name="viewport" content="width=1080">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:#F7F5F1}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;color:#34303A;
+ -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;padding:60px;
+ display:flex;flex-direction:column;background:#F7F5F1;
+ background-image:radial-gradient(circle,#E7E3DD 2.6px,transparent 3px);background-size:40px 40px;background-position:20px 20px}
+.card{background:#FFFFFF;border:2px solid #34303A;border-radius:24px;box-shadow:0 8px 0 #34303A}
+/* 빈 슬롯 & 빈 그룹 숨김 (사진 img는 제외) */
+[data-slot]:not(img):empty{display:none!important}
+.grp:not(:has([data-slot]:not(img):not(:empty))){display:none!important}
+/* 사진: 비어 있으면 회색 PHOTO 자리 */
+.photo{position:relative;overflow:hidden;background:#E7E3DD;border-radius:22px}
+.photo::before{content:'PHOTO';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-weight:800;font-size:40px;letter-spacing:.2em;color:#CFCAC3}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.photo img:not([src]),.photo img[src='']{display:none}
+/* 공통 부품 */
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:2px solid #34303A;border-radius:999px;
+ background:#E7E3DD;font-weight:700;font-size:24px;line-height:1;white-space:nowrap;flex:none}
+.store{display:flex;align-items:center;gap:16px;min-width:0}
+[data-slot=store_name]{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+[data-slot=headline]{font-weight:800;letter-spacing:-.035em;line-height:1.16}
+[data-slot=body]{font-weight:500;color:#6B6770;line-height:1.45;letter-spacing:-.01em;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-slot=tags]{font-weight:500;color:#6B6770;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+[data-slot=price]{font-weight:500;color:#6B6770;text-decoration:line-through;text-decoration-thickness:3px;white-space:nowrap}
+.deal:not(:has([data-slot=sale_price]:not(:empty))) [data-slot=price]{text-decoration:none;color:#34303A;font-weight:700}
+[data-slot=sale_price]{display:inline-block;background:#34303A;color:#FFFFFF;font-weight:800;border-radius:16px;
+ white-space:nowrap;letter-spacing:-.03em;line-height:1}
+[data-slot=item]{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.badge{display:flex;align-items:center;justify-content:center;color:#FFFFFF;
+ font-weight:900;letter-spacing:-.05em;line-height:1;flex:none;position:relative}
+.badge>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 0 #34303A)}
+.badge::after{content:'';position:absolute;inset:16%;border-radius:50%;border:2.5px dashed #FFFFFF;opacity:.6}
+.badge>[data-slot]{position:relative;z-index:1}
+.ico{display:inline-flex;flex:none}
+.ico svg{width:100%;height:100%;display:block}
+.appmark{display:flex;align-items:center;gap:6px;max-width:120px;height:40px;flex:none}
+.appmark svg{width:30px;height:30px;flex:none}
+.appmark b{font-size:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.meta{display:flex;align-items:center;gap:10px;min-width:0}
+.meta>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.b-top{flex:none;display:flex;justify-content:flex-end;height:40px}
+.b-head{flex:none;margin-top:34px;height:56px}
+.b-head [data-slot=store_name]{font-size:42px}
+.b-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px;min-height:0;padding:6px 0}
+.banner{padding:22px 36px 28px;text-align:center;background:#34303A;color:#FFFFFF;transform:rotate(-1.8deg);
+ box-shadow:0 8px 0 #CFCAC3;position:relative}
+.banner::before{content:'';position:absolute;inset:8px;border:2px dashed #6B6770;border-radius:16px;pointer-events:none}
+.banner [data-slot=headline]{font-size:92px;line-height:1.08;position:relative}
+.b-main{display:flex;gap:40px;align-items:stretch;position:relative}
+.b-pcard{position:relative;width:470px;height:470px;flex:none;padding:0;transform:rotate(1.5deg)}
+.b-pcard .photo{position:absolute;inset:0}
+.b-main>.badge{position:absolute;left:336px;top:-18px;width:250px;height:250px;font-size:84px;transform:rotate(-12deg);z-index:2}
+.b-deal{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;position:relative;text-align:center;padding-bottom:6px}
+.b-deal [data-slot=item]{font-size:44px}
+.b-deal [data-slot=price]{font-size:44px}
+.b-deal [data-slot=sale_price]{font-size:124px;padding:22px 22px 20px;border-radius:20px;margin-top:12px;box-shadow:0 8px 0 #CFCAC3}
+.b-main:not(:has([data-slot=sale_price]:not(:empty))):not(:has([data-slot=discount]:not(:empty))){justify-content:center;position:relative;margin-bottom:24px}
+.b-main:not(:has([data-slot=sale_price]:not(:empty))):not(:has([data-slot=discount]:not(:empty))) .b-pcard{width:720px;height:540px;transform:none}
+.b-main:not(:has([data-slot=sale_price]:not(:empty))):not(:has([data-slot=discount]:not(:empty))) .b-deal{position:absolute;left:50%;bottom:-30px;
+ transform:translateX(-50%);flex:none;justify-content:center;flex-direction:row;gap:14px;
+ background:#FFFFFF;border:2px solid #34303A;border-radius:999px;box-shadow:0 6px 0 #34303A;padding:12px 34px;width:auto;max-width:640px}
+.b-main:not(:has([data-slot=sale_price]:not(:empty))):not(:has([data-slot=discount]:not(:empty))) .b-deal [data-slot=item]{font-size:38px}
+.b-main:not(:has([data-slot=sale_price]:not(:empty))):not(:has([data-slot=discount]:not(:empty))) .b-deal [data-slot=price]{font-size:38px}
+.b-body{text-align:center;padding:0 40px}
+.b-body [data-slot=body]{font-size:34px;color:#34303A}
+.datebar{flex:none;display:flex;align-items:stretch;height:96px;padding:0;overflow:hidden;position:relative}
+.datebar .meta{padding:0 30px;font-size:36px;font-weight:800}
+.datebar .meta.p{flex:none;max-width:610px;background:#34303A;color:#FFFFFF}
+.datebar .meta.p svg *{stroke:#FFFFFF}
+.datebar .meta.a{flex:1;justify-content:center;border-left:2px solid #34303A;font-size:30px;font-weight:700}
+.datebar .ico{width:38px;height:38px}
+.datebar .meta.p:only-child,.datebar .meta.a:only-child{flex:1;justify-content:center;border-left:0}
+.b-foot{flex:none;margin-top:24px;text-align:center;height:36px;display:flex;justify-content:center}
+.b-foot [data-slot=tags]{font-size:28px}
+</style></head>
+<body>
+<div class="post">
+
+<div class="b-top"><div data-slot="app_mark" class="appmark"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="21.5" rx="7.2" ry="6" fill="#34303A"/><ellipse cx="7" cy="13.5" rx="2.8" ry="3.4" fill="#34303A"/><ellipse cx="12.5" cy="8" rx="2.9" ry="3.6" fill="#34303A"/><ellipse cx="19.5" cy="8" rx="2.9" ry="3.6" fill="#34303A"/><ellipse cx="25" cy="13.5" rx="2.8" ry="3.4" fill="#34303A"/></svg><b>골냥이</b></div></div>
+<div class="b-head store grp"><span data-slot="store_category" class="chip">빵집</span><span data-slot="store_name">골냥스 베이크샵</span></div>
+<div class="b-mid">
+  <div class="card banner grp"><h1 data-slot="headline" data-fit="2" data-min="56">오늘만 소금빵 반값!</h1></div>
+  <div class="b-main">
+    <div class="card b-pcard"><div class="photo"><img data-slot="photo" alt=""></div></div>
+    <div class="badge grp"><svg viewBox="0 0 100 100"><polygon points="50.00,0.00 55.68,6.87 62.94,1.70 66.65,9.81 75.00,6.70 76.48,15.49 85.36,14.64 84.51,23.52 93.30,25.00 90.19,33.35 98.30,37.06 93.13,44.32 100.00,50.00 93.13,55.68 98.30,62.94 90.19,66.65 93.30,75.00 84.51,76.48 85.36,85.36 76.48,84.51 75.00,93.30 66.65,90.19 62.94,98.30 55.68,93.13 50.00,100.00 44.32,93.13 37.06,98.30 33.35,90.19 25.00,93.30 23.52,84.51 14.64,85.36 15.49,76.48 6.70,75.00 9.81,66.65 1.70,62.94 6.87,55.68 0.00,50.00 6.87,44.32 1.70,37.06 9.81,33.35 6.70,25.00 15.49,23.52 14.64,14.64 23.52,15.49 25.00,6.70 33.35,9.81 37.06,1.70 44.32,6.87" fill="#34303A" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg><span data-slot="discount">50%</span></div>
+    <div class="b-deal deal grp"><span data-slot="item">소금빵</span><span data-slot="price">3,000원</span><span data-slot="sale_price" data-fitw data-min="64">1,500원</span></div>
+  </div>
+  <div class="b-body grp"><p data-slot="body">오후에 한 번 더 구웠어요. 따끈할 때 오세요!</p></div>
+</div>
+<div class="card datebar grp">
+  <div class="meta p grp"><i class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></i><span data-slot="period">12/11(목) 15:00~18:00</span></div>
+  <div class="meta a grp"><i class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span data-slot="address_short">아라동 인다12길</span></div>
+</div>
+<div class="b-foot"><span data-slot="tags">#아라동 #소금빵 #마감할인</span></div>
+
+</div>
+
+<script>
+/* data-fit="최대줄수" : 넘치면 글자 크기를 줄여 맞춤 / data-fitw : 한 줄 폭 맞춤 */
+function fitAll(){
+  document.querySelectorAll('[data-fit],[data-fitw]').forEach(el=>{
+    if(!el.dataset.base) el.dataset.base=parseFloat(getComputedStyle(el).fontSize);
+    let fs=+el.dataset.base, min=+(el.dataset.min||fs*0.6);
+    el.style.fontSize=fs+'px';
+    const over=()=>{
+      if(el.dataset.fitw!==undefined) return el.scrollWidth>el.parentElement.clientWidth-(+el.dataset.pad||0)+0.5;
+      const lh=parseFloat(getComputedStyle(el).lineHeight);
+      return Math.round(el.scrollHeight/lh)>+el.dataset.fit || el.scrollWidth>el.clientWidth+0.5;
+    };
+    let guard=60; while(over()&&fs>min&&guard--){fs-=2;el.style.fontSize=fs+'px';}
+  });
+}
+/* 앱에서 호출: fillSlots({store_name:'...', photo:'data:...', ...}) — 빈 문자열이면 슬롯이 숨겨짐 */
+window.fillSlots=function(d){
+  for(const k in d){
+    const el=document.querySelector('[data-slot="'+k+'"]'); if(!el) continue;
+    if(el.tagName==='IMG'){ if(d[k]) el.src=d[k]; else el.removeAttribute('src'); }
+    else el.textContent=(d[k]||'').trim();
+  }
+  fitAll();
+};
+(document.fonts?document.fonts.ready:Promise.resolve()).then(fitAll);
+window.addEventListener('load',fitAll);
+</script>
+
+</body></html>
