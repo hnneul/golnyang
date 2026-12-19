@@ -85,10 +85,10 @@
     <!-- 미니 지도 (피그마 실제 에셋) -->
     <img class="minimap" src="img/store/minimap.png" alt="가게 위치 지도" />
 
-    <!-- 오늘의 할인: 홍보 카드 -->
+    <!-- 오늘의 할인: 4종 템플릿 중 하나로 자동 생성 -->
     <section>
       <h2 class="sec-h">오늘의 할인</h2>
-      <img class="promo" src="img/store/promo_example.png" alt="오늘의 할인 홍보 카드" />
+      <div class="promo" id="promoCard"></div>
     </section>
 
     <!-- 사장님 한마디 -->
@@ -121,9 +121,19 @@
   </div>
 </div>
 
+<script src="promo/promo-card.js"></script>
 <script>
   document.getElementById("back").onclick = () => history.length > 1 ? history.back() : (location.href = "customer.html");
   document.getElementById("locBtn").onclick = () => { location.href = "customer.html"; };
+
+  // 오늘의 할인: 4종 템플릿 중 하나로 채움(가게별 고정). 실제 데이터는 추후 /api 연결
+  renderPromoCard(document.getElementById("promoCard"), {
+    store_name: "골냥스 베이크샵", store_category: "빵집",
+    headline: "오늘만 소금빵 반값!", body: "오후에 한 번 더 구웠어요. 따끈할 때 오세요!",
+    item: "소금빵", price: "3,000원", sale_price: "1,500원", discount: "50%",
+    period: "12/23(수) 17:00~20:00", address_short: "아라동 인다12길",
+    tags: "#아라동 #소금빵 #마감할인"
+  }, { seed: "s01-소금빵" });
 </script>
 </body>
 </html>
