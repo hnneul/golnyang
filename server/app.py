@@ -8,6 +8,7 @@ import base64
 import binascii
 import json
 import os
+import secrets
 from pathlib import Path
 
 import anthropic
@@ -15,6 +16,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from server.mcp_server import STORES
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -125,6 +128,28 @@ def photo(req: PhotoRequest):
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": PHOTO_SCHEMA}},
     )
     return json.loads(text_of(res))
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+# 준비된 가게 계정 (#45): s01@golnyang.example ~ s11@golnyang.example, 비밀번호는 모두 .env의 DEMO_PASSWORD
+ACCOUNTS = {f"{s['id']}@golnyang.example": s for s in STORES}
+
+
+@app.post("/api/login")
+def login(req: LoginRequest):
+    """맞으면 가게 id와 이름, 틀리면 401.
+    ponytail: 시연용이라 맞는지만 확인하고 로그인 상태는 남기지 않음. 실제 서비스라면 세션, 가게별 비밀번호 해시, 시도 제한이 필요"""
+    expected = os.getenv("DEMO_PASSWORD")
+    if not expected:  # 비어 있으면 빈 비밀번호로 들어올 수 있으니 막는다
+        raise HTTPException(503, ".env에 DEMO_PASSWORD를 넣어 주세요 (.env.example 참고)")
+    store = ACCOUNTS.get(req.email.strip().lower())
+    if not secrets.compare_digest(req.password.encode(), expected.encode()) or not store:
+        raise HTTPException(401, "이메일 또는 비밀번호가 맞지 않아요")
+    return {"store_id": store["id"], "name": store["name"]}
 
 
 # 맨 마지막에 둬야 /api 경로를 가리지 않음
