@@ -8,14 +8,6 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     /* 피그마 '로그인' 섹션(186:23), 390px 화면 기준 */
-    body { background: #faf8f5; font-family: "Do Hyeon", var(--font); line-height: normal; word-break: keep-all; }
-    html:has(dialog[open]) { overflow: hidden; }
-    button, input { font: inherit; color: inherit; }
-    button { padding: 0; border: 0; background: none; cursor: pointer; }
-    p, h1, h2, h3 { margin: 0; font-weight: 400; line-height: normal; }
-    [hidden] { display: none !important; }
-    img { display: block; flex: none; }
-
     .login {
       display: flex; flex-direction: column; align-items: center; gap: 50.6px;
       max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(54.6px + max(0px, (100dvh - 844px) / 2)) 24px 110px; /* 피그마(844px)보다 긴 화면은 남는 높이를 위아래로 나눔 */
@@ -56,11 +48,6 @@
     }
 
     /* 버튼·링크 */
-    .main-btn {
-      display: grid; place-items: center; width: 100%; min-height: 53.2px;
-      border-radius: 17.9px; background: var(--ink); color: #fff; font-size: 16px;
-    }
-    .big-btn { min-height: 70px; border-radius: 23.8px; font-size: 19.5px; }
     .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 13.3px; font-size: 12px; color: #5e5a63; }
     .links button { padding: 12px 4px; margin: -12px -4px; } /* 글씨보다 넓게 눌리도록 */
     .terms-links { gap: 0 9.3px; font-size: 10.6px; color: #8a8590; }
@@ -96,18 +83,8 @@
     .browse p { margin-top: 8px; color: var(--sub); font-size: 13.3px; }
     .browse .main-btn { margin-top: 21.5px; }
 
-    /* 팝업 공통 */
-    dialog { border: 0; padding: 0; color: inherit; }
-    dialog::backdrop { background: #34303a61; }
-    .notice {
-      width: min(336.8px, 100% - 48px); padding: 32px 26.6px 26.6px;
-      border: 1.33px solid var(--ink); border-radius: 26.6px; text-align: center;
-    }
-    .notice h2 { font-size: 21.3px; }
-    .notice p { margin: 10.6px 0 26.6px; color: var(--sub); font-size: 14.6px; line-height: 1.55; white-space: pre-line; }
-
     /* 위치 동의 */
-    .consent, .terms { width: 100%; max-width: 440px; height: 100dvh; max-height: none; margin: 0 auto; }
+    .consent { width: 100%; max-width: 440px; height: 100dvh; max-height: none; margin: 0 auto; }
     .consent { background: linear-gradient(#34303a61, #34303a61), url("img/login/location-map-background.png") top / cover no-repeat; }
     .consent[open] { display: flex; align-items: flex-end; overflow: clip; } /* hidden이면 포커스 때 스크롤돼 올라오는 효과가 안 보임 */
     .sheet { width: 100%; max-height: 100%; overflow: auto; padding: 28px 24px 24px; border-radius: 24px 24px 0 0; background: var(--surface); }
@@ -115,52 +92,17 @@
     .sheet p { margin-top: 10.6px; color: var(--sub); font-size: 13px; line-height: 1.5; }
     .agree { display: flex; align-items: center; margin: 20px 0; font-size: 12px; }
     .agree label { flex: 1; display: flex; align-items: center; gap: 10.6px; min-height: 44px; cursor: pointer; }
-    .agree input {
-      appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid #cfc9c1; border-radius: 5px; background: var(--surface);
-    }
-    .agree input:checked { border-color: var(--ink); background: var(--ink) url("img/login/check.svg") center / 10.6px 9.3px no-repeat; }
     .agree button { width: 44px; height: 44px; margin-right: 20px; color: var(--sub); }
     .sheet .main-btn { min-height: 48px; font-size: 13px; }
     .sheet .main-btn:disabled { opacity: .35; cursor: default; }
     .later { display: grid; place-items: center; min-height: 44px; margin-top: 8px; color: var(--sub); font-size: 13px; text-decoration: none; }
 
-    /* 약관 */
-    .terms { padding: 26.6px 21.3px; background: #f9f7f4; }
-    .terms[open] { display: flex; flex-direction: column; gap: 18.6px; }
-    .terms header { display: flex; align-items: center; min-height: 48px; font-size: 20px; }
-    .terms nav { display: flex; gap: 6.7px; }
-    .terms nav button { flex: 1; height: 40px; border: 1.33px solid #cfc9c2; border-radius: 20px; background: var(--surface); color: var(--sub); font-size: 12.6px; }
-    .terms nav [aria-current] { border-color: var(--ink); background: var(--ink); color: #fff; }
-    .docs { flex: 1; min-height: 0; overflow-y: auto; padding: 10.6px 0; line-height: 1.55; }
-    .docs h2 { padding-bottom: 24px; border-bottom: 1.33px solid #cfc9c2; font-size: 22.6px; line-height: 1.55; }
-    .docs h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.55; }
-    .docs p { color: var(--sub); font-size: 14.6px; line-height: 1.55; }
-    .docs h2 + p { margin-top: 24px; }
-    .terms .big-btn { flex: none; }
-
-    /* PC: 피그마 크기(390x844) 그대로 가운데에 띄움. 창이 더 낮으면 창 높이에 맞춤 */
-    @media (min-width: 441px) {
-      body { display: grid; place-items: center; min-height: 100dvh; background: #efebe5; }
-      body { /* 양옆에 은은한 발자국 */
-        background-image: url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg");
-        background-repeat: no-repeat;
-        background-position: 7% 88%, 20% 58%, 82% 36%, 94% 8%;
-        background-size: 200px, 130px, 130px, 200px;
-      }
-      .login { width: 390px; min-height: min(844px, 100dvh); margin: 0; padding-top: 54.6px; box-shadow: 0 0 40px #34303a1a; }
-      .consent, .terms { width: 390px; height: min(844px, 100dvh); margin: auto; }
-      .consent::backdrop, .terms::backdrop { background: none; } /* 휴대폰 화면 안쪽만 어둡게 */
-    }
-    @media (min-width: 441px) and (min-height: 880px) {
-      .login, .consent, .terms { border-radius: 32px; }
-    }
-    @media (min-width: 441px) and (min-height: 1000px) { /* 큰 창에서는 조금 크게 */
-      .login, .consent, .terms, .notice { zoom: 1.15; }
-    }
+    @media (min-width: 441px) { .login { padding-top: 54.6px; } }
   </style>
+  <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <main class="login">
+  <main class="phone login">
     <header class="brand">
       <h1><img src="img/login/logo.png" width="174" height="125" alt="골냥이" /></h1>
       <p>우리 동네 오늘의 할인</p>
@@ -233,7 +175,7 @@
       <h2 id="consent-title">내 위치로 근처 할인을 찾을까요?</h2>
       <p>지금 위치에서 1km 안 할인을 찾는 데만 쓰고,<br />위치는 저장하지 않아요.</p>
       <div class="agree">
-        <label><input type="checkbox" id="agree" autocomplete="off" /> [필수] 위치기반 서비스 이용약관</label>
+        <label><input class="check" type="checkbox" id="agree" autocomplete="off" /> [필수] 위치기반 서비스 이용약관</label>
         <button type="button" id="open-location" aria-label="위치기반 서비스 이용약관 보기">보기</button>
       </div>
       <button class="main-btn" id="agree-go" disabled>동의하고 내 위치 보기</button>
@@ -241,74 +183,7 @@
     </div>
   </dialog>
 
-  <dialog class="terms" id="terms" aria-label="약관">
-    <header>이용약관</header>
-    <nav></nav>
-    <div class="docs" tabindex="0">
-      <article id="service" data-tab="이용약관">
-        <h2>서비스 이용약관</h2>
-        <p>골냥이의 이용 방법과 서비스 범위를 안내해요.</p>
-        <h3>1. 서비스 이용</h3>
-        <p>손님은 로그인 없이 근처 할인과 가게 정보를 둘러볼 수 있어요.<br />사장님은 가게 계정으로 로그인해 할인 정보를 등록해요.</p>
-        <h3>2. 할인 정보</h3>
-        <p>할인 가격과 기간, 수량은 가게가 올린 정보를 기준으로 해요.<br />방문 전 상세 내용을 확인해 주세요.</p>
-        <h3>3. 이용 시 지켜 주세요</h3>
-        <p>다른 사람의 계정을 사용하거나<br />사실과 다른 할인 정보를 올리지 않아요.</p>
-        <h3>4. 시연 범위</h3>
-        <p>현재 화면은 시연용이에요. 가게 로그인은 준비된 계정을 사용하고, 실제 사업자 승인과 알림은 진행하지 않아요.</p>
-      </article>
-      <article id="privacy" data-tab="개인정보">
-        <h2>개인정보 수집·이용</h2>
-        <p>어떤 정보가 어떤 목적으로 쓰이는지 확인해요.</p>
-        <h3>수집 항목</h3>
-        <p>사장님 가입 화면에서는 대표자 이름, 휴대폰 번호, 이메일, 비밀번호를 입력해요.</p>
-        <h3>이용 목적</h3>
-        <p>계정 구분과 로그인, 가게 등록 신청자 확인을 위한 항목이에요.</p>
-        <h3>동의 선택</h3>
-        <p>필수 항목과 선택 항목은 구분해요. 선택 소식 수신에 동의하지 않아도 기본 이용 흐름은 계속할 수 있어요.</p>
-        <h3>견본 안내</h3>
-        <p>실제 수집 여부, 보유 기간과 처리 방법은 운영 정책에 맞춰 확정할 항목이에요. 시연에는 실제 개인정보를 입력하지 않아요.</p>
-      </article>
-      <article id="business" data-tab="사업자 정보">
-        <h2>사업자 정보 확인·보관</h2>
-        <p>가게 등록 신청을 위해 확인하는 정보를 안내해요.</p>
-        <h3>확인할 정보</h3>
-        <p>사업자등록번호, 사업자등록증에 기재된 상호·대표자·주소를 확인하는 흐름이에요.</p>
-        <h3>이용 목적</h3>
-        <p>신청한 가게와 사업자 정보가 일치하는지 확인하고 가게 등록을 검토하기 위한 항목이에요.</p>
-        <h3>시연에서의 처리</h3>
-        <p>등록번호 조회와 등록증 검토는 화면 예시로 보여 줘요. 실제 기관 조회나 승인 처리는 하지 않아요.</p>
-        <h3>견본 안내</h3>
-        <p>보관 기간, 접근 권한과 파기 방법은 실제 운영 정책에 맞춰 확정할 항목이에요.</p>
-      </article>
-      <article id="location-terms" data-tab="위치기반">
-        <h2>위치기반 서비스 이용약관</h2>
-        <p>위치를 이용해 가까운 할인을 찾는 방법을 안내해요.</p>
-        <h3>위치를 쓰는 목적</h3>
-        <p>현재 위치를 기준으로 반경 1km 안의 할인 가게를 찾는 데 사용해요.</p>
-        <h3>위치 이용 선택</h3>
-        <p>둘러보기를 시작하거나 내 위치로 보기를 누를 때 동의 여부를 정해요. 다음에 하기를 누르면 기존 기준 위치로 계속 볼 수 있어요.</p>
-        <h3>위치 저장</h3>
-        <p>이 화면의 시연 흐름에서는 실제 GPS를 요청하거나 위치 기록을 저장하지 않아요.</p>
-        <h3>시연 기준 위치</h3>
-        <p>시연에서는 미리 정해 둔 위치를 사용해요. 실제 기기 위치와 다를 수 있어요.</p>
-      </article>
-      <article id="policy">
-        <h2>개인정보처리방침</h2>
-        <p>서비스의 개인정보 처리 내용을 살펴보는 공개 문서예요.</p>
-        <h3>계정과 가게 정보</h3>
-        <p>사장님 계정 정보와 가게 등록 정보의 처리 범위를 안내하는 문서예요.</p>
-        <h3>손님 둘러보기</h3>
-        <p>손님은 가입 없이 둘러볼 수 있어서 이름이나 연락처를 받지 않아요.</p>
-        <h3>위치 이용</h3>
-        <p>내 위치로 보기의 목적과 이용 선택은 위치기반 서비스 안내에서 따로 확인할 수 있어요.</p>
-        <h3>시연용 견본</h3>
-        <p>처리 주체, 보유 기간, 위탁·제공 여부, 문의처는 실제 운영 정책 확정 후 작성할 항목이에요. 이 견본은 서비스의 확정된 처리방침이 아니에요.</p>
-      </article>
-    </div>
-    <form method="dialog"><button class="main-btn big-btn">확인</button></form>
-  </dialog>
-
+  <script src="terms.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -369,22 +244,7 @@
     $("agree").onchange = () => { $("agree-go").disabled = !$("agree").checked; };
     $("agree-go").onclick = () => { location.href = "customer.html"; };
 
-    /* ---------- 약관: ids는 탭으로 함께 보여줄 문서, current는 지금 보는 문서 ---------- */
-    function openTerms(ids, current) {
-      const terms = $("terms"), nav = terms.querySelector("nav"), docs = terms.querySelector(".docs");
-      nav.hidden = terms.querySelector("header").hidden = ids.length === 1;
-      nav.replaceChildren(...ids.map((id) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = $(id).dataset.tab;
-        if (id === current) b.ariaCurrent = "true";
-        b.onclick = () => { openTerms(ids, id); nav.querySelector("[aria-current]").focus(); };
-        return b;
-      }));
-      for (const doc of docs.children) doc.hidden = doc.id !== current;
-      if (!terms.open) terms.showModal();
-      docs.scrollTop = 0;
-    }
+    /* ---------- 약관 ---------- */
     const CUSTOMER_TERMS = ["service", "location-terms"];
     $("open-terms").onclick = () =>
       openTerms(document.querySelector("[value=owner]").checked ? ["service", "privacy", "business"] : CUSTOMER_TERMS, "service");
