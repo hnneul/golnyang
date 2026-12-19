@@ -14,11 +14,11 @@
     .signup > * { flex-shrink: 0; } /* PC에서 높이가 정해져도 눌리지 않게 */
 
     /* 위쪽: 뒤로, 제목, 사장님 배지 */
-    .top { position: relative; display: flex; align-items: center; justify-content: center; min-height: 78px; padding: 40px 24px 0; }
+    .top { position: relative; display: flex; align-items: center; justify-content: center; min-height: 83.8px; padding: 40px 24px 0; }
     .top h1 { font-size: 16px; line-height: 24px; outline: 0; }
-    .back { position: absolute; left: 16px; top: 12.6px; width: 44px; height: 44px; }
+    .back { position: absolute; left: 24px; top: 40px; width: 44px; height: 44px; }
     .back img { position: absolute; }
-    .badge { position: absolute; right: 34px; top: 46px; display: grid; place-items: center; width: 56px; height: 26px; background: url("img/signup/badge.svg"); color: #fff; font-size: 13px; }
+    .badge { position: absolute; right: 34px; top: 48.9px; display: grid; place-items: center; width: 56px; height: 26px; background: url("img/signup/badge.svg"); color: #fff; font-size: 13px; }
 
     /* 안내 말풍선 */
     .hello { position: relative; display: flex; align-items: center; gap: 20px; height: 63px; margin: 24px 24px 0; }
@@ -29,6 +29,7 @@
 
     /* 진행 단계 */
     .steps { display: flex; justify-content: center; align-items: center; gap: 8px; height: 24px; margin: 11px 24px 0; padding: 0; list-style: none; color: var(--sub); }
+    .hello[hidden] + .steps { margin-top: 24px; }
     .steps li { flex: 0 0 86px; text-align: center; }
     .steps li + li { position: relative; margin-left: 34px; }
     .steps li + li::before { content: ""; position: absolute; left: -34px; top: 7px; width: 26px; height: 2px; background: #cfc9c1; opacity: .6; }
