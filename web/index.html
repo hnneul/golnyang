@@ -18,26 +18,38 @@
 
     .login {
       display: flex; flex-direction: column; align-items: center; gap: 50.6px;
-      max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: 54.6px 24px 110px;
+      max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(54.6px + max(0px, (100dvh - 844px) / 2)) 24px 110px; /* 피그마(844px)보다 긴 화면은 남는 높이를 위아래로 나눔 */
       background:
         url("img/login/background-top.png") top / 100% auto no-repeat,
-        url("img/login/background-bottom.png") bottom / 100% auto no-repeat;
+        url("img/login/background-bottom.png") bottom / 100% auto no-repeat,
+        #faf8f5;
     }
     .brand { display: grid; justify-items: center; gap: 10.6px; color: #5e5a63; font-size: 13.3px; }
     .content { display: grid; gap: 18.6px; width: 100%; }
 
     /* 손님·사장님 선택 */
-    .roles { display: flex; gap: 5.3px; margin: 0; padding: 5.3px 6.7px 8px 5.3px; border: 0; border-radius: 19.9px; background: #ece8e2; }
+    .roles { position: relative; display: flex; gap: 5.3px; margin: 0; padding: 5.3px 6.7px 8px 5.3px; border: 0; border-radius: 19.9px; background: #ece8e2; }
+    .roles::before { /* 선택한 쪽으로 미끄러지는 흰 칸 */
+      content: ""; position: absolute; top: 5.3px; bottom: 8px; left: 5.3px; width: calc((100% - 17.3px) / 2);
+      border: 1.33px solid var(--ink); border-radius: 16.4px; background: var(--surface); box-shadow: 0 2.66px 0 var(--ink);
+    }
+    .roles:has([value="owner"]:checked)::before { transform: translateX(calc(100% + 5.3px)); }
     .role {
-      flex: 1; min-width: 0; min-height: 53.2px; display: flex; align-items: center; gap: 13.3px;
+      position: relative; flex: 1; min-width: 0; min-height: 53.2px; display: flex; align-items: center; gap: 13.3px;
       padding: 8px 10.6px 8px 16px; border: 1.33px solid transparent; border-radius: 16.4px;
       opacity: .75; cursor: pointer; font-size: 13.3px;
     }
     .role small { display: block; margin-top: 2.7px; color: var(--sub); font-size: 10.6px; }
-    .role:has(:checked) { opacity: 1; background: var(--surface); border-color: var(--ink); box-shadow: 0 2.66px 0 var(--ink); }
+    .role:has(:checked) { opacity: 1; }
     .role:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
     .content:has([value="customer"]:checked) .for-owner,
     .content:has([value="owner"]:checked) .for-customer { display: none; }
+    @media (prefers-reduced-motion: no-preference) { /* 기기에서 '동작 줄이기'를 켜면 바로 바뀜 */
+      .roles::before { transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
+      .role { transition: opacity .28s; }
+      .for-customer, .for-owner { animation: appear .28s ease-out; }
+      @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+    }
 
     /* 버튼·링크 */
     .main-btn {
@@ -121,6 +133,25 @@
     .docs p { color: var(--sub); font-size: 14.6px; line-height: 1.55; }
     .docs h2 + p { margin-top: 24px; }
     .terms .big-btn { flex: none; }
+
+    /* PC: 피그마 크기(390x844) 그대로 가운데에 띄움. 창이 더 낮으면 창 높이에 맞춤 */
+    @media (min-width: 441px) {
+      body { display: grid; place-items: center; min-height: 100dvh; background: #efebe5; }
+      body { /* 양옆에 은은한 발자국 */
+        background-image: url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg");
+        background-repeat: no-repeat;
+        background-position: 7% 88%, 20% 58%, 82% 36%, 94% 8%;
+        background-size: 200px, 130px, 130px, 200px;
+      }
+      .login { width: 390px; min-height: min(844px, 100dvh); margin: 0; padding-top: 54.6px; box-shadow: 0 0 40px #34303a1a; }
+      .consent, .terms { width: 390px; height: min(844px, 100dvh); margin: auto; }
+    }
+    @media (min-width: 441px) and (min-height: 880px) {
+      .login, .consent, .terms { border-radius: 32px; }
+    }
+    @media (min-width: 441px) and (min-height: 1000px) { /* 큰 창에서는 조금 크게 */
+      .login, .consent, .terms, .notice { zoom: 1.15; }
+    }
   </style>
 </head>
 <body>
