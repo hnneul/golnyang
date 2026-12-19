@@ -236,7 +236,11 @@
     (async () => {
       stores = await (await fetch("/api/stores")).json();
       $("store").innerHTML = stores.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      pickStore(stores[0].id);
+      // 로그인에서 넘어온 가게 (owner.html?store=s01), 없으면 첫 번째
+      const wanted = new URLSearchParams(location.search).get("store");
+      const first = stores.some((s) => s.id === wanted) ? wanted : stores[0].id;
+      $("store").value = first;
+      pickStore(first);
     })();
     function pickStore(id) {
       store = stores.find((s) => s.id === id);
@@ -317,9 +321,9 @@
     $("items").addEventListener("click", (e) => { if (e.target.dataset.rm != null) { items.splice(+e.target.dataset.rm, 1); renderItems(); } });
     $("addItem").onclick = () => { items.push({ name: "", name_guessed: false, original_price: null, sale_price: null }); renderItems(); };
 
-    // 3단계: 손님 미리보기 + AI 홍보 문구 (실제 연결은 하늘 #16 + 혜린 SKILL.md)
-    $("toResult").onclick = () => { buildResult(); setStep(3); };
-    function buildResult() {
+    // 3단계: 손님 미리보기 + AI 홍보 문구 (하늘 #16 /api/promo + 혜린 #66 SKILL.md)
+    $("toResult").onclick = async () => { await buildResult(); setStep(3); };
+    async function buildResult() {
       const it = items[0] || {};
       const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
       $("pCat").textContent = store.category;
@@ -328,16 +332,53 @@
       $("pName").textContent = `${it.name || ""} ${won(it.sale_price)}`.trim();
       $("pEnd").textContent = `오늘 ${$("endT").value}까지`;
       $("pOrig").textContent = won(it.original_price);
-      // 데모용 홍보 문구 (실제로는 Claude가 가게 말투 SKILL로 생성)
-      const tone = store.tone || "", name = it.name || "상품", sp = won(it.sale_price), end = $("endT").value;
-      let body;
-      if (tone.includes("구수")) body = `오늘 ${name} ${sp}에 줄게. 저녁 ${end}까지니까 한 번 들러 가~`;
-      else if (tone.includes("활기") || tone.includes("시원")) body = `${name} 오늘 ${sp}! 저녁 ${end}까지예요. 서두르세요!`;
-      else body = `오늘 아침에 준비한 ${name}이 조금 남았어요. 저녁 ${end}까지 ${sp}로 데려가 주세요. 따뜻하게 기다릴게요!`;
-      $("cBody").textContent = body;
+      $("cBody").textContent = "AI가 홍보 문구를 쓰는 중...";
+      // 실제 홍보글은 /api/promo(가게 말투 SKILL)에서. 서버가 안 되면 데모 문구로 대체
+      $("cBody").textContent = await fetchPromo().catch(() => demoCopy());
+    }
+    async function fetchPromo() {
+      const valid = items.filter((x) => x.name && x.sale_price);
+      if (!valid.length) throw 0;
+      const res = await fetch("/api/promo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          store_id: store.id,
+          items: valid.map((x) => ({ name: x.name, original_price: x.original_price, sale_price: x.sale_price })),
+          period: { start: $("startT").value, end: $("endT").value },
+        }),
+      });
+      if (!res.ok) throw 0;
+      return (await res.json()).copy;
+    }
+    // 서버 연결이 안 될 때를 위한 데모 문구 (가게 말투 반영)
+    function demoCopy() {
+      const it = items[0] || {}, tone = store.tone || "", name = it.name || "상품", sp = won(it.sale_price), end = $("endT").value;
+      if (tone.includes("구수")) return `오늘 ${name} ${sp}에 줄게. 저녁 ${end}까지니까 한 번 들러 가~`;
+      if (tone.includes("활기") || tone.includes("시원")) return `${name} 오늘 ${sp}! 저녁 ${end}까지예요. 서두르세요!`;
+      return `오늘 아침에 준비한 ${name}이 조금 남았어요. 저녁 ${end}까지 ${sp}로 데려가 주세요. 따뜻하게 기다릴게요!`;
     }
     $("copyBtn").onclick = () => { navigator.clipboard?.writeText($("cBody").textContent); toast("홍보 문구를 복사했어요"); };
-    $("publish").onclick = () => toast("할인 등록은 연결 예정이에요 (#12)");
+    // 할인 올리기: POST /api/deals (하늘 #12). 발행 시각 = 할인 시작 시각(예약)
+    $("publish").onclick = async () => {
+      const valid = items.filter((x) => x.name && x.original_price && x.sale_price);
+      if (!valid.length) { toast("상품 이름과 원래·할인 가격을 확인해 주세요"); return; }
+      const start = $("startT").value, end = $("endT").value, copy = $("cBody").textContent;
+      try {
+        for (const it of valid) {
+          const res = await fetch("/api/deals", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              store_id: store.id, item: it.name, price: it.original_price, sale_price: it.sale_price,
+              hours: { start, end }, publish_at: start, copy,
+            }),
+          });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "등록 실패");
+        }
+        toast(valid.length > 1 ? `할인 ${valid.length}개를 올렸어요!` : "할인을 올렸어요!");
+      } catch (e) {
+        toast("등록에 실패했어요: " + e.message);
+      }
+    };
   </script>
 </body>
 </html>
