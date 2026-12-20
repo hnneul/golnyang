@@ -5,7 +5,7 @@ const place = {name:"아라동 사거리", lat:33.47445, lng:126.5456578};
 query.delete("place"); // 이전 위치 선택 주소도 아라동 사거리로 고정
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
-const startView = ()=>({scale:DealMap.zoom,x:0,y:0});
+const startView = ()=>({scale:3.3,x:0,y:0}); // 처음엔 내 주변 약 300m가 보이게 확대. 1km 전체는 축소하면 보임
 let view = startView();
 let selectedDeal = null; // 핀에서 고른 할인. 없으면 할인율이 가장 높은 가게를 강조
 function now() {
