@@ -341,7 +341,7 @@ async function editDeal(d) {
           body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
         ({stores,deals}=await loadBoard());
       }
-      renderOwnDeals();toast(demo?"할인 시간을 수정했어요":"할인 시간을 서버에 저장했어요");
+      renderOwnDeals();
     }});
   } catch {toast("할인 수정 화면을 열지 못했어요");}
 }
