@@ -5,7 +5,7 @@ const place = {name:"아라동 사거리", lat:33.47445, lng:126.5456578};
 query.delete("place"); // 이전 위치 선택 주소도 아라동 사거리로 고정
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
-let pan = {x:0,y:0};
+let pan = {x:0,y:0}, zoom = DealMap.zoom;
 let selectedDeal = null; // 핀에서 고른 할인. 없으면 가장 가까운 가게를 강조
 function now() {
   const date = new Date(query.get("at") || (query.get("demo")==="1" ? "2026-12-23T15:00:00" : Date.now()));
@@ -32,9 +32,9 @@ function point(p) {
 function drawMap(rows=[]) {
   const area=$("map"), width=area.clientWidth;
   if(!width)return;
-  const scale=width*DealMap.zoom/2200, p=point(place);
+  const scale=width*zoom/2200, p=point(place);
   const world=$("mapWorld");
-  world.style.width=width*DealMap.zoom+"px";
+  world.style.width=width*zoom+"px";
   world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(DealMap.centerY(area)-p.y*scale+pan.y)+"px)";
   const circle=$("mapRadius"), me=$("currentMarker");
   circle.style.left=me.style.left=p.x*scale+"px";
@@ -87,7 +87,7 @@ function showState(state) {
   $("stateAction").querySelector("span").textContent=error?"다시 불러오기":radius<5?"반경 넓혀 보기":"다시 불러오기";
   $("stateAction").onclick=()=>{
     if(error || radius>=5){forcedState=null;load();}
-    else if(radius<5){radius++;pan={x:0,y:0};render();}
+    else if(radius<5){radius++;pan={x:0,y:0};zoom=DealMap.zoom;render();}
   };
   drawMap();
 }
@@ -125,7 +125,7 @@ async function load() {
   loading=false;
   render();
 }
-$("centerMap").onclick=()=>{pan={x:0,y:0};drawMap(forcedState||$("listPanel").hidden?[]:currentRows());};
+$("centerMap").onclick=()=>{pan={x:0,y:0};zoom=DealMap.zoom;drawMap(forcedState||$("listPanel").hidden?[]:currentRows());};
 $("nearSort").onclick=()=>{sort="near";render();};
 $("endSort").onclick=()=>{sort="end";render();};
 let drag=null;
@@ -142,5 +142,12 @@ $("map").addEventListener("pointermove",e=>{
 function endDrag(){drag=null;$("map").classList.remove("dragging");}
 $("map").addEventListener("pointerup",endDrag);
 $("map").addEventListener("pointercancel",endDrag);
+$("map").addEventListener("wheel",e=>{
+  e.preventDefault();
+  if(drag)return;
+  const next=Math.max(DealMap.zoom,Math.min(5,zoom*(e.deltaY<0?1.15:1/1.15)));
+  pan={x:pan.x*next/zoom,y:pan.y*next/zoom};zoom=next; // 보고 있던 곳을 가운데에 둔 채 확대
+  drawMap(forcedState||$("listPanel").hidden?[]:currentRows());
+},{passive:false});
 window.addEventListener("resize",()=>drawMap(forcedState||$("listPanel").hidden?[]:currentRows()));
 load();
