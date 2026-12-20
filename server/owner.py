@@ -36,6 +36,14 @@ def check_owner(request: Request, store_id: str):
         raise HTTPException(403, "내 가게 할인만 바꿀 수 있어요")
 
 
+def session_store(request: Request) -> str:
+    """기존 로그인 쿠키로 현재 로그인한 가게를 확인한다."""
+    store_id = request.cookies.get(COOKIE, "").partition(".")[0]
+    check_owner(request, store_id)
+    get_store(store_id)
+    return store_id
+
+
 def is_daily(deal: dict) -> bool:
     """매일 정해진 시간에 하는 할인인지 (여러 날에 걸친 할인)"""
     return "hours" in deal or deal["start"][:10] != deal["end"][:10]
@@ -103,8 +111,9 @@ def board(at: str = ""):
 
 
 @router.get("/api/owner/{store_id}")
-def owner_home(store_id: str, at: str = ""):
+def owner_home(store_id: str, request: Request, at: str = ""):
     """홈 화면에 필요한 것을 한 번에. at은 시연용 현재 시각(2026-12-23T15:00), 비우면 지금"""
+    check_owner(request, store_id)
     store, now = get_store(store_id), get_now(at)
     order = {"reserved": 0, "live": 1, "ended": 2}
     deals = [view(d, now) for d in m.load_deals() if d["store_id"] == store_id]

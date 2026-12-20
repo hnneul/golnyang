@@ -17,7 +17,6 @@ function pickRole(role) {
 }
 roles.forEach(role => role.addEventListener('click', () => pickRole(role.dataset.role)));
 pickRole(location.hash === '#owner' ? 'owner' : 'customer'); // 가입·로그아웃에서 돌아오면 사장님부터
-if (owner) fetch('/api/logout', { method: 'POST' }).catch(() => {}); // 로그아웃 버튼이 이 주소로 온다
 
 const visibility = document.querySelector('.visibility');
 visibility.addEventListener('click', () => {
