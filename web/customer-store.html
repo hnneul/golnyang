@@ -112,6 +112,7 @@
   .top{position:relative;height:96px;padding:40px 16px 0;display:flex;justify-content:center}
   .top h1{flex:none;margin:0;font-size:16px;font-weight:400}
   .top .back{position:absolute;left:16px;top:52px;width:44px;height:42px;border:1px solid var(--ink);border-bottom-width:3px;border-radius:14px}
+  .top .mine{position:absolute;right:18px;top:59px;display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:var(--ink);color:#fff;font-size:12px;text-decoration:none;white-space:nowrap}
   .wrap{padding:18px 24px 0}
   .avatar{width:64px;height:66px;border:0;background:transparent url("img/ui/cat-frame.svg") center / 100% 100% no-repeat}
   .avatar::before,.avatar::after{display:none}.avatar{border-radius:0;overflow:visible;background-clip:border-box}
@@ -138,6 +139,7 @@
   <div class="top">
     <button class="back" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1>가게 정보</h1>
+    <a class="mine" id="myPage" href="owner-mypage.html" hidden>마이페이지</a>
   </div>
 
   <div class="wrap">
@@ -214,6 +216,6 @@
   <button id="otherDealsBtn" type="button" autofocus>다른 할인 보기</button>
 </dialog>
 <script src="board.js?v=1" defer></script>
-<script src="customer-store.js?v=6" defer></script>
+<script src="customer-store.js?v=8" defer></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ let placeIndex = query.get("place")==="1" ? 1 : 0;
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
 let pan = {x:0,y:0};
-const icons = {빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"};
+let selectedDeal = null; // 핀에서 고른 할인. 없으면 가장 가까운 가게를 강조
 function now() {
   const date = new Date(query.get("at") || (query.get("demo")==="1" ? "2026-12-23T15:00:00" : Date.now()));
   return Number.isNaN(date.getTime()) ? new Date() : date;
@@ -21,9 +21,7 @@ function localStamp(d) {
 function live(d) {
   if(d.live!=null)return d.live; // 서버가 영업시간·휴무일까지 보고 정한 값
   const stamp=localStamp(now()), day=stamp.slice(0,10), time=stamp.slice(11);
-  const hours=(typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
-  const start=hours ? hours[1] : (d.hours?.start || (d.start||"").slice(11,16));
-  const end=hours ? hours[2] : (d.hours?.end || (d.end||"").slice(11,16));
+  const [start,end]=dealHours(d);
   return (d.start||"").slice(0,10)<=day && (d.end||"").slice(0,10)>=day &&
     (!d.publish_at || d.publish_at.slice(0,16)<=stamp) && start<=time && time<end;
 }
@@ -34,37 +32,45 @@ function point(p) {
   return {x:1100+(p.lng-126.5456578)*Math.cos(33.47445*Math.PI/180)*111320,
     y:1100-(p.lat-33.47445)*110574};
 }
-function element(tag,cls,text) {
-  const e=document.createElement(tag);
-  e.className=cls||"";
-  if(text!=null)e.textContent=text;
-  return e;
-}
 function drawMap(rows=[]) {
   const area=$("map"), width=area.clientWidth;
   if(!width)return;
   const scale=width*2.6/2200, p=point(places[placeIndex]);
   const world=$("mapWorld");
   world.style.width=width*2.6+"px";
-  world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(area.clientHeight*.58-p.y*scale+pan.y)+"px)";
+  world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(area.clientHeight*.6-p.y*scale+pan.y)+"px)";
   const circle=$("mapRadius"), me=$("currentMarker");
   circle.style.left=me.style.left=p.x*scale+"px";
   circle.style.top=me.style.top=p.y*scale+"px";
   circle.style.width=800*radius*scale+"px";
-  circle.style.height=800*radius*scale+"px";
   const markers=$("mapMarkers");markers.replaceChildren();
-  rows.forEach(({shop,deal})=>{
-    const pos=point(shop), b=element("button","map-marker");
+  if(!rows.length)return;
+  const shops=new Map();
+  rows.forEach(({shop,deal})=>shops.set(shop,[...(shops.get(shop)||[]),deal]));
+  const chosen=selectedRow(rows);
+  shops.forEach((list,shop)=>{
+    const selected=shop===chosen.shop, deal=selected?chosen.deal:DealMap.best(list);
+    const pos=point(shop), b=DealMap.pin({shop,deal,selected});
     b.style.left=pos.x*scale+"px";b.style.top=pos.y*scale+"px";
-    b.setAttribute("aria-label",shop.name+" 할인 보기");
-    const img=element("img");img.src="img/ui/icon_"+(icons[shop.category]||"gift")+".png";img.alt="";
-    b.append(img);b.onclick=()=>openStore(shop,deal);markers.append(b);
+    b.onclick=()=>{
+      if(selected){openStore(shop,deal);return;}
+      selectedDeal=deal.id;render();DealMap.reveal(deal.id);
+    };
+    markers.append(b);
   });
+}
+const walkMinutes=shop=>Math.max(1,Math.round(distance(places[placeIndex],shop)/67));
+const nearestShop=rows=>rows.reduce((a,b)=>distance(places[placeIndex],b.shop)<distance(places[placeIndex],a.shop)?b:a).shop;
+function selectedRow(rows) {
+  const row=rows.find(r=>r.deal.id===selectedDeal);
+  if(row)return row;
+  const shop=nearestShop(rows);
+  return {shop,deal:DealMap.best(rows.filter(r=>r.shop===shop).map(r=>r.deal))};
 }
 function openStore(shop,deal) {
   const p=new URLSearchParams(query);
   p.set("from","customer");p.set("store",shop.id);p.set("deal",deal.id);
-  p.set("walk",Math.max(1,Math.round(distance(places[placeIndex],shop)/67)));
+  p.set("walk",walkMinutes(shop));
   p.set("place",placeIndex);p.set("radius",radius);p.delete("state");
   location.href="customer-store.html?"+p;
 }
@@ -72,7 +78,7 @@ function currentRows() {
   return deals.filter(live).map(deal=>({deal,shop:stores.find(s=>s.id===deal.store_id)}))
     .filter(r=>r.shop && distance(places[placeIndex],r.shop)<=radius*1000)
     .sort((a,b)=>sort==="near" ? distance(places[placeIndex],a.shop)-distance(places[placeIndex],b.shop) :
-      (a.deal.hours||a.deal.end||"").localeCompare(b.deal.hours||b.deal.end||""));
+      dealHours(a.deal)[1].localeCompare(dealHours(b.deal)[1]));
 }
 function showState(state) {
   $("statePanel").hidden=false;$("listPanel").hidden=true;
@@ -98,12 +104,9 @@ function render() {
   $("nearSort").classList.toggle("selected",sort==="near");
   $("endSort").classList.toggle("selected",sort==="end");
   const list=$("dealList");list.replaceChildren();
+  const nearest=nearestShop(rows), chosen=selectedRow(rows).deal;
   rows.forEach(({shop,deal})=>{
-    const b=element("button","deal-row");
-    const img=element("img");img.src="img/ui/icon_"+(icons[shop.category]||"gift")+".png";img.alt="";
-    const info=element("span","deal-info");
-    info.append(element("strong","",deal.item),element("small","",shop.name+" · 도보 "+Math.max(1,Math.round(distance(places[placeIndex],shop)/67))+"분"));
-    b.append(img,info,element("span","deal-price",Number(deal.sale_price).toLocaleString("ko-KR")+"원"));
+    const b=DealMap.card({shop,deal,walk:walkMinutes(shop),nearest:shop===nearest,selected:deal===chosen});
     b.onclick=()=>openStore(shop,deal);list.append(b);
   });
   drawMap(rows);
@@ -122,10 +125,11 @@ $("locationButton").onclick=()=>{
   $("locationDialog").showModal();
 };
 document.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>{
-  placeIndex=Number(b.dataset.place);radius=1;forcedState=null;pan={x:0,y:0};
+  placeIndex=Number(b.dataset.place);radius=1;forcedState=null;selectedDeal=null;pan={x:0,y:0};
   $("locationDialog").close();render();
 });
 $("closeLocation").onclick=()=>$("locationDialog").close();
+$("centerMap").onclick=()=>{pan={x:0,y:0};drawMap(forcedState||$("listPanel").hidden?[]:currentRows());};
 $("nearSort").onclick=()=>{sort="near";render();};
 $("endSort").onclick=()=>{sort="end";render();};
 let drag=null;

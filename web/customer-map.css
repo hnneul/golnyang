@@ -1,60 +1,21 @@
-@font-face{font-family:DoHyeon;src:url("fonts/DoHyeon-Regular.ttf") format("truetype");font-display:swap}
-:root{--ink:#34303a;--sub:#5c5862;--paper:#faf8f5;--line:#cbc6bf;--white:#fafafa;font-family:DoHyeon, sans-serif;color:var(--ink);background:var(--paper)}
+body{font-family:"Do Hyeon",sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
 body{margin:0}
 button,a{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #807689;outline-offset:3px}
 [hidden]{display:none!important}
-.customer-app{width:min(100%,390px);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--paper);overflow:hidden}
-.customer-header{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:2px solid var(--ink);background:var(--paper);z-index:1}
-.logo{display:block;width:130px;height:46px;object-fit:contain}
-.location-button{height:40px;display:flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:15px;padding:0 10px;background:var(--white);font-size:14px;white-space:nowrap}
-.location-button img{width:14px;height:16px;object-fit:contain}
-.chevron{font-family:sans-serif;font-size:17px;line-height:1}
-.customer-map{position:relative;height:clamp(240px,48.6vh,480px);flex:none;overflow:hidden;background:#efede9;touch-action:none;cursor:grab}
-.customer-map.dragging{cursor:grabbing}
-.map-world{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;aspect-ratio:1}
-.map-image{display:block;width:100%;height:100%;user-select:none}
-.map-radius{position:absolute;border:2px dashed #a8a3a4;border-radius:50%;transform:translate(-50%,-50%)}
-.current-marker{position:absolute;transform:translate(-50%,-50%);width:82px}
-.current-marker img{width:100%;display:block}
-.map-markers{position:absolute;inset:0}
-.map-marker{position:absolute;transform:translate(-50%,-100%);border:1.5px solid var(--ink);border-radius:12px;background:var(--white);min-width:32px;height:32px;padding:4px;pointer-events:auto;box-shadow:0 2px 0 var(--ink)}
-.map-marker img{width:22px;height:22px;object-fit:contain}
-.results-sheet{position:relative;flex:1;min-height:330px;border-top:2px solid var(--ink);border-radius:28px 28px 0 0;background:var(--paper);margin-top:-1px;padding:5px 15px 50px}
-.sheet-handle{height:26px;display:flex;align-items:center;justify-content:center;gap:7px}
-.sheet-handle i{width:22px;height:5px;border-radius:4px;background:var(--line)}
-.sheet-handle img{width:80px;height:22px;object-fit:contain;display:block}
+.customer-app{width:min(100%,390px);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--bg)}
+.results-sheet{flex:1;padding-bottom:50px}
+.list-panel:not([hidden])~.walking{display:none}
 .state-panel{text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:6px}
 .waiting-cat{width:99px;height:121px;object-fit:contain;display:block}
 .state-panel h1{font-size:25px;font-weight:400;letter-spacing:1px;line-height:1.25;margin:7px 0 9px}
 .state-panel p{font-size:14px;line-height:1.45;color:var(--sub);margin:0;white-space:pre-line}
-.state-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:156px;min-height:45px;margin-top:10px;border:1.5px solid var(--ink);border-bottom:4px solid var(--ink);border-radius:17px;background:var(--white);font-size:15px;padding:6px 15px}
+.state-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:156px;min-height:45px;margin-top:10px;border:1.5px solid var(--ink);border-bottom:4px solid var(--ink);border-radius:17px;background:var(--paper);font-size:15px;padding:6px 15px}
 .state-action svg{width:17px;height:17px;fill:#77717b;stroke:var(--ink);stroke-width:1}
 .walking{position:absolute;bottom:5px;left:14px;display:flex;align-items:end;pointer-events:none}
 .walking img{width:48px;height:42px;object-fit:contain}
 .walking span{font-family:sans-serif;font-weight:bold;font-size:19px;line-height:12px}
-.list-panel{padding:8px 2px}
-.list-panel h1{font-size:22px;font-weight:400;margin:4px 0 12px}
-.list-panel h1 b{display:inline-block;background:var(--ink);color:white;padding:3px 9px;border-radius:8px;font-weight:400}
-.sort-buttons{display:flex;border:1px solid var(--ink);border-radius:13px;padding:3px;margin-bottom:13px}
-.sort-buttons button{flex:1;border:0;border-radius:9px;background:transparent;padding:8px;font-size:14px}
-.sort-buttons .selected{background:var(--ink);color:white}
-.deal-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--white);border:1px solid var(--ink);border-bottom-width:3px;border-radius:19px;padding:12px;margin-bottom:10px}
-.deal-row img{width:40px;height:40px;object-fit:contain;background:#eeeae5;border-radius:12px}
-.deal-info{flex:1;min-width:0}
-.deal-info strong,.deal-info small{display:block}
-.deal-info strong{font-weight:400;font-size:17px}
-.deal-info small{font-size:13px;color:var(--sub);margin-top:4px}
-.deal-price{font-size:15px;color:var(--ink)}
-.location-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,390px);max-width:none;border:0;border-radius:28px 28px 0 0;background:var(--paper);color:var(--ink);padding:25px 20px max(34px,env(safe-area-inset-bottom));}
-.location-dialog::backdrop{background:rgb(52 48 58 / .42)}
-.location-dialog h2{font-size:22px;font-weight:400;margin:0 0 6px}
-.location-dialog p{font-size:14px;color:var(--sub);margin:0 0 20px}
-.location-dialog button{display:block;width:100%;height:56px;border:2px solid var(--ink);border-radius:18px;background:var(--white);text-align:left;padding:0 18px;margin-top:10px;font-size:16px}
-.location-dialog button.active{background:var(--ink);color:white}
-.location-dialog small{float:right;font-size:13px}
-#closeLocation{text-align:center;margin-top:20px}
 
 @media(max-height:700px){.results-sheet{min-height:290px}.state-panel{padding-top:1px}.waiting-cat{height:100px;width:82px}.state-panel h1{font-size:23px;margin:5px 0}.state-action{margin-top:8px}}

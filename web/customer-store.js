@@ -49,6 +49,11 @@ function back(focus=false) {
   if(focus)p.set("focus",id);
   location.href="owner-map.html?"+p+"#map";
 }
+// 마이페이지는 사장님 지도에서 들어온 사장님에게만 보임 (손님은 로그인이 없음)
+if(q.get("from")!=="customer" && q.has("owner")){
+  $("myPage").href="owner-mypage.html?"+new URLSearchParams({store:q.get("owner")});
+  $("myPage").hidden=false;
+}
 $("back").onclick=()=>back();$("locBtn").onclick=()=>back(true);
 function add(parent,tag,cls,text) {
   const n=document.createElement(tag);n.className=cls||"";if(text!=null)n.textContent=text;parent.append(n);return n;
