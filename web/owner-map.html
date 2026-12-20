@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>골냥이 · 사장님</title>
+  <script src="owner-flow.js" defer></script>
+  <link rel="stylesheet" href="owner-flow.css?v=9">
+  <script src="board.js"></script>
+  <script src="owner-mypage.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M6 10v10h12V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="m3 9 3-6 4 4h4l4-4 3 6v8q0 4-5 4H8q-5 0-5-4z"/><path d="M8 13h.1m7.9 0h.1M10 16q2 2 4 0"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="i-alley" viewBox="0 0 24 24"><path d="m2 12 6-5 6 5v8H2zm12 8h8V9l-4-4-4 4M6 20v-5h4v5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 0 1 14 0z"/><circle cx="12" cy="9" r="2"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="5" cy="9" rx="2.2" ry="3"/><ellipse cx="10" cy="5" rx="2.2" ry="3"/><ellipse cx="15" cy="5" rx="2.2" ry="3"/><ellipse cx="20" cy="9" rx="2.2" ry="3"/><path d="M5 18c0-3 4-8 7-8s7 5 7 8-3 4-5 3q-2-1-4 0c-2 1-5 0-5-3z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17"/></symbol>
+  <symbol id="i-bread" viewBox="0 0 24 24"><path d="M4 12c0-4 4-7 8-7s8 3 8 7c0 2-1 3-3 3H7c-2 0-3-1-3-3zm2 3 1 5h10l1-5M9 7l2 4m2-5 2 4"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M3 8h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zm14 1h2a3 3 0 0 1 0 6h-2M7 3v3m5-3v3"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M2 11h20q-2 9-10 9T2 11zm6-2 3-5m2 5 4-6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></symbol>
+</svg>
+<main class="app">
+  <section id="mapView" class="view">
+    <header class="map-header">
+      <a class="brand" href="index.html" aria-label="골냥이 처음으로"><img src="img/ui/logo.png" alt="골냥이"></a>
+      <button id="placeButton" class="place"><svg class="icon"><use href="#i-pin"/></svg>아라동 사거리 <span>⌄</span></button>
+    </header>
+    <div class="map" id="mapArea" aria-label="아라동 지도">
+      <div class="map-layer" id="mapLayer">
+        <img class="map-base" src="map/aradong_map.svg" alt="" draggable="false">
+        <div class="radius"></div><div class="map-pins" id="mapPins"></div>
+        <div class="me"><img src="img/ui/me.png" alt="내 위치"><span>나</span></div>
+      </div>
+      <div class="map-actions">
+        <button class="dark" id="myStore"><svg class="icon"><use href="#i-home"/></svg>내 가게</button>
+        <button id="centerMap">내 위치로 보기</button>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="handle"><span></span><svg class="fill-icon"><use href="#i-paw"/></svg><span></span></div>
+      <h1>지금 내 근처 할인 <b id="dealCount">0</b> 곳</h1>
+      <div class="sort"><button id="sortNear" class="selected">가까운 순</button><button id="sortEnd">마감 임박 순</button></div>
+      <div id="mapDeals" class="map-deals"></div>
+    </div>
+  </section>
+  <section id="homeView" class="view home-view" hidden>
+    <header class="screen-header">
+      <button class="back" id="homeBack" aria-label="지도로 돌아가기"><svg class="icon"><use href="#i-back"/></svg></button>
+      <h1>가게 정보</h1>
+      <a class="mine" id="ownerMyPage" href="owner-mypage.html"><svg class="icon"><use href="#i-home"/></svg>마이페이지</a>
+    </header>
+    <div class="home-body">
+      <div class="store-head">
+        <div class="cat-avatar"><svg class="icon"><use href="#i-bread"/></svg></div>
+        <div><h2 id="storeName"></h2><div class="meta"><span class="outline-pill" id="storeCategory"></span><svg class="fill-icon"><use href="#i-paw"/></svg><span id="storeHours"></span></div></div>
+      </div>
+      <div class="mini-map">
+        <img src="img/store/minimap.png" alt="가게 주변 지도">
+        <span class="mini-name" id="miniName"></span>
+      </div>
+      <section class="ai-card" aria-live="polite">
+        <svg class="map-decoration"><use href="#i-map"/></svg>
+        <span class="ai-pill"><svg class="fill-icon"><use href="#i-paw"/></svg>AI 추천</span>
+        <div id="aiReady" hidden>
+          <p class="ai-question">오늘 언제 올릴까요?</p>
+          <div class="ai-time">오늘 <strong id="bestTime"></strong> <small>추천합니다.</small></div>
+          <ul class="reasons">
+            <li><span><svg class="icon"><use href="#i-card"/></svg></span><p id="homeSpending"></p></li>
+            <li><span><svg class="icon"><use href="#i-sun"/></svg></span><p id="homeWeather"></p></li>
+            <li><span><svg class="icon"><use href="#i-alley"/></svg></span><p id="homeNearby"></p></li>
+          </ul>
+        </div>
+        <div id="aiWaiting" class="waiting">
+          <h3>언제 올리면 좋을지<br>골목을 둘러보고 있어요</h3>
+          <p><i></i>카드 소비 확인했어요</p><p><i></i>날씨 확인했어요</p><p><i class="pending"></i>옆 가게 할인을 보고 있어요</p>
+          <small>그동안 아래에서 올린 할인을 볼 수 있어요</small>
+        </div>
+        <div id="aiFailed" class="failed" hidden>
+          <h3 id="failureTitle">추천을 받지 못했어요</h3>
+          <p id="failureMessage">인터넷 연결을 확인하고 다시 열어 주세요.<br>시간을 직접 정해서 올릴 수도 있어요.</p>
+        </div>
+        <button class="ai-go" id="aiGo" hidden>추천 이유 보고 올리기</button>
+      </section>
+      <section class="views-section">
+        <h2 class="section-title">시간대별 조회 수 <span class="soft-pill">예시 기록</span></h2>
+        <div class="chart-box"><div class="view-bars" id="viewBars"></div><p id="viewCaption"></p></div>
+      </section>
+      <section class="deals-section">
+        <h2 class="section-title">올린 할인</h2>
+        <div id="ownerDeals" class="owner-deals"></div>
+      </section>
+    </div>
+    <div class="bottom-bar"><button id="newDeal" class="primary"><svg class="icon"><use href="#i-camera"/></svg>사진 한 장으로 할인 올리기</button></div>
+  </section>
+  <section id="detailView" class="view detail-view" hidden>
+    <header class="detail-header">
+      <button class="back" id="detailBack" aria-label="내 가게로 돌아가기"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div><h1>올리기 좋은 시간</h1><p id="detailStore"></p></div>
+    </header>
+    <section class="result-card">
+      <div class="paw-trail"><svg class="fill-icon"><use href="#i-paw"/></svg><svg class="fill-icon"><use href="#i-paw"/></svg><svg class="fill-icon"><use href="#i-paw"/></svg></div>
+      <span class="soft-pill"><svg class="fill-icon"><use href="#i-paw"/></svg>AI 추천</span>
+      <h2 id="detailTime"></h2><p class="range" id="detailRange"></p>
+      <p class="result-say" id="detailSay"></p>
+    </section>
+    <h2 class="detail-title">이렇게 판단했어요</h2>
+    <section class="why-card">
+      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-card"/></svg></span><div><h3>카드 소비</h3><p id="detailSpending"></p></div></div>
+      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-sun"/></svg></span><div><h3>날씨</h3><p id="detailWeather"></p></div></div>
+      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-eye"/></svg></span><div><h3>조회수 <span class="soft-pill">예시 기록</span></h3><p id="detailViews"></p></div></div>
+      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-alley"/></svg></span><div><h3>골목 상황</h3><p id="detailNearby"></p></div></div>
+    </section>
+    <h2 class="detail-title">골목 할인 시간</h2>
+    <section class="lane-card">
+      <div class="lane" id="lane"></div><p id="laneCaption"></p>
+      <div class="relation"><h3>함께 방문하는 업종</h3><p id="relationText"></p></div>
+    </section>
+    <div class="graph-heading"><h2 class="detail-title">시간대별 결제 비율</h2><span><i class="dark-key"></i>추천 시간</span><span><i></i>그 외</span></div>
+    <section class="graph-card"><div id="paymentBars" class="payment-bars"></div></section>
+    <button id="makePromo" class="primary"><svg class="fill-icon"><use href="#i-paw"/></svg>이 시간에 홍보물 만들기</button>
+  </section>
+</main>
+<dialog id="actionDialog">
+  <form id="actionForm">
+    <h2 id="dialogTitle"></h2><p id="dialogText"></p>
+    <div id="dialogFields"></div><p id="dialogError" class="error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" id="dialogCancel">취소</button><button type="submit" class="dark" id="dialogSubmit">확인</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

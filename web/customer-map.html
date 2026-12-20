@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>골냥이 · 내 근처 할인</title>
+  <link rel="stylesheet" href="customer-map.css?v=3">
+  <script src="board.js" defer></script>
+  <script src="customer-map.js" defer></script>
+</head>
+<body>
+<main class="customer-app">
+  <header class="customer-header">
+    <a href="index.html" aria-label="골냥이 처음으로"><img class="logo" src="img/ui/logo.png" alt="골냥이"></a>
+    <button class="location-button" id="locationButton" aria-haspopup="dialog"><img src="img/ui/loc_pin.png" alt=""><span id="locationName">아라동 사거리</span><span class="chevron" aria-hidden="true">⌄</span></button>
+  </header>
+  <section class="customer-map" id="map" aria-label="내 근처 할인 지도">
+    <div class="map-world" id="mapWorld">
+      <img class="map-image" src="map/aradong_map.svg" alt="" draggable="false">
+      <div class="map-radius" id="mapRadius"></div>
+      <div class="map-markers" id="mapMarkers"></div>
+      <div class="current-marker" id="currentMarker"><img src="img/ui/me.png" alt="내 위치"></div>
+    </div>
+  </section>
+  <section class="results-sheet" aria-label="근처 할인 목록" aria-live="polite">
+    <div class="sheet-handle" aria-hidden="true"><img src="img/ui/handle.png" alt=""></div>
+    <div id="statePanel" class="state-panel">
+      <img class="waiting-cat" src="img/ui/waiting-cat.png" alt="">
+      <h1 id="stateTitle"></h1>
+      <p id="stateMessage"></p>
+      <button id="stateAction" class="state-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c0-3 4-7 8-7s8 4 8 7-4 4-8 2c-4 2-8 1-8-2zM3 9a2 3 0 1 0 4 0 2 3 0 1 0-4 0m5-5a2 3 0 1 0 4 0 2 3 0 1 0-4 0m5 0a2 3 0 1 0 4 0 2 3 0 1 0-4 0m5 5a2 3 0 1 0 4 0 2 3 0 1 0-4 0"/></svg><span></span></button>
+    </div>
+    <div id="listPanel" class="list-panel" hidden>
+      <h1>지금 내 근처 할인 <b id="resultCount"></b> 곳</h1>
+      <div class="sort-buttons"><button id="nearSort" class="selected">가까운 순</button><button id="endSort">마감 임박 순</button></div>
+      <div id="dealList"></div>
+    </div>
+    <div class="walking" aria-hidden="true"><img src="img/ui/walking_cat.png" alt=""><span>···</span></div>
+  </section>
+</main>
+<dialog id="locationDialog" class="location-dialog">
+  <h2>어디 근처를 볼까요?</h2>
+  <p>고른 곳에서 1km 안의 할인을 보여 줘요.</p>
+  <button data-place="0">아라동 중앙로 사거리 <small id="currentPlaceLabel">지금 위치</small></button>
+  <button data-place="1">아라동주민센터</button>
+  <button id="closeLocation">닫기</button>
+</dialog>
+</body>
+</html>

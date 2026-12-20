@@ -1,6 +1,6 @@
 """가게 화면 API (#50): 내 가게 홈(정보, 올린 할인, 시간 바꾸기, 내리기)과 손님용 가게 상세.
 
-web/store_owner.html과 web/store.html이 부른다. app.py에서 app.include_router(owner.router)로 붙인다.
+web/board.js, web/owner-flow.js 등이 부른다. app.py에서 app.include_router(owner.router)로 붙인다.
 한계: 로그인 상태를 남기지 않는 시연판이라 store_id만 맞으면 바꿀 수 있음. 실제 서비스라면 세션 확인이 필요
 """
 import json
@@ -81,6 +81,15 @@ def find_mine(deals: list[dict], store_id: str, deal_id: str) -> dict:
     if not deal:
         raise HTTPException(404, "이미 내렸거나 없는 할인이에요")
     return deal
+
+
+@router.get("/api/board")
+def board(at: str = ""):
+    """지도·상세·관리 화면이 함께 쓰는 가게와 할인 전체. live는 지금 손님에게 보이는지 (/api/nearby와 같은 기준).
+    ponytail: 예약된 할인도 함께 나감. 실제 서비스라면 손님용과 사장님용을 나눠야 함"""
+    now = get_now(at).isoformat(timespec="minutes")
+    live = {d["id"] for d in m.find_nearby_deals(radius_m=100_000, at=now)["deals"]}
+    return {"stores": m.STORES, "deals": [{**d, "live": d["id"] in live} for d in load_deals()]}
 
 
 @router.get("/api/owner/{store_id}")

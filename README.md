@@ -57,8 +57,8 @@ uvicorn server.app:app --reload
 
 ### 시연용 시각
 주소에 `at`을 붙이면 그 시각을 지금으로 보고 화면을 보여 줍니다. 날씨 예보는 실제 오늘부터 7일 안만 됩니다.
-- 손님: http://localhost:8000/customer.html?at=2026-12-23T15:30
-- 사장님(골냥스 베이크샵): http://localhost:8000/customer.html?owner=s01&at=2026-12-23T15:30
+- 손님: http://localhost:8000/customer-map.html?at=2026-12-23T15:30
+- 사장님(골냥스 베이크샵): http://localhost:8000/owner-map.html?store=s01&at=2026-12-23T15:30
 
 할인을 올리거나 바꾸면 `data/deals.json`이 바뀝니다. 처음 상태로 되돌리려면 `git restore data/deals.json`을 실행합니다.
 
