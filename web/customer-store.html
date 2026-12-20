@@ -116,6 +116,15 @@
   .avatar{width:64px;height:66px;border:0;background:transparent url("img/ui/cat-frame.svg") center / 100% 100% no-repeat}
   .avatar::before,.avatar::after{display:none}.avatar{border-radius:0;overflow:visible;background-clip:border-box}
   .wrap section{margin-top:38px}
+
+  /* 사장님 한마디와 다른 할인 카드 */
+  .quote{border:1px solid var(--ink);border-radius:18px;background:#fff;padding:14px 20px;font-size:14px;line-height:1.5}
+  .quote::before{display:none}
+  .deals2{gap:12px;align-items:stretch}
+  .deal2{min-width:0;border:1px solid var(--ink);border-bottom-width:4px;border-radius:18px;padding:12px;background:#fff}
+  .deal2 .thumb{width:100%;height:72px;border:1px dashed var(--line2);border-radius:12px;margin-bottom:10px}
+  .deal2 .d-name{overflow-wrap:anywhere}
+  .deal2 .d-price{margin-top:7px;gap:6px}
 </style>
 </head>
 <body>
@@ -193,6 +202,6 @@
   </div>
 </div>
 
-<script src="customer-store.js" defer></script>
+<script src="customer-store.js?v=2" defer></script>
 </body>
 </html>

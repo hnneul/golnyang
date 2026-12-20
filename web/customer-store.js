@@ -19,6 +19,12 @@ function live(d) {
     (!d.publish_at || d.publish_at.slice(0,16)<=today+"T"+time) && a<=time && time<b;
 }
 function back(focus=false) {
+  if(q.get("from")==="customer"){
+    const p=new URLSearchParams(q);
+    ["from","store","deal","walk","owner","focus","state"].forEach(k=>p.delete(k));
+    location.href="customer-map.html?"+p;
+    return;
+  }
   const p=new URLSearchParams(q), id=p.get("store");
   p.set("store",p.get("owner")||"s01");
   ["owner","deal","focus"].forEach(k=>p.delete(k));
@@ -55,6 +61,13 @@ function show(d,s) {
     let deals=data.deals;
     try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))deals=local;}catch{}
     const current=deals.filter(d=>d.store_id===s.id && live(d));
+    if(q.get("demo")==="1" && s.id==="s01"){
+      const extras=[
+        {id:"preview-croissant",item:"버터 크루아상",price:4000,sale_price:3000,start:"2026-12-23T15:00",end:"2026-12-23T19:00"},
+        {id:"preview-milk",item:"우유 식빵",price:5000,sale_price:4000,start:"2026-12-23T15:00",end:"2026-12-23T20:00"}
+      ];
+      extras.filter(d=>live(d)&&!current.some(x=>x.item===d.item)).forEach(d=>current.push({...d,store_id:s.id}));
+    }
     const main=current.find(d=>d.id===q.get("deal"))||current[0];
     $("storeName").textContent=$("mapName").textContent=s.name;$("storeCat").textContent=s.category;
     $("walk").textContent="도보 "+Math.max(1,Number(q.get("walk"))||1)+"분";
@@ -62,7 +75,7 @@ function show(d,s) {
     $("hours").textContent=s.hours.open+" ~ "+s.hours.close+(s.hours.closed_days.length?" · "+s.hours.closed_days.join(", ")+"요일 휴무":"");
     $("mapIcon").src="img/ui/icon_"+(icons[s.category]||"gift")+".png";
     document.querySelector(".avatar").replaceChildren(imageIcon(s));
-    $("ownerWord").textContent=(main && main.copy)||s.intro;
+    $("ownerWord").textContent=s.owner_message || (q.get("demo")==="1" && s.id==="s01" ? "오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따뜻하게 기다릴게요!" : s.intro || (main && main.copy) || "");
     $("noDeal").hidden=!!main;$("promo").hidden=!main;
     if(main)show(main,s);
     const others=current.filter(d=>d!==main);$("othersHead").hidden=!others.length;
