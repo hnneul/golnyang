@@ -32,7 +32,7 @@ function button(text, cls, fn) {
 function ensureStyles() {
   if (document.querySelector("link[data-deal-management]")) return;
   const l=document.createElement("link"); l.rel="stylesheet";
-  l.href=asset("./deal-management.css?v=3"); l.dataset.dealManagement=""; document.head.append(l);
+  l.href=asset("./deal-management.css?v=4"); l.dataset.dealManagement=""; document.head.append(l);
 }
 function categoryFile(category) {
   return ({"빵집":"bread","카페":"cup","정육점":"meat","과일가게":"apple","마트":"cart",
