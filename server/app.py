@@ -7,6 +7,7 @@
 """
 import base64
 import binascii
+import hashlib
 import json
 import os
 import secrets
@@ -130,6 +131,7 @@ def promo(req: PromoRequest):
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+UPLOAD_DIR = ROOT / "web" / "uploads"
 
 # 가격이 사진에 안 보이면 null: 사장님이 등록 폼(#14)에서 채운다
 PRICE = {"type": ["integer", "null"], "description": "원 단위 정수, 사진에 안 보이면 null"}
@@ -169,18 +171,34 @@ class PhotoRequest(BaseModel):
     image: str  # data URL: "data:image/jpeg;base64,...."
 
 
-@app.post("/api/photo")
-def photo(req: PhotoRequest):
-    head, _, data = req.image.partition(",")
+def decode_photo(image: str):
+    head, _, data = image.partition(",")
     media_type = head.removeprefix("data:").removesuffix(";base64")
     if media_type not in IMAGE_TYPES or not head.endswith(";base64"):
         raise HTTPException(400, "jpg, png, webp 사진만 올릴 수 있어요")
     try:
-        size = len(base64.b64decode(data, validate=True))
+        raw = base64.b64decode(data, validate=True)
     except binascii.Error:
         raise HTTPException(400, "사진 파일을 읽을 수 없어요")
-    if size > MAX_IMAGE_BYTES:
+    if len(raw) > MAX_IMAGE_BYTES:
         raise HTTPException(400, "사진은 5MB까지만 올릴 수 있어요")
+    return media_type, data, raw
+
+
+def save_deal_photo(image: str) -> str:
+    if not image:
+        return ""
+    media_type, _, raw = decode_photo(image)
+    extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[media_type]
+    name = hashlib.sha256(raw).hexdigest() + "." + extension
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    (UPLOAD_DIR / name).write_bytes(raw)
+    return "/uploads/" + name
+
+
+@app.post("/api/photo")
+def photo(req: PhotoRequest):
+    media_type, data, _ = decode_photo(req.image)
 
     res = ask(
         [
@@ -250,6 +268,7 @@ class DealRequest(BaseModel):
     day: str = ""
     publish_at: str = ""  # "17:30"이면 그때 손님 화면에 올라감(예약), 비우면 바로
     copy_text: str = Field("", alias="copy")  # 혜린 #70 형식은 "copy". BaseModel.copy와 이름이 겹쳐서 바꿔 받음
+    photo: str = ""
 
 
 @app.post("/api/deals")
@@ -257,7 +276,7 @@ def post_deal(req: DealRequest):
     """사장님 화면의 '할인 올리기' (#12). 저장한 할인을 돌려준다."""
     try:
         return register_deal(req.store_id, req.item, req.price, req.sale_price, req.hours.start, req.hours.end,
-                             publish_at=req.publish_at, day=req.day, copy=req.copy_text)
+                             publish_at=req.publish_at, day=req.day, copy=req.copy_text, photo=save_deal_photo(req.photo))
     except ToolError as e:
         raise HTTPException(400, str(e))
 
@@ -406,4 +425,5 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
 
 
 # 맨 마지막에 둬야 /api 경로를 가리지 않음
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR, check_dir=False), name="uploads")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

@@ -268,7 +268,7 @@ def at_time(d: date, hhmm: str, what: str) -> datetime:
 
 @mcp.tool()
 def register_deal(store: str, item: str, price: int, sale_price: int, start: str, end: str,
-                  publish_at: str = "", day: str = "", note: str = "", copy: str = "") -> dict:
+                  publish_at: str = "", day: str = "", note: str = "", copy: str = "", photo: str = "") -> dict:
     """사장님 할인을 저장한다. 저장하면 find_nearby_deals로 손님 목록에 보인다.
     start·end는 그날 할인 시간(HH:MM), day는 YYYY-MM-DD(비우면 오늘).
     publish_at(HH:MM)은 손님 화면에 올라가는 시각(예약)이고, 비우면 바로 올라간다.
@@ -293,6 +293,8 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
             "item": item, "price": price, "sale_price": sale_price,
             "start": t0.isoformat(timespec="minutes"), "end": t1.isoformat(timespec="minutes"),
             "publish_at": pub.isoformat(timespec="minutes"), "note": note, "copy": copy}
+    if photo:
+        deal["photo"] = photo
     deals.append(deal)
     # 한 줄에 할인 하나씩 (data/deals.json 모양 유지, git diff 보기 쉽게)
     DEALS_FILE.write_text("[\n" + ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals) + "\n]\n",

@@ -155,7 +155,7 @@ $("publish").onclick=async()=>{
     const all=demo?(await loadBoard()).deals:[];
     const day=chosenDay();
     for(const item of items.slice(publishedCount)){
-      const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,day,copy};
+      const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,day,copy,photo:image};
       if(!demo) await api("/api/deals",payload);
       else {
         const d={...payload,id:"local-"+Date.now()+"-"+all.length,start:day+"T"+start,end:day+"T"+end,publish_at:day+"T"+start};
