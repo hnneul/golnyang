@@ -35,12 +35,18 @@
   .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; color:var(--ink)}
   .dot{color:var(--line2)}
 
-  /* 미니 지도 (피그마 실제 에셋) */
-  .minimap{position:relative; margin-top:16px}
-  .minimap > img{display:block; width:100%; border-radius:18px}
-  .minimap .face{position:absolute; left:46.6%; top:31%; width:6.8%; height:16%; display:grid; place-items:center; background:#fff} /* 그림 속 핀 얼굴에 업종 아이콘 */
-  .minimap .face img{width:100%; height:100%; object-fit:contain}
-  .minimap .lbl{position:absolute; right:3.8%; bottom:8%; min-width:22.5%; height:16.5%; padding:0 10px; display:grid; place-items:center; background:#fff; border:1.2px solid var(--ink); border-radius:999px; font-size:11px; white-space:nowrap}
+  /* 가게 좌표를 중심으로 보여 주는 고정 지도 */
+  [hidden]{display:none!important}
+  .minimap{position:relative;margin-top:16px;height:160px;border:1px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--muted)}
+  .map-tiles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .map-tiles img{position:absolute;width:256px;height:256px;max-width:none}
+  .map-pin{position:absolute;left:50%;top:50%;width:40px;height:48px;transform:translate(-50%,-100%);pointer-events:none}
+  .map-pin .shape{width:100%;height:100%;object-fit:contain}
+  .map-pin .symbol{position:absolute;left:9px;top:13px;width:23px;height:23px;object-fit:contain}
+  .minimap .lbl{position:absolute;right:12px;bottom:25px;max-width:calc(100% - 24px);padding:3px 10px;background:#fff;border:1.2px solid var(--ink);border-radius:999px;font-size:11px;overflow-wrap:anywhere}
+  .map-credit{position:absolute;right:0;bottom:0;padding:2px 6px;background:#fffffff0;color:#34303a;font:10px/1.4 sans-serif}
+  .map-status{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--sub);text-align:center;padding:20px}
+  .map-status a{color:var(--ink)}
 
   /* 오늘의 할인 — 홍보 카드(피그마 카드 모양 그대로, 내용은 할인마다 바뀜) */
   .promo .mark{display:flex; justify-content:flex-end; align-items:center; gap:4px; font-size:11px; padding-right:4px}
@@ -153,11 +159,13 @@
       </div>
     </div>
 
-    <!-- 미니 지도 (피그마 실제 에셋) -->
-    <div class="minimap">
-      <img src="img/store/minimap.png" alt="가게 위치 지도" />
-      <span class="face"><img id="mapIcon" alt="" /></span>
-      <span class="lbl" id="mapName"></span>
+    <!-- 실제 도로 지도 위에 등록된 가게 좌표 표시 (이동·확대 없음) -->
+    <div class="minimap" id="storeMap" aria-label="가게 위치 지도">
+      <div class="map-tiles" id="mapTiles" role="img" aria-label="가게 주변 도로 지도" hidden></div>
+      <span class="map-pin" id="mapPin" hidden><img class="shape" src="img/ui/pin_big.png" alt="가게 위치"><img class="symbol" id="mapIcon" alt=""></span>
+      <span class="lbl" id="mapName" hidden></span>
+      <div class="map-status" id="mapStatus" role="status"><span id="mapMessage">지도를 불러오고 있어요</span><a id="mapLink" target="_blank" rel="noopener" hidden>지도에서 위치 보기</a></div>
+      <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
     </div>
 
     <!-- 오늘의 할인: 홍보 카드 -->
@@ -218,6 +226,6 @@
 </dialog>
 <script src="demo-time.js?v=1"></script>
 <script src="board.js?v=1" defer></script>
-<script src="customer-store.js?v=9" defer></script>
+<script src="customer-store.js?v=10" defer></script>
 </body>
 </html>

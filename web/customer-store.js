@@ -65,6 +65,40 @@ function imageIcon(s) {
 const places=[{lat:33.47445,lng:126.5456578},{lat:33.4762712,lng:126.5449451}];
 const distance=(a,b)=>Math.hypot((a.lat-b.lat)*110574,(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180));
 const walkMinutes=(a,b)=>Math.max(1,Math.round(distance(a,b)/67));
+function showStoreMap(store) {
+  const {lat,lng}=store, zoom=17, tileSize=256;
+  if(!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>85.05112878 || Math.abs(lng)>180){
+    $("mapMessage").textContent="가게 위치 정보가 없어요.";return;
+  }
+  $("storeMap").setAttribute("aria-label",store.name+" 위치 지도");
+  $("mapTiles").setAttribute("aria-label",store.name+" 주변 도로 지도");
+  $("mapLink").href="https://www.openstreetmap.org/?"+new URLSearchParams({mlat:lat,mlon:lng})+"#map="+zoom+"/"+lat+"/"+lng;
+  // Web Mercator 좌표. 화면에 보이는 타일만 요청하고, 핀 끝을 가게 좌표에 맞춘다.
+  const size=tileSize*2**zoom, radians=lat*Math.PI/180;
+  const x=(lng+180)/360*size;
+  const y=(1-Math.asinh(Math.tan(radians))/Math.PI)/2*size;
+  const map=$("storeMap"), width=map.clientWidth, height=map.clientHeight;
+  const left=Math.floor((x-width/2)/tileSize), right=Math.floor((x+width/2)/tileSize);
+  const top=Math.floor((y-height/2)/tileSize), bottom=Math.floor((y+height/2)/tileSize);
+  let remaining=(right-left+1)*(bottom-top+1), failed=false;
+  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+    const img=document.createElement("img");img.alt="";img.draggable=false;
+    img.style.left="calc(50% + "+(col*tileSize-x)+"px)";
+    img.style.top="calc(50% + "+(row*tileSize-y)+"px)";
+    img.onload=()=>{
+      if(--remaining || failed)return;
+      $("mapTiles").hidden=$("mapPin").hidden=$("mapName").hidden=false;
+      $("mapStatus").hidden=true;
+    };
+    img.onerror=()=>{
+      failed=true;$("mapMessage").textContent="지도를 불러오지 못했어요.";
+      $("mapLink").hidden=false;
+    };
+    img.referrerPolicy="strict-origin-when-cross-origin";
+    img.src="https://tile.openstreetmap.org/"+zoom+"/"+col+"/"+row+".png";
+    $("mapTiles").append(img);
+  }
+}
 function show(d,s) {
   const [start,end]=hours(d), n=now(), pct=Math.round((1-d.sale_price/d.price)*100);
   $("pCat").textContent=s.category;$("pStore").textContent=s.name;
@@ -110,6 +144,7 @@ function show(d,s) {
     $("addr").textContent=s.address;
     $("hours").textContent=s.hours.open+" ~ "+s.hours.close+(s.hours.closed_days.length?" · "+s.hours.closed_days.join(", ")+"요일 휴무":"");
     $("mapIcon").src="img/ui/icon_"+(icons[s.category]||"gift")+".png";
+    showStoreMap(s);
     document.querySelector(".avatar").replaceChildren(imageIcon(s));
     $("ownerWord").textContent=s.owner_message || (q.get("demo")==="1" && s.id==="s01"
       ? "오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따뜻하게 기다릴게요!"
@@ -144,5 +179,5 @@ function show(d,s) {
       };
       box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};
     });
-  }catch{$("ownerWord").textContent="가게 정보를 불러오지 못했어요."; $("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}
+  }catch{$("ownerWord").textContent="가게 정보를 불러오지 못했어요."; $("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;$("mapMessage").textContent="가게 위치 정보를 불러오지 못했어요.";}
 })();
