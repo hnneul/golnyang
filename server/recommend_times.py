@@ -19,7 +19,8 @@ def publication_slots(hours, day, now):
 
 
 def recommendation_window(best, additional, hours):
-    """추천 시각마다 2시간을 붙이고 대표 시각과 겹치는 구간을 합친다."""
+    """추천 시각마다 2시간을 붙이고 대표 시각과 겹치는 구간을 합친다.
+    시작은 항상 대표 시각이다. 더 이른 추천과 겹쳐도 당기지 않는다 (추천 이유가 대표 시각 기준이라서)."""
     def minutes(t):
         h, m = map(int, t.split(":"))
         return h * 60 + m
@@ -48,5 +49,5 @@ def recommendation_window(best, additional, hours):
     anchor = minutes(best)
     for start, end in intervals:
         if start <= anchor < end:
-            return clock(start), clock(end)
+            return best, clock(end)
     return best, clock(min(anchor + 120, close))

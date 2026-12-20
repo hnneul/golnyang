@@ -354,7 +354,7 @@ async function downDeal(d) {
 function openPromo() {
   const p=new URLSearchParams(location.search);
   p.set("store",selected);p.set("from",currentView);
-  if(currentView==="detail" && result && result.best_time) {
+  if(result && result.best_time) {
     p.set("start",result.best_time);p.set("end",rangeEnd(result.best_time));
   } else {p.delete("start");p.delete("end");}
   location.href="owner-photo.html?"+p;
