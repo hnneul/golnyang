@@ -41,3 +41,12 @@ if (document.getElementById("profileName")) {
     document.getElementById("myPageStatus").textContent = "가게 정보를 불러오지 못했어요.";
   });
 }
+
+const infoDialog = document.getElementById("serviceInfoDialog");
+if (infoDialog) {
+  document.querySelectorAll("[data-info]").forEach(button => button.addEventListener("click", () => {
+    document.getElementById("serviceInfoHeading").textContent = button.dataset.info;
+    infoDialog.showModal();
+  }));
+  document.getElementById("serviceInfoClose").addEventListener("click", () => infoDialog.close());
+}
