@@ -10,6 +10,20 @@ document.body.insertAdjacentHTML("beforeend", `
         <h3>제1조 (목적)</h3>
         <p>본 약관은 '골냥이'(이하 "서비스")의 이용 조건과 절차, 이용자와 서비스 간의 권리·의무에 관한 사항을 규정함을 목적으로 합니다.</p>
         <h3>제2조 (이용자의 구분)</h3>
+        <p>① 손님은 별도의 로그인 없이 반경 1km 이내의 할인 및 가게 정보를 조회할 수 있습니다.<br />② 사장님(가게 회원)은 가게 계정으로 로그인하여 할인 정보를 등록하며, 서비스가 제공하는 등록 시점 추천 기능을 이용할 수 있습니다.</p>
+        <h3>제3조 (할인 정보)</h3>
+        <p>① 할인의 가격, 기간, 수량 등은 가게가 등록한 정보를 따릅니다.<br />② 할인 정보는 가게가 지정하거나 예약한 시각에 손님 화면에 게시됩니다.<br />③ 이용자는 방문 전 상세 내용을 확인하여야 합니다.</p>
+        <h3>제4조 (이용자의 의무)</h3>
+        <p>① 이용자는 타인의 계정을 도용하여서는 안 됩니다.<br />② 이용자는 사실과 다른 할인 정보를 등록하여서는 안 됩니다.</p>
+        <h3>제5조 (시연 범위)</h3>
+        <p>본 화면은 학습 목적의 시연용이며, 가게 로그인은 사전에 준비된 계정을 사용합니다. 실제 사업자 승인 및 알림 발송은 제공하지 않습니다.</p>
+      </article>
+      <article id="service-customer" data-tab="이용약관">
+        <h2>서비스 이용약관</h2>
+        <p>골냥이 서비스의 이용 조건과 절차를 규정합니다.</p>
+        <h3>제1조 (목적)</h3>
+        <p>본 약관은 '골냥이'(이하 "서비스")의 이용 조건과 절차, 이용자와 서비스 간의 권리·의무에 관한 사항을 규정함을 목적으로 합니다.</p>
+        <h3>제2조 (이용자의 구분)</h3>
         <p>① 손님은 별도의 로그인 없이 반경 1km 이내의 할인 및 가게 정보를 조회할 수 있습니다.<br />② 사장님(가게 회원)은 가게 계정으로 로그인하여 할인 정보를 등록합니다.</p>
         <h3>제3조 (할인 정보)</h3>
         <p>① 할인의 가격, 기간, 수량 등은 가게가 등록한 정보를 따릅니다.<br />② 이용자는 방문 전 상세 내용을 확인하여야 합니다.</p>
@@ -67,7 +81,7 @@ document.body.insertAdjacentHTML("beforeend", `
         <p>처리 주체, 보유 기간, 처리 위탁 및 제3자 제공 여부, 문의처는 실제 운영 정책 확정 후 기재할 항목입니다. 본 문서는 시연용 견본이며, 서비스의 확정된 개인정보처리방침이 아닙니다.</p>
       </article>
     </div>
-    <form method="dialog"><button class="main-btn big-btn">확인</button></form>
+    <form method="dialog"><button class="main-btn">확인</button></form>
   </dialog>
 `);
 
@@ -78,7 +92,7 @@ function openTerms(ids, current) {
   nav.replaceChildren(...ids.map((id) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = document.getElementById(id).dataset.tab;
+    b.textContent = docs.children[id].dataset.tab;
     if (id === current) b.ariaCurrent = "true";
     b.onclick = () => { openTerms(ids, id); nav.querySelector("[aria-current]").focus(); };
     return b;
