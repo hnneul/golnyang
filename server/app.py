@@ -15,7 +15,7 @@ from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
@@ -225,16 +225,24 @@ ACCOUNTS = {f"{s['id']}@golnyang.example": s for s in STORES}
 
 
 @app.post("/api/login")
-def login(req: LoginRequest):
-    """맞으면 가게 id와 이름, 틀리면 401.
-    ponytail: 시연용이라 맞는지만 확인하고 로그인 상태는 남기지 않음. 실제 서비스라면 세션, 가게별 비밀번호 해시, 시도 제한이 필요"""
+def login(req: LoginRequest, response: Response):
+    """맞으면 로그인 쿠키와 함께 가게 id와 이름, 틀리면 401.
+    ponytail: 시연용이라 모든 가게 비밀번호가 같음. 실제 서비스라면 가게별 비밀번호 해시, 시도 제한이 필요"""
     expected = os.getenv("DEMO_PASSWORD")
     if not expected:  # 비어 있으면 빈 비밀번호로 들어올 수 있으니 막는다
         raise HTTPException(503, ".env에 DEMO_PASSWORD를 넣어 주세요 (.env.example 참고)")
     store = ACCOUNTS.get(req.email.strip().lower())
     if not secrets.compare_digest(req.password.encode(), expected.encode()) or not store:
         raise HTTPException(401, "이메일 또는 비밀번호가 맞지 않아요")
+    response.set_cookie(owner.COOKIE, owner.sign(store["id"]), httponly=True, samesite="lax",
+                        secure=bool(os.getenv("VERCEL")))  # 로컬은 http라서 배포했을 때만 secure
     return {"store_id": store["id"], "name": store["name"]}
+
+
+@app.post("/api/logout")
+def logout(response: Response):
+    response.delete_cookie(owner.COOKIE)
+    return {}
 
 
 class DealHours(BaseModel):
@@ -253,8 +261,9 @@ class DealRequest(BaseModel):
 
 
 @app.post("/api/deals")
-def post_deal(req: DealRequest):
+def post_deal(req: DealRequest, request: Request):
     """사장님 화면의 '할인 올리기' (#12). 저장한 할인을 돌려준다."""
+    owner.check_owner(request, req.store_id)
     try:
         return register_deal(req.store_id, req.item, req.price, req.sale_price, req.hours.start, req.hours.end,
                              publish_at=req.publish_at, copy=req.copy_text)

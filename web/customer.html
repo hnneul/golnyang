@@ -211,6 +211,8 @@
     let radius = Number(params.get("radius")) || 1000;
     let places = [], deals = [], sortBy = "distance", selected = null;
 
+    // 상품 이름에 든 HTML이 실행되지 않게 글자로 바꿈
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const $ = (id) => document.getElementById(id);
     const won = (n) => n.toLocaleString("ko-KR") + "원";
     const walkMin = (m) => Math.max(1, Math.round(m / 67)); // 걸음 약 4km/h
@@ -248,7 +250,7 @@
         drawMe(place);
         render();
       } catch (e) {
-        $("list").innerHTML = `<p class="far">할인을 불러오지 못했어요: ${e.message}</p>`;
+        $("list").innerHTML = `<p class="far">할인을 불러오지 못했어요: ${esc(e.message)}</p>`;
       }
     }
 
@@ -297,7 +299,7 @@
               ${d.store_id === OWNER ? `<span class="tag tag-ink">${PAW}내 가게</span>` : d.distance_m === nearest ? `<span class="tag tag-ink">${PAW}여기다냥!</span>` : ""}
             </span>
             <span class="store">${d.store}</span>
-            <span class="name">${d.item}</span>
+            <span class="name">${esc(d.item)}</span>
             <span class="meta"><span>${PAW}도보 ${walkMin(d.distance_m)}분</span><span>${CLOCK}오늘 ${endsAt(d)}까지</span></span>
           </span>
           <span class="price">

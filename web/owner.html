@@ -208,6 +208,8 @@
 
   <script src="promo/promo-card.js"></script>
   <script>
+    // 상품 이름에 든 HTML이 실행되지 않게 글자로 바꿈
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const $ = (id) => document.getElementById(id);
     const won = (n) => (n == null || n === "" ? "" : Number(n).toLocaleString("ko-KR") + "원");
     let stores = [], store = null, items = [], photoData = "";
@@ -294,7 +296,7 @@
         const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
         return `<div class="card">
           <div class="lbl">상품명</div>
-          <div class="field"><input class="in" data-k="name" data-i="${i}" value="${it.name || ""}" placeholder="상품 이름" /></div>
+          <div class="field"><input class="in" data-k="name" data-i="${i}" value="${esc(it.name)}" placeholder="상품 이름" /></div>
           <div class="prices">
             <div><div class="lbl">원래 가격</div><div class="field"><input class="in suffix" type="number" data-k="original_price" data-i="${i}" value="${it.original_price ?? ""}" placeholder="0" /><span class="won">원</span></div></div>
             <div><div class="lbl">할인 가격</div><div class="field"><input class="in suffix" type="number" data-k="sale_price" data-i="${i}" value="${it.sale_price ?? ""}" placeholder="0" /><span class="won">원</span></div></div>
