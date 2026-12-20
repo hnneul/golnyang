@@ -105,15 +105,16 @@ class PromoRequest(BaseModel):
     store_id: str
     items: list[PromoItem] = Field(min_length=1, max_length=10)
     period: PromoPeriod
+    day: date | None = None  # 할인하는 날. 없으면 오늘
 
 
 @app.post("/api/promo")
 def promo(req: PromoRequest):
-    """사장님 화면의 '홍보글 만들기' (#16). copy는 화면에 보여 줄 문구 하나(당근 본문과 같음, #70 형식)."""
+    """사장님 화면의 '홍보글 만들기' (#16). copy는 화면에 보여 줄 문구 하나(인스타 본문과 같음)."""
     store = next((s for s in STORES if s["id"] == req.store_id), None)
     if not store:
         raise HTTPException(400, f"'{req.store_id}' 가게가 없어요")
-    today = date.today()
+    today = req.day or date.today()
     info = {
         "store": {k: store[k] for k in ("name", "category", "tone", "address")},
         "date": f"{today.month}/{today.day}({'월화수목금토일'[today.weekday()]})",
@@ -128,7 +129,7 @@ def promo(req: PromoRequest):
     if res.stop_reason != "end_turn":
         raise HTTPException(502, "홍보글을 끝까지 쓰지 못했어요. 다시 눌러 주세요")
     out = json.loads(text_of(res))
-    return {"copy": out["daangn"]["body"], **out}
+    return {"copy": out["instagram"]["body"], **out}  # 가격·날짜·주소는 홍보물에 따로 있어서 짧은 문구를 보여 줌
 
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}

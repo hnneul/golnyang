@@ -126,7 +126,7 @@ $("makeCopy").onclick=async()=>{
   let copy="";
   try{
     if(demo)copy="오늘 구운 "+items[0].name+"이 조금 남았어요. "+end+"까지 "+money(items[0].sale_price)+"에 데려가 주세요!";
-    else {const r=await api("/api/promo",{store_id:s.id,items:items.map(x=>({name:x.name,original_price:Number(x.original_price),sale_price:Number(x.sale_price)})),period:{start,end}});copy=r.copy;}
+    else {const r=await api("/api/promo",{store_id:s.id,items:items.map(x=>({name:x.name,original_price:Number(x.original_price),sale_price:Number(x.sale_price)})),period:{start,end},day:chosenDay()});copy=r.copy;}
   }catch{copy="";$("copyError").textContent="홍보 문구를 받지 못했어요. 직접 작성해 주세요.";$("copyError").hidden=false;}
   $("copyText").value=copy;
   $("publishHint").textContent=start+"이 되면 근처 손님 화면에 보여요";$("publish").textContent=chosenDayLabel()+" "+start+"에 예약하기";

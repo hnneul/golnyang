@@ -28,7 +28,7 @@
     container.innerHTML = "";
 
     var ifr = document.createElement("iframe");
-    ifr.src = "promo/" + pick + ".html";
+    ifr.src = "promo/" + pick + ".html?v=2";
     ifr.setAttribute("scrolling", "no");
     ifr.setAttribute("tabindex", "-1");
     ifr.style.cssText =
