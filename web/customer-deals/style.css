@@ -1,5 +1,5 @@
 @font-face { font-family:'Do Hyeon'; src:url('assets/DoHyeon-Regular.ttf') format('truetype'); font-display:swap; }
-:root { --bg:#f7f5f1; --paper:#f7f5f1; --ink:#34303a; --sub:#6b6770; --line:#cbc5bd; --soft:#e7e3dd; }
+:root { --bg:#f7f5f1; --paper:#faf9f8; --ink:#34303a; --sub:#6b6770; --line:#cbc5bd; --soft:#e7e3dd; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:'Do Hyeon',sans-serif; }
 button { font:inherit; color:inherit; cursor:pointer; }
