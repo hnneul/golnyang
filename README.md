@@ -46,17 +46,30 @@
 
 ## 2. 바로 체험하기
 
-### 2.1 실행 화면 (배포 사이트)
+### 2.1 실행 화면
 
-| 시작 화면 | 손님: 내 근처 할인 지도 | 손님: 가게 상세 + AI 홍보물 |
+12/20 마감 시점 코드로 찍은 실제 화면입니다. 시각은 2026-12-23(수) 15:30, 날씨는 맑음으로 고정했고, 사장님 화면은 `s01` 골냥스 베이크샵 계정입니다.
+
+| 손님 시연 | 사장님 시연 |
+| --- | --- |
+| <img src="docs/screens/00_demo_customer.gif" width="260" alt="손님 시연: 지도, 마감 임박 순 정렬, 가게 상세"> | <img src="docs/screens/00_demo_owner.gif" width="260" alt="사장님 시연: AI 추천, 사진 인식, 가격 입력, 홍보글"> |
+| 지도 → 마감 임박 순 → 가게 상세 | 내 가게 → AI 게시 시각 추천 → 사진 인식 → 홍보글 |
+
+손님 화면:
+
+| 시작 화면 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
 | --- | --- | --- |
-| <img src="docs/demo/01_welcome.jpg" width="240"> | <img src="docs/demo/02_customer_map.jpg" width="240"> | <img src="docs/demo/03_store_detail.jpg" width="240"> |
+| <img src="docs/screens/01_welcome.png" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
 
-사장님 화면 시안 (Figma):
+사장님 화면:
 
-| 사진 올리기 | 인식 결과 확인·수정 | 홍보물 결과 | 게시 시각 추천 |
-| --- | --- | --- | --- |
-| <img src="design/screens/10_owner_1_upload.png" width="180"> | <img src="design/screens/10_owner_2_edit.png" width="180"> | <img src="design/screens/10_owner_3_result.png" width="180"> | <img src="design/screens/11_timing_recommend_design.png" width="180"> |
+| 사진 올리기 | 인식 결과 확인·수정 | 홍보물 결과 |
+| --- | --- | --- |
+| <img src="docs/screens/20_photo_upload.png" width="220"> | <img src="docs/screens/22_photo_confirm.png" width="220"> | <img src="docs/screens/23b_promo_copy_full.png" width="220"> |
+
+| 게시 시각 추천 | 올린 할인 관리 |
+| --- | --- |
+| <img src="docs/screens/12_recommend_detail.png" width="220"> | <img src="docs/screens/31_owner_deals.png" width="220"> |
 
 ### 2.2 체험 방법
 
@@ -99,7 +112,11 @@ Claude가 MCP 도구로 **카드 소비 패턴, 시간대별 강수확률, 주�
 - **함께 들르기 좋은 업종** (예: 밥집 → 빵집): 할인 시간을 이어지게 맞춥니다.
 - **손님이 겹치는 업종** (예: 빵집 ↔ 카페): 할인 시간을 나눕니다.
 
-**시연 사례:** 12/23 비스트로 골목 아라의 저녁 할인은 18:00~21:00입니다. 골냥스 베이크샵이 추천을 요청하면 Claude가 `find_nearby_deals`로 이 일정을 확인하고, 밥집과 빵집이 함께 들르기 좋은 업종이라는 점을 근거로 저녁 시간대를 고려합니다. 업종 관계 규칙은 프로젝트에서 정한 것이며, 실제 매출 효과는 검증하지 않았습니다.
+**시연 사례:** 12/23 비스트로 골목 아라의 저녁 할인은 18:00~21:00입니다. 골냥스 베이크샵이 추천을 요청하면 Claude가 `find_nearby_deals`로 이 일정을 확인하고, 밥집과 빵집이 함께 들르기 좋은 업종이라는 점을 근거로 저녁 시간대를 고려합니다.
+
+**실제 결과:** 12/20에 위 조건(12/23 15:30 기준, 날씨 맑음 고정, `s01`)으로 추천을 세 번 요청했고, 세 번 모두 **17:00**을 추천했습니다. 추천 이유에는 비스트로 골목 아라의 저녁 할인이 18:00에 시작하므로 저녁을 먹으러 온 손님이 빵집에도 들를 수 있다는 내용이 들어 있었습니다. 실제 화면은 [2.1 실행 화면](#21-실행-화면)의 "게시 시각 추천"에 있습니다. 날씨가 바뀌면 추천 시각도 달라질 수 있습니다.
+
+업종 관계 규칙은 프로젝트에서 정한 것이며, 실제 매출 효과는 검증하지 않았습니다.
 
 ### 3.6 할인 관리와 접근 제어
 즉시 게시와 예약 게시, 할인 시간·가격 수정, 게시 내리기를 지원합니다. 서버가 로그인 쿠키의 서명과 가게 ID를 확인하므로 **다른 가게의 할인은 바꿀 수 없습니다.** 로그아웃한 뒤 주소를 직접 입력하거나 뒤로 가기를 눌러도 사장님 화면이 열리지 않습니다.
