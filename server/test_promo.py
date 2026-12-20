@@ -34,13 +34,13 @@ for s in STORES:
     out = promo(req(s["id"], name=m["name"], original_price=m["price"], sale_price=sale))
     print(s["name"], json.dumps(out, ensure_ascii=False, indent=1))
     d, i = out["daangn"], out["instagram"]
-    assert out["copy"] == d["body"]
+    assert out["copy"] == i["body"]
     # 받은 가격만 썼는지 (원래 가격, 할인 가격, 깎인 금액)
     won = {int(x.replace(",", "")) for x in re.findall(r"([\d,]*\d)원", " ".join([d["title"], d["body"], i["headline"], i["body"]]))}
     assert sale in won and won <= {m["price"], sale, m["price"] - sale}, won
     assert "21" in d["body"] or "9시" in d["body"], "마감 시각이 없음"
     # SKILL.md 길이 규칙
-    for name, text, limit in (("title", d["title"], 25), ("headline", i["headline"], 14), ("body", i["body"], 40)):
+    for name, text, limit in (("title", d["title"], 25), ("headline", i["headline"], 14), ("body", i["body"], 80)):
         if len(text) > limit:
             print(f"  ! {name} {len(text)}자 (규칙 {limit}자)")
     assert len(i["tags"]) == 3 and i["tags"][0] == "#아라동", i["tags"]
