@@ -317,13 +317,16 @@ class DealUpdate(BaseModel):
     end: str
     publish_at: str
     copy_text: str | None = Field(None, alias="copy")  # 없으면 홍보글은 그대로
+    price: int | None = None  # 없으면 가격은 그대로
+    sale_price: int | None = None
 
 
 @app.patch("/api/deals/{deal_id}")
 def patch_deal(deal_id: str, req: DealUpdate, request: Request):
     owner.check_owner(request, req.store_id)
     try:
-        return update_deal(deal_id, req.store_id, req.start, req.end, req.publish_at, req.copy_text)
+        return update_deal(deal_id, req.store_id, req.start, req.end, req.publish_at, req.copy_text,
+                           req.price, req.sale_price)
     except ToolError as e:
         raise HTTPException(400, str(e))
 

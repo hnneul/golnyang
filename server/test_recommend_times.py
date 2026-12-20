@@ -9,7 +9,8 @@ class PublicationSlotsTest(unittest.TestCase):
     def test_overlapping_recommendations(self):
         hours = {"close": "22:00", "break": None}
         self.assertEqual(recommendation_window("17:00", ["18:00"], hours), ("17:00", "20:00"))
-        self.assertEqual(recommendation_window("18:00", ["17:00", "19:00"], hours), ("17:00", "21:00"))
+        self.assertEqual(recommendation_window("18:00", ["17:00", "19:00"], hours), ("18:00", "21:00"))
+        self.assertEqual(recommendation_window("17:00", ["15:30"], hours), ("17:00", "19:00"))
         self.assertEqual(recommendation_window("17:00", ["20:00"], hours), ("17:00", "19:00"))
 
     def test_window_respects_break_and_closing(self):

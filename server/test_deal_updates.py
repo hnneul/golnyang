@@ -55,6 +55,15 @@ class DealUpdateTests(unittest.TestCase):
         response = self.client.patch("/api/deals/d01", json=times)
         self.assertEqual(response.json()["copy"], "새 홍보글")
 
+    def test_price_is_updated_only_when_sent_and_valid(self):
+        times = {"store_id": "s01", "start": "2026-12-23T18:00",
+                 "end": "2026-12-23T21:00", "publish_at": "2026-12-23T18:00"}
+        self.client.patch("/api/deals/d01", json={**times, "price": 4000, "sale_price": 2000})
+        for bad in ({"sale_price": 4000}, {"sale_price": 0}, {"price": 1000}):
+            self.assertEqual(self.client.patch("/api/deals/d01", json={**times, **bad}).status_code, 400)
+        deal = self.client.patch("/api/deals/d01", json=times).json()
+        self.assertEqual((deal["price"], deal["sale_price"]), (4000, 2000))
+
     def test_invalid_update_does_not_change_data(self):
         before = self.path.read_text(encoding="utf-8")
         response = self.client.patch("/api/deals/d01", json={
