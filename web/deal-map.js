@@ -88,3 +88,49 @@ const DealMap = (() => {
   }
   return {zoom,start,centerY,clamp,gestures,best,pin,card,reveal};
 })();
+
+// 목록 시트 핸들: 아래로 끌거나 누르면 접혀서 지도가 커지고, 위로 끌거나 다시 누르면 펼쳐짐 (마우스·터치 모두 pointer 이벤트)
+document.querySelectorAll(".sheet .handle").forEach(handle=>{
+  const sheet=handle.closest(".sheet"), page=sheet.parentElement;
+  let startY=null, dy=0;
+  const set=down=>{
+    page.classList.toggle("sheet-down",down);
+    handle.setAttribute("aria-expanded",!down);handle.setAttribute("aria-label",down?"목록 펼치기":"목록 접기");
+    if(down)window.scrollTo({top:0,behavior:"smooth"});
+    follow();
+  };
+  const map=page.querySelector(".map");
+  const follow=()=>{ // 지도 높이가 바뀌는 동안 매 프레임 핀 위치를 다시 계산해서 지도도 같이 부드럽게 움직임
+    const until=performance.now()+450;
+    const tick=()=>{window.dispatchEvent(new Event("resize"));if(performance.now()<until)requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  };
+  map.addEventListener("transitionend",e=>{if(e.propertyName==="height")window.dispatchEvent(new Event("resize"));}); // 끝난 뒤 한 번 더 맞춤
+  // 지도 빈 곳을 누르면(끌지 않고, 핀·버튼이 아닌 곳) 시트가 내려감
+  let tap=null;
+  map.addEventListener("pointerdown",e=>{tap=e.isPrimary&&!e.target.closest("button")?{x:e.clientX,y:e.clientY}:null;});
+  map.addEventListener("pointerup",e=>{
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<6&&!page.classList.contains("sheet-down"))set(true);
+    tap=null;
+  });
+  // 끄는 동안 시트 대신 지도 높이가 손가락을 따라가서, 지도와 시트 사이가 벌어지지 않음
+  let startH=0;
+  handle.addEventListener("pointerdown",e=>{startY=e.clientY;dy=0;startH=map.clientHeight;page.classList.add("sheet-dragging");handle.setPointerCapture(e.pointerId);});
+  handle.addEventListener("pointermove",e=>{
+    if(startY===null)return;
+    dy=e.clientY-startY;
+    map.style.height=Math.max(300,Math.min(innerHeight-132,startH+dy))+"px";
+    window.dispatchEvent(new Event("resize")); // 핀도 같이 따라옴
+  });
+  const end=()=>{
+    if(startY===null)return;
+    startY=null;page.classList.remove("sheet-dragging");map.style.height=""; // 지금 높이에서 접힘·펼침 높이로 부드럽게 이어짐
+    const down=page.classList.contains("sheet-down");
+    if(Math.abs(dy)<6)set(!down);       // 누르기만 하면 접기/펼치기
+    else if(dy>40)set(true);
+    else if(dy<-40)set(false);
+    else follow();                       // 조금만 끌었으면 원래대로 돌아감
+  };
+  handle.addEventListener("pointerup",end);handle.addEventListener("pointercancel",end);
+  handle.addEventListener("click",e=>{if(e.detail===0)set(!page.classList.contains("sheet-down"));}); // 키보드 Enter·Space
+});
