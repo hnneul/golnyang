@@ -7,6 +7,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+os.environ["DEMO_PASSWORD"] = "시험-pw"
 os.environ["DATABASE_URL"] = ""  # .env에 배포 DB가 있어도 건드리지 않게
 import server.mcp_server as m
 
@@ -41,9 +42,15 @@ for bad in (("s01", "빵", 3000, 3000, "18:00", "21:00"),  # 할인 안 됨
 
 # API: 혜린 #70 요청 형식 그대로
 from fastapi.testclient import TestClient
+from server import owner
 from server.app import app
 
 c = TestClient(app)
+body = {"store_id": "s05", "item": "몰래 올린 빵", "price": 5500, "sale_price": 4000, "hours": {"start": "18:00", "end": "21:00"}}
+assert c.post("/api/deals", json=body).status_code == 401  # 로그인 없이는 못 올림
+c.cookies.set(owner.COOKIE, owner.sign("s05"))
+assert c.post("/api/deals", json=body | {"store_id": "s01"}).status_code == 403  # 남의 가게
+assert not any(d["item"] == "몰래 올린 빵" for d in m.load_deals())
 r = c.post("/api/deals", json={"store_id": "s05", "item": "귤 라떼", "price": 5500, "sale_price": 4000,
                                "hours": {"start": "18:00", "end": "21:00"}, "publish_at": "17:30", "copy": "..."})
 assert r.status_code == 200 and r.json()["copy"] == "...", r.text

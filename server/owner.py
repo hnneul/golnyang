@@ -1,11 +1,13 @@
 """가게 화면 API (#50): 내 가게 홈(정보, 올린 할인, 시간 바꾸기, 내리기)과 손님용 가게 상세.
 
 web/board.js, web/owner-flow.js 등이 부른다. app.py에서 app.include_router(owner.router)로 붙인다.
-한계: 로그인 상태를 남기지 않는 시연판이라 store_id만 맞으면 바꿀 수 있음. 실제 서비스라면 세션 확인이 필요
+할인을 바꾸는 요청은 로그인 쿠키를 확인해 자기 가게 것만 받는다 (check_owner).
 """
+import hmac
+import os
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
@@ -13,6 +15,25 @@ from server import mcp_server as m
 
 router = APIRouter()
 TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+COOKIE = "golnyang_owner"
+
+
+def sign(store_id: str) -> str:
+    """로그인 쿠키 값: 가게 id + 서버만 만들 수 있는 서명.
+    ponytail: 서명 키로 DEMO_PASSWORD를 쓰고 만료 시간은 없음(브라우저를 닫으면 끝). 비밀번호를 바꾸면 모두 로그아웃됨"""
+    return f"{store_id}.{hmac.new(os.environ['DEMO_PASSWORD'].encode(), store_id.encode(), 'sha256').hexdigest()}"
+
+
+def check_owner(request: Request, store_id: str):
+    """로그인한 사장님이 자기 가게를 바꾸는 요청인지 확인"""
+    cookie = request.cookies.get(COOKIE, "")
+    mine = cookie.partition(".")[0]
+    # DEMO_PASSWORD가 비어 있으면 누구나 서명을 만들 수 있으니 막는다
+    if not os.getenv("DEMO_PASSWORD") or not hmac.compare_digest(cookie.encode(), sign(mine).encode()):
+        raise HTTPException(401, "사장님 로그인이 필요해요")
+    if mine != store_id:
+        raise HTTPException(403, "내 가게 할인만 바꿀 수 있어요")
 
 
 def is_daily(deal: dict) -> bool:
@@ -102,8 +123,9 @@ class TimeChange(BaseModel):
 
 
 @router.patch("/api/owner/{store_id}/deals/{deal_id}")
-def change_time(store_id: str, deal_id: str, req: TimeChange, at: str = ""):
+def change_time(store_id: str, deal_id: str, req: TimeChange, request: Request, at: str = ""):
     """'수정': 올라갈 시각과 마감 시각만 바꾼다"""
+    check_owner(request, store_id)
     if req.start >= req.end:
         raise HTTPException(400, "마감 시각이 올라갈 시각보다 늦어야 해요")
     now = get_now(at)
@@ -119,8 +141,9 @@ def change_time(store_id: str, deal_id: str, req: TimeChange, at: str = ""):
 
 
 @router.delete("/api/owner/{store_id}/deals/{deal_id}")
-def take_down(store_id: str, deal_id: str):
+def take_down(store_id: str, deal_id: str, request: Request):
     """'내리기': 손님 화면과 목록에서 바로 사라진다"""
+    check_owner(request, store_id)
     with m.edit_deals() as deals:
         deals.remove(find_mine(deals, store_id, deal_id))
     return {"id": deal_id}

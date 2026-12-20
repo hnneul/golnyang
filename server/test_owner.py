@@ -5,6 +5,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+os.environ["DEMO_PASSWORD"] = "시험-pw"
 os.environ["DATABASE_URL"] = ""  # .env에 배포 DB가 있어도 건드리지 않게
 import server.mcp_server as m
 
@@ -28,6 +29,17 @@ assert [status(t, new) for t in ("15:00", "17:00", "20:01")] == ["reserved", "li
 
 # 매일 15~18시 할인(d01)도 시각에 따라 바뀜
 assert [status(t, "d01") for t in ("14:00", "15:30", "18:30")] == ["reserved", "live", "ended"]
+
+# 로그인: 쿠키가 없거나 지어낸 쿠키면 401, 다른 가게로 로그인했으면 403
+for cookie, code in (("", 401), ("s01", 401), ("s01.abc", 401), (owner.sign("s02"), 403),
+                     ("s01." + owner.sign("s02").partition(".")[2], 401)):
+    h = {"Cookie": f"{owner.COOKIE}={cookie}"}
+    assert c.patch(f"/api/owner/s01/deals/{new}", json={"start": "15:00", "end": "19:00"}, headers=h).status_code == code
+    assert c.delete(f"/api/owner/s01/deals/{new}", headers=h).status_code == code
+os.environ["DEMO_PASSWORD"] = ""  # 설정이 비면 빈 키로 만든 서명도 막는다
+assert c.delete(f"/api/owner/s01/deals/{new}", headers={"Cookie": f"{owner.COOKIE}={owner.sign('s01')}"}).status_code == 401
+os.environ["DEMO_PASSWORD"] = "시험-pw"
+c.cookies.set(owner.COOKIE, owner.sign("s01"))
 
 # 수정: 손님에게 보이는 시각도 같이 바뀜
 r = c.patch(f"/api/owner/s01/deals/{new}?at={today}T15:00", json={"start": "15:00", "end": "19:00"})
