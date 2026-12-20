@@ -5,9 +5,9 @@
   <script src="owner-session.js?v=1"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>골냥이 · 사진 한 장으로 할인 올리기</title>
-<link rel="stylesheet" href="owner-photo.css?v=8"><script src="board.js?v=1" defer></script>
+<link rel="stylesheet" href="owner-photo.css?v=14"><script src="board.js?v=1" defer></script>
 <script src="promo/promo-card.js?v=6" defer></script>
-<script src="owner-photo.js?v=9" defer></script>
+<script src="owner-photo.js?v=13" defer></script>
 <link rel="stylesheet" href="press-feedback.css?v=1">
 <script src="press-feedback.js?v=1" defer></script>
 </head>
@@ -51,7 +51,8 @@
   <div id="items"></div>
   <button class="secondary add" id="addItem">＋ 상품 직접 추가</button>
   <div class="panel"><h2>할인 기간</h2><div class="time-fields">
-    <label>시작<input id="start" type="time" required></label><label>마감<input id="end" type="time" required></label>
+    <div><span id="startLabel">시작</span><input id="start" type="hidden"><button type="button" class="time-trigger" id="startTime" aria-labelledby="startLabel startTimeValue" aria-haspopup="dialog" aria-controls="timePicker" aria-expanded="false"><span id="startTimeValue">시간 선택</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
+    <div><span id="endLabel">마감</span><input id="end" type="hidden"><button type="button" class="time-trigger" id="endTime" aria-labelledby="endLabel endTimeValue" aria-haspopup="dialog" aria-controls="timePicker" aria-expanded="false"><span id="endTimeValue">시간 선택</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
   </div><p class="hint" id="timeHint">◷　추천 시간을 확인하고 시작·마감 시간을 직접 바꿀 수 있어요.</p></div>
   <div class="tone"><span>다정하고 따뜻한</span><p id="toneText"></p></div>
   <p id="confirmError" class="error" role="alert" hidden></p>
@@ -89,4 +90,8 @@
     <button class="secondary" id="reviewReservation">홍보글 확인하기</button></footer>
 </section>
 </main>
+<div class="time-picker" id="timePicker" role="dialog" aria-label="시작 시간 선택" hidden>
+  <div class="time-picker-labels" aria-hidden="true"><span>오전·오후</span><span>시</span><span>분</span></div>
+  <div class="time-picker-columns"><div class="time-options" id="timePeriod" role="group" aria-label="오전·오후"></div><div class="time-options" id="timeHour" role="group" aria-label="시"></div><div class="time-options" id="timeMinute" role="group" aria-label="분"></div></div>
+</div>
 </body></html>
