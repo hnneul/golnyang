@@ -48,5 +48,19 @@ footer{margin-top:auto;padding-top:30px;display:grid;gap:12px}
 .reservation-summary p+p{border-top:1px dashed var(--line)}
 .reservation-summary p span{min-width:38px;color:var(--sub)}
 .reservation-summary strong{font-weight:400;overflow-wrap:anywhere}
-/* 모바일 전용: 시작/마감 시간 칸이 넘쳐 겹치는 것만 방지 (그리드 칸이 줄어들 수 있게). 네이티브 시간 표시는 그대로 */
-@media(max-width:480px){.time-fields label{min-width:0}}
+/* 앱 색상과 서체를 사용하는 시간 선택창 */
+body.time-picker-open{min-height:max(100dvh,var(--time-picker-bottom))}
+.time-fields>div{min-width:0;font-size:13px;color:var(--sub)}
+.time-trigger{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--ink);font-size:16px;white-space:nowrap}
+.time-trigger svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.time-trigger:focus-visible,.time-picker button:focus-visible{outline:3px solid var(--sub);outline-offset:3px}
+.time-picker{position:absolute;z-index:50;width:220px;max-width:calc(100% - 24px);max-height:calc(100dvh - 32px);margin:0;padding:10px;border:2px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;box-shadow:0 5px 0 var(--ink);overflow:auto}
+.time-picker-labels,.time-picker-columns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;text-align:center}
+.time-picker-labels{margin-bottom:5px;color:var(--sub);font-size:12px}
+.time-picker-columns{padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.time-options{position:relative;max-height:124px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:3px}
+.time-options::-webkit-scrollbar{display:none}
+.time-option{display:block;width:100%;min-height:38px;margin:0 0 3px;padding:5px 2px;border:2px solid transparent;border-radius:10px;background:transparent;color:var(--sub);font-size:18px;font-variant-numeric:tabular-nums}
+.time-option:last-child{margin-bottom:0}.time-option:hover{background:var(--soft);color:var(--ink)}
+.time-option[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--white)}
+@media(max-height:500px){.time-options{max-height:100px}}

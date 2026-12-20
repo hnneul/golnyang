@@ -6,6 +6,7 @@ const panels=["uploadPage","readingPage","failedPage","confirmPage","copyPage","
 const store=()=>stores.find(s=>s.id===selected)||stores[0];
 const money=n=>Number(n).toLocaleString("ko-KR")+"원";
 function show(id,n) {
+  closeTimePicker(false);
   panels.forEach(p=>$(p).hidden=p!==id);stage=n;
   document.querySelectorAll(".step").forEach((s,i)=>{s.classList.toggle("active",i+1===n);s.classList.toggle("done",i+1<n);});
   document.querySelectorAll(".steps i").forEach((s,i)=>s.classList.toggle("done",i+1<n));
@@ -76,6 +77,86 @@ $("retryPhoto").onclick=()=>{show("uploadPage",1);$("file").click();};
 $("manual").onclick=()=>{publishedCount=0;items=[{name:"",original_price:"",sale_price:""}];confirm();};
 $("reshoot").onclick=()=>{show("uploadPage",1);$("file").click();};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+const timePicker=$("timePicker");
+let timeTarget="start", timeDraft={period:0,hour:12,minute:0};
+function closeTimePicker(restoreFocus=true) {
+  if(timePicker.hidden)return;
+  timePicker.hidden=true;
+  document.body.classList.remove("time-picker-open");
+  $(timeTarget+"Time").setAttribute("aria-expanded","false");
+  if(restoreFocus)$(timeTarget+"Time").focus({preventScroll:true});
+}
+function positionTimePicker() {
+  const trigger=$(timeTarget+"Time"), rect=trigger.getBoundingClientRect();
+  const left=timeTarget==="end"?rect.right-timePicker.offsetWidth:rect.left;
+  timePicker.style.left=window.scrollX+Math.max(12,Math.min(left,document.documentElement.clientWidth-timePicker.offsetWidth-12))+"px";
+  timePicker.style.top=window.scrollY+rect.bottom+6+"px";
+  document.body.style.setProperty("--time-picker-bottom",window.scrollY+rect.bottom+6+timePicker.offsetHeight+16+"px");
+  document.body.classList.add("time-picker-open");
+}
+const padTime=n=>String(n).padStart(2,"0");
+function displayTime(value) {
+  if(!value)return "시간 선택";
+  const [hour,minute]=value.split(":").map(Number);
+  return (hour<12?"오전 ":"오후 ")+padTime(hour%12||12)+":"+padTime(minute);
+}
+function syncTimeFields() {
+  ["start","end"].forEach(id=>$(id+"TimeValue").textContent=displayTime($(id).value));
+}
+function draftTime() {
+  return padTime(timeDraft.hour%12+timeDraft.period*12)+":"+padTime(timeDraft.minute);
+}
+function updateTimePicker(center=false) {
+  [["timePeriod","period"],["timeHour","hour"],["timeMinute","minute"]].forEach(([id,key])=>{
+    const list=$(id);
+    [...list.children].forEach(button=>{
+      const active=Number(button.dataset.value)===timeDraft[key];
+      button.setAttribute("aria-pressed",String(active));
+      if(active && center)list.scrollTop=button.offsetTop-(list.clientHeight-button.offsetHeight)/2;
+    });
+  });
+}
+[["timePeriod","period",[0,1]],["timeHour","hour",Array.from({length:12},(_,i)=>i+1)],["timeMinute","minute",Array.from({length:60},(_,i)=>i)]].forEach(([id,key,values])=>{
+  values.forEach(value=>{
+    const button=node("button","time-option",key==="period"?(value?"오후":"오전"):padTime(value));
+    button.type="button";button.dataset.value=value;
+    button.setAttribute("aria-label",key==="period"?button.textContent:value+(key==="hour"?"시":"분"));
+    button.onclick=()=>{
+      timeDraft[key]=value;updateTimePicker();
+      $(timeTarget).value=draftTime();syncTimeFields();
+      $(timeTarget).dispatchEvent(new Event("input",{bubbles:true}));
+      $(timeTarget).dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    $(id).append(button);
+  });
+});
+["start","end"].forEach(id=>{
+  $(id+"Time").onclick=()=>{
+    if(!timePicker.hidden && timeTarget===id){closeTimePicker();return;}
+    closeTimePicker(false);
+    timeTarget=id;
+    const [hour,minute]=($(id).value||"12:00").split(":").map(Number);
+    timeDraft={period:hour<12?0:1,hour:hour%12||12,minute};
+    timePicker.setAttribute("aria-label",(id==="start"?"시작":"마감")+" 시간 선택");
+    timePicker.hidden=false;
+    $(id+"Time").setAttribute("aria-expanded","true");
+    updateTimePicker(true);positionTimePicker();
+    const triggerTop=$(id+"Time").getBoundingClientRect().top;
+    const overflow=timePicker.getBoundingClientRect().bottom-window.innerHeight+12;
+    if(overflow>0)window.scrollBy(0,Math.min(overflow,Math.max(0,triggerTop-12)));
+    $("timePeriod").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  };
+});
+document.addEventListener("pointerdown",event=>{
+  if(!timePicker.hidden && !timePicker.contains(event.target) && !event.target.closest(".time-trigger"))closeTimePicker(false);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && !timePicker.hidden){event.preventDefault();closeTimePicker();}
+});
+document.addEventListener("focusin",event=>{
+  if(!timePicker.hidden && !timePicker.contains(event.target) && !event.target.closest(".time-trigger"))closeTimePicker(false);
+});
+window.addEventListener("resize",()=>{if(!timePicker.hidden)positionTimePicker();});
 function field(parent,label,key,type,item) {
   const l=node("label","",label),input=node("input");input.type=type;input.value=item[key]||"";input.required=true;
   if(type==="number"){input.min="1";input.step="1";}
@@ -112,6 +193,7 @@ function confirm() {
     ? "◷　AI 추천 "+start+"~"+q.get("end")+" · 시작·마감 시간을 직접 바꿀 수 있어요."
     : "◷　시작·마감 시간을 직접 바꿀 수 있어요.";
   if($("end").value<=start)$("end").value="23:59";
+  syncTimeFields();
   $("toneText").textContent=s.name+" 말투로 홍보글을 써요";
 }
 $("addItem").onclick=()=>{if(items.length<10){items.push({name:"",original_price:"",sale_price:""});drawItems();}};

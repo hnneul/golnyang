@@ -38,6 +38,29 @@ if (document.getElementById("profileName")) {
     img.alt = "";
     img.onerror = () => img.remove();
     document.getElementById("profileAvatar").append(img);
+
+    const word = document.getElementById("ownerWord"), count = document.getElementById("ownerWordCount");
+    const recount = () => { count.textContent = word.value.length + "/120"; };
+    word.value = store.owner_message || "";
+    recount();
+    word.addEventListener("input", recount);
+    document.getElementById("ownerWordForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      try {
+        if (query.get("demo") === "1") throw new Error("예시 화면에서는 저장되지 않아요.");
+        const res = await fetch("/api/owner/" + store.id + "/message", {
+          method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text: word.value}),
+        });
+        if (!res.ok) throw new Error(res.status === 401 ? "다시 로그인해 주세요." : "저장하지 못했어요.");
+        count.textContent = "저장했어요";
+      } catch (e) {
+        count.textContent = e.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
   }).catch(() => {
     document.getElementById("myPageStatus").textContent = "가게 정보를 불러오지 못했어요.";
   });
