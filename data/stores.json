@@ -16,17 +16,17 @@
       {
         "name": "소금빵",
         "price": 3000,
-        "photo": null
+        "photo": "img/items/s01-1.jpg"
       },
       {
         "name": "우유식빵",
         "price": 4800,
-        "photo": null
+        "photo": "img/items/s01-2.jpg"
       },
       {
         "name": "크루아상",
         "price": 3800,
-        "photo": null
+        "photo": "img/items/s01-3.jpg"
       }
     ],
     "lat": 33.47332,
@@ -89,17 +89,17 @@
       {
         "name": "하우스 귤 1kg",
         "price": 5000,
-        "photo": null
+        "photo": "img/items/s02-1.jpg"
       },
       {
         "name": "한라봉 3kg",
         "price": 25000,
-        "photo": null
+        "photo": "img/items/s02-2.jpg"
       },
       {
         "name": "딸기 500g",
         "price": 9900,
-        "photo": null
+        "photo": "img/items/s02-3.jpg"
       }
     ],
     "lat": 33.472867,
@@ -147,17 +147,17 @@
       {
         "name": "흑돼지 오겹살 600g",
         "price": 21000,
-        "photo": null
+        "photo": "img/items/s03-1.jpg"
       },
       {
         "name": "흑돼지 목살 600g",
         "price": 19000,
-        "photo": null
+        "photo": "img/items/s03-2.jpg"
       },
       {
         "name": "양념불고기 500g",
         "price": 12000,
-        "photo": null
+        "photo": "img/items/s03-3.jpg"
       }
     ],
     "lat": 33.472641,
@@ -213,17 +213,17 @@
       {
         "name": "삼다수 2L 6병",
         "price": 5500,
-        "photo": null
+        "photo": "img/items/s04-1.jpg"
       },
       {
         "name": "라면 5개입",
         "price": 4200,
-        "photo": null
+        "photo": "img/items/s04-2.jpg"
       },
       {
         "name": "계란 30구",
         "price": 7900,
-        "photo": null
+        "photo": "img/items/s04-3.jpg"
       }
     ],
     "lat": 33.470878,
@@ -267,17 +267,17 @@
       {
         "name": "아메리카노",
         "price": 4000,
-        "photo": null
+        "photo": "img/items/s05-1.jpg"
       },
       {
         "name": "제주 말차 라떼",
         "price": 5500,
-        "photo": null
+        "photo": "img/items/s05-2.jpg"
       },
       {
         "name": "당근 케이크",
         "price": 6000,
-        "photo": null
+        "photo": "img/items/s05-3.jpg"
       }
     ],
     "lat": 33.474902,
@@ -335,17 +335,17 @@
       {
         "name": "케이블 니트",
         "price": 39000,
-        "photo": null
+        "photo": "img/items/s06-1.jpg"
       },
       {
         "name": "린넨 셔츠",
         "price": 32000,
-        "photo": null
+        "photo": "img/items/s06-2.jpg"
       },
       {
         "name": "캔버스 가방",
         "price": 25000,
-        "photo": null
+        "photo": "img/items/s06-3.jpg"
       }
     ],
     "lat": 33.473817,
@@ -394,7 +394,7 @@
       {
         "name": "기본 3장",
         "price": 10000,
-        "photo": null
+        "photo": "img/items/s07-1.jpg"
       },
       {
         "name": "연애운",
