@@ -11,5 +11,5 @@ Promise.all([...welcome.querySelectorAll('img')].map(image => image.decode().cat
   .then(() => welcome.classList.add('is-ready'));
 
 document.querySelector('.welcome-start').addEventListener('click', () => {
-  localStorage.setItem('welcomed', '1');
+  sessionStorage.setItem('welcomed', '1');
 });
