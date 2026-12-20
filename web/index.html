@@ -1,71 +1,49 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>골냥이</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · 골냥이</title>
+  <link rel="stylesheet" href="login.css">
+  <script src="login.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <p><a class="btn btn-primary btn-block" href="customer-map.html">손님 지도 · 근처 할인</a></p>
-    <p><a class="btn btn-primary btn-block" href="owner-map.html">사장님 지도 · AI 추천</a></p>
-    <h1 class="title">골냥이 서버 연결 확인</h1>
-    <p class="sub">버튼을 누르면 Claude에게 "안녕"을 보내요.</p>
-    <button id="hello" class="btn btn-primary btn-block">Claude에게 인사하기</button>
-    <section class="card-plain" style="margin-top: 16px">
-      <p id="reply" style="margin: 0; white-space: pre-wrap">아직 보낸 말이 없어요.</p>
-    </section>
-
-    <h2 class="title" style="margin-top: 32px">사진 인식 확인 (#11)</h2>
-    <p class="sub">상품 사진을 고르면 Claude가 상품명과 가격을 읽어요.</p>
-    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-    <section class="card-plain" style="margin-top: 16px">
-      <pre id="items" style="margin: 0; white-space: pre-wrap">아직 고른 사진이 없어요.</pre>
+  <main class="login-page">
+    <div class="login-art" aria-hidden="true"></div>
+    <section class="login-content" aria-label="골냥이 로그인">
+      <header class="login-brand">
+        <img src="img/login/logo.png" alt="골냥이" width="190" height="64">
+        <p>우리 동네 오늘의 할인,<br><strong>골냥이가 물어다 줄게냥</strong></p>
+      </header>
+      <div class="role-picker" role="group" aria-label="이용자 유형">
+        <button type="button" class="role" data-role="customer" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-2 13H5L3 8Zm5 0V6a4 4 0 0 1 8 0v2"/></svg>
+          <span><strong>손님</strong><small>근처 할인 찾기</small></span>
+        </button>
+        <button type="button" class="role" data-role="owner" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2-6H5L3 9Zm2 1v11h14V10M9 21v-7h6v7"/></svg>
+          <span><strong>사장님</strong><small>우리 가게 할인 올리기</small></span>
+        </button>
+      </div>
+      <form class="login-form">
+        <label for="email">이메일</label>
+        <input id="email" type="email" autocomplete="email" placeholder="이메일 주소를 입력해 주세요" required>
+        <label for="password">비밀번호</label>
+        <div class="password-field">
+          <input id="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required>
+          <button type="button" class="visibility" aria-label="비밀번호 표시" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m4 3 16 18"/></svg>
+          </button>
+        </div>
+        <button class="submit" type="submit">손님으로 로그인</button>
+      </form>
+      <div class="login-links">
+        <button type="button" data-message="비밀번호 찾기 화면은 아직 연결되지 않았어요.">비밀번호를 잊으셨나요?</button>
+        <p>골냥이가 처음이신가요? <button type="button" data-message="회원가입 화면은 아직 연결되지 않았어요."><strong>회원가입</strong></button></p>
+        <small>이용약관 · 개인정보처리방침</small>
+      </div>
+      <p class="notice" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <script>
-    const btn = document.getElementById("hello");
-    const out = document.getElementById("reply");
-    btn.onclick = async () => {
-      btn.disabled = true;
-      out.textContent = "답을 기다리는 중...";
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: "안녕" }),
-        });
-        const data = await res.json();
-        out.textContent = res.ok ? data.reply : "오류: " + data.detail;
-      } catch (e) {
-        out.textContent = "서버에 연결할 수 없어요: " + e;
-      }
-      btn.disabled = false;
-    };
-
-    const photo = document.getElementById("photo");
-    const items = document.getElementById("items");
-    photo.onchange = () => {
-      const file = photo.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        items.textContent = "사진을 읽는 중...";
-        try {
-          const res = await fetch("/api/photo", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image: reader.result }),
-          });
-          const data = await res.json();
-          items.textContent = res.ok ? JSON.stringify(data, null, 2) : "오류: " + data.detail;
-        } catch (e) {
-          items.textContent = "서버에 연결할 수 없어요: " + e;
-        }
-      };
-      reader.readAsDataURL(file);
-    };
-  </script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" preserveAspectRatio="none"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4.5"/></filter></defs><g id="Food-background" fill="none" stroke="#625a55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".17" filter="url(#soft)">
+<g id="food-0" transform="translate(-34 20) rotate(-20 20 20) scale(3.6)"><path d="M3 20C3 9 13 4 25 4s22 7 22 18c0 7-7 11-22 11S3 29 3 20Z"/><path d="M14 10q-4 6-3 12m14-15q-5 7-4 16m15-13q-5 6-5 13"/></g>
+<g id="food-1" transform="translate(225 65) rotate(17 20 20) scale(3.1)"><path d="M18 12c-7-6-15-2-15 8 0 9 5 16 11 16l4-2 4 2c7 0 12-8 12-16 0-9-8-14-16-8Z"/><path d="M18 12q-1-6 3-10m-2 6q4-7 11-5-2 7-11 5Z"/></g>
+<g id="food-2" transform="translate(390 -48) rotate(12 20 20) scale(3)"><path d="M4 19q15-16 32 0l9-8v17l-9-7Q19 37 4 19Z"/><path d="M15 11q6 8 0 16m6-10 5 3-5 3"/><circle cx="10" cy="19" r="1.5"/></g>
+<g id="food-3" transform="translate(-55 245) rotate(-14 20 20) scale(3.8)"><path d="M3 12h29l-3 24q-1 4-5 4H11q-5 0-6-5L3 12Zm-2-4h33v4H1Zm5-1 2-5h21l2 5"/><path d="M9 20q8 5 17 0m-16 5q7 5 15 0"/></g>
+<g id="food-4" transform="translate(260 268) rotate(22 20 20) scale(3.3)"><path d="M3 26Q5 12 17 9l6 2 6-2q12 3 15 17l-8 6-5-5-6 6h-5l-6-6-5 5Z"/><path d="m17 9-3 18m15-18 2 18m-8-16v21"/></g>
+<g id="food-5" transform="translate(-40 500) rotate(-18 20 20) scale(4.1)"><path d="M3 18h42q-4 19-21 19T3 18Zm-2-3h46v3H1Zm14 25h18"/><path d="M15 11q-4-4 0-8m10 8q-4-4 0-8m9 8q-4-4 0-8"/></g>
+<g id="food-6" transform="translate(280 510) rotate(12 20 20) scale(3.1)"><path d="M5 29 19 5q5-7 10 0l15 24q5 10-6 12H11Q0 39 5 29Z"/><path d="M16 40v-9q0-3 3-3h11q3 0 3 3v9m-15-23h1m10 3h1"/></g>
+<g id="food-7" transform="translate(45 750) rotate(-12 20 20) scale(3.5)"><path d="M4 19q15-16 32 0l9-8v17l-9-7Q19 37 4 19Z"/><path d="M15 11q6 8 0 16m6-10 5 3-5 3"/><circle cx="10" cy="19" r="1.5"/></g>
+<g id="food-8" transform="translate(325 760) rotate(18 20 20) scale(3.4)"><path d="M3 13q22-17 45 0L23 53 3 13Zm0 0q22-17 45 0l-4 7Q25 5 7 20"/><circle cx="20" cy="25" r="3.5"/><circle cx="31" cy="23" r="3"/><path d="m23 35 3 2"/></g>
+<g id="food-9" transform="translate(1000 -34) rotate(-12 20 20) scale(3.1)"><path d="M4 20C4 9 12 4 23 4s20 6 20 17-9 18-20 18S4 31 4 20Z"/><ellipse cx="23" cy="21" rx="7" ry="5"/><path d="m10 15 4 2m17-7 3 3m2 14 3-2m-24 6 3 2"/></g>
+<g id="food-10" transform="translate(1225 53) rotate(15 20 20) scale(3.8)"><path d="M18 12c-7-6-15-2-15 8 0 9 5 16 11 16l4-2 4 2c7 0 12-8 12-16 0-9-8-14-16-8Z"/><path d="M18 12q-1-6 3-10m-2 6q4-7 11-5-2 7-11 5Z"/></g>
+<g id="food-11" transform="translate(1380 260) rotate(-16 20 20) scale(3.9)"><path d="M3 20C3 9 13 4 25 4s22 7 22 18c0 7-7 11-22 11S3 29 3 20Z"/><path d="M14 10q-4 6-3 12m14-15q-5 7-4 16m15-13q-5 6-5 13"/></g>
+<g id="food-12" transform="translate(1000 270) rotate(15 20 20) scale(3.4)"><path d="M3 12h29l-3 24q-1 4-5 4H11q-5 0-6-5L3 12Zm-2-4h33v4H1Zm5-1 2-5h21l2 5"/><path d="M9 20q8 5 17 0m-16 5q7 5 15 0"/></g>
+<g id="food-13" transform="translate(1210 390) rotate(20 20 20) scale(3.7)"><path d="M3 13q22-17 45 0L23 53 3 13Zm0 0q22-17 45 0l-4 7Q25 5 7 20"/><circle cx="20" cy="25" r="3.5"/><circle cx="31" cy="23" r="3"/><path d="m23 35 3 2"/></g>
+<g id="food-14" transform="translate(1010 535) rotate(-18 20 20) scale(3.8)"><path d="M3 18h42q-4 19-21 19T3 18Zm-2-3h46v3H1Zm14 25h18"/><path d="M15 11q-4-4 0-8m10 8q-4-4 0-8m9 8q-4-4 0-8"/></g>
+<g id="food-15" transform="translate(1360 625) rotate(18 20 20) scale(4)"><path d="M3 26Q5 12 17 9l6 2 6-2q12 3 15 17l-8 6-5-5-6 6h-5l-6-6-5 5Z"/><path d="m17 9-3 18m15-18 2 18m-8-16v21"/></g>
+<g id="food-16" transform="translate(1120 755) rotate(-12 20 20) scale(3.5)"><path d="M5 29 19 5q5-7 10 0l15 24q5 10-6 12H11Q0 39 5 29Z"/><path d="M16 40v-9q0-3 3-3h11q3 0 3 3v9m-15-23h1m10 3h1"/></g>
+<g id="food-17" transform="translate(1310 810) rotate(14 20 20) scale(3)"><path d="M4 20C4 9 12 4 23 4s20 6 20 17-9 18-20 18S4 31 4 20Z"/><ellipse cx="23" cy="21" rx="7" ry="5"/><path d="m10 15 4 2m17-7 3 3m2 14 3-2m-24 6 3 2"/></g>
+</g>
+</svg>
