@@ -53,6 +53,11 @@ assert 200 < r["distance_m"] < 350 and r["deals"][0]["end"] == "21:00"
 assert c.get("/api/store/s09?at=2026-12-23T17:30").json()["deals"] == []
 assert c.get("/api/store/s99").status_code == 404 and c.get("/api/store/s01?place=없는곳").status_code == 400
 
+# 지도 화면: 손님에게 보이는 할인만 live (영업시간·휴무일도 서버 기준)
+live = lambda at: {d["id"] for d in c.get(f"/api/board?at={at}").json()["deals"] if d["live"]}
+assert live("2026-12-23T18:30") == {d["id"] for d in m.find_nearby_deals(radius_m=100_000, at="2026-12-23T18:30")["deals"]} != set()
+assert not any(d["store_id"] == "s01" and d["live"] for d in c.get("/api/board?at=2026-12-21T16:00").json()["deals"])  # 월요일 휴무
+
 # 추천 화면의 골목 할인 시간에는 시간을 정한 할인만
 from server.app import alley_deals
 alley = {x["store"]: (x["start"], x["end"]) for x in alley_deals("s01", date(2026, 12, 23))}
