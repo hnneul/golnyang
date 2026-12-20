@@ -26,3 +26,12 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
 }
 
 .mine { text-decoration: none; white-space: nowrap; }
+
+/* Figma 사장님 홈의 지도 아이콘: 원본의 비율과 방향을 유지한다. */
+.map-decoration { width: 71.3197px; height: 64.9557px; transform: none; pointer-events: none; }
+.map-decoration img { position: absolute; display: block; max-width: none; }
+.map-paper { left: 1.8635px; top: 1.8635px; }
+.map-detail { position: absolute; left: 1.8635px; top: 1.8635px; width: 67.5928px; height: 61.2288px; mask: url("img/recommend/map-mask.svg") 0 0 / 67.5928px 61.2288px no-repeat; -webkit-mask: url("img/recommend/map-mask.svg") 0 0 / 67.5928px 61.2288px no-repeat; }
+.map-detail img { left: -6.0526px; top: -3.196px; }
+.map-fold { left: 20.814px; top: .5324px; }
+.map-outline { left: 0; top: 0; }
