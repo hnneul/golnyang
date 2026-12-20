@@ -52,3 +52,11 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
 .detail-view .graph-card {
   border: 0;
 }
+
+/* 지도 목록 카드와 원래 발자국 장식 */
+.map-deal { border: 0; }
+.handle {
+  background: url("./img/ui/handle.png") center / 80px 22px no-repeat;
+}
+.handle > * { visibility: hidden; }
+.mine { text-decoration: none; white-space: nowrap; }

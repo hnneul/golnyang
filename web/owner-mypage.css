@@ -1,0 +1,21 @@
+
+.mypage { padding: 28px 16px 48px; }
+.mypage-header { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; margin-bottom: 22px; }
+.mypage-header h1 { margin: 0; font-size: 20px; font-weight: 400; }
+.mypage-back { position: absolute; left: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; font-size: 30px; }
+.profile-card, .mypage-menu { background: var(--white); border-radius: 22px; padding: 18px; }
+.profile-top { display: flex; align-items: center; gap: 13px; }
+.profile-avatar { width: 60px; height: 62px; display: grid; place-items: center; background: url("./img/ui/cat-frame.svg") center / contain no-repeat; flex: none; }
+.profile-avatar img { width: 29px; height: 29px; object-fit: contain; }
+.profile-top h2, .profile-top p, .profile-intro, .mypage-menu h2 { margin: 0; }
+.profile-top h2 { font-size: 22px; font-weight: 400; }
+.profile-top p, .profile-intro, .profile-details, #myPageStatus { color: var(--sub); font-size: 14px; }
+.profile-intro { margin-top: 14px; }
+.profile-details { margin: 16px 0 0; }
+.profile-details div { display: grid; grid-template-columns: 65px 1fr; gap: 8px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.profile-details dd { margin: 0; color: var(--ink); }
+.mypage-menu { margin-top: 16px; }
+.mypage-menu h2 { font-size: 18px; font-weight: 400; margin-bottom: 6px; }
+.mypage-menu a { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.mypage-menu a + a { border-top: 1px dashed var(--line); }
+.mypage-menu a span:last-child { font-size: 22px; }

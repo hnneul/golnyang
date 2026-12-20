@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>골냥이 · 사장님</title>
   <script src="owner-flow.js" defer></script>
-  <link rel="stylesheet" href="owner-flow.css?v=7">
+  <link rel="stylesheet" href="owner-flow.css?v=8">
+  <script src="owner-mypage.js" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -53,7 +54,7 @@
     <header class="screen-header">
       <button class="back" id="homeBack" aria-label="지도로 돌아가기"><svg class="icon"><use href="#i-back"/></svg></button>
       <h1>가게 정보</h1>
-      <span class="mine"><svg class="icon"><use href="#i-home"/></svg>내 가게</span>
+      <a class="mine" id="ownerMyPage" href="owner-mypage.html"><svg class="icon"><use href="#i-home"/></svg>마이페이지</a>
     </header>
     <div class="home-body">
       <div class="store-head">

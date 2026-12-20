@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사장님 마이페이지 · 골냥이</title>
+  <link rel="stylesheet" href="owner-flow.css?v=8">
+  <link rel="stylesheet" href="owner-mypage.css">
+  <script src="owner-mypage.js" defer></script>
+</head>
+<body>
+  <main class="app mypage">
+    <header class="mypage-header">
+      <a class="mypage-back" id="myPageBack" href="owner-map.html?demo=1#home" aria-label="가게 정보로 돌아가기">‹</a>
+      <h1>사장님 마이페이지</h1>
+    </header>
+    <section class="profile-card" aria-label="가게 정보">
+      <div class="profile-top">
+        <span class="profile-avatar" id="profileAvatar"></span>
+        <div><h2 id="profileName">가게 정보</h2><p id="profileCategory"></p></div>
+      </div>
+      <p id="profileIntro" class="profile-intro"></p>
+      <dl class="profile-details">
+        <div><dt>주소</dt><dd id="profileAddress"></dd></div>
+        <div><dt>영업시간</dt><dd id="profileHours"></dd></div>
+      </dl>
+    </section>
+    <section class="mypage-menu" aria-label="가게 관리">
+      <h2>가게 관리</h2>
+      <a id="myStoreLink" href="owner-map.html?demo=1#home"><span>내 가게 보기</span><span aria-hidden="true">›</span></a>
+      <a id="myDealsLink" href="owner-map.html?demo=1#home"><span>올린 할인 관리</span><span aria-hidden="true">›</span></a>
+    </section>
+    <p id="myPageStatus" role="status"></p>
+  </main>
+</body>
+</html>
