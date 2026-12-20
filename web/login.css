@@ -36,10 +36,6 @@ body { display: block; place-items: normal; background: #f7f5f1; }
 }
 .role small { display: block; margin-top: 2.7px; color: var(--sub); font-size: 10.6px; }
 .role[aria-pressed="true"] { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .role-picker::before { transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
-  .role { transition: opacity .28s; }
-}
 
 /* 링크 */
 .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 13.3px; font-size: 12px; color: #5e5a63; }
@@ -65,6 +61,7 @@ body { display: block; place-items: normal; background: #f7f5f1; }
   background: none; font-size: 16px; transform: scale(.75); transform-origin: 0 50%;
 }
 .input input::placeholder { color: #8a8590; opacity: 1; }
+.input input[type="password"]:not(:placeholder-shown) { font: 28px/20px var(--font); } /* 16px은 점이 너무 작음 */
 .lock { width: 12px; height: 14.6px; margin: -1.33px; }
 .visibility { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -14.7px; border-radius: 12px; }
 .error { position: absolute; top: 179px; color: #d92e38; font-size: 12px; line-height: 18.6px; } /* 입력칸과 버튼 사이 빈자리에 떠서 버튼이 밀리지 않음 */
@@ -108,4 +105,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 @media (min-width: 701px) and (min-height: 1000px) { /* 큰 창에서는 조금 크게 (auth.css와 같은 기준) */
   .login-page { padding-top: calc((100dvh - 765px) / 2); }
   .login-content { zoom: 1.15; }
+}
+
+/* 움직임: 기기에서 '동작 줄이기'를 켜면 바로 바뀜 */
+@media (prefers-reduced-motion: no-preference) {
+  .role-picker::before { transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
+  .role { transition: opacity .28s; }
+  .login-form .main-btn, .consent .main-btn { transition: background-color .2s, opacity .2s; }
+  .browse, .login-form, .join, .notice[open], .terms[open] { animation: appear .28s ease-out; }
+  .consent[open] { animation: slide-up .4s cubic-bezier(.3, .8, .3, 1); }
+  dialog[open]::backdrop { animation: fade .25s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes slide-up { from { transform: translateY(100%); } }
+  @keyframes fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 701px) { /* PC는 가운데 창이라 짧게 떠오름 */
+  .consent[open] { animation: appear .28s ease-out; }
 }

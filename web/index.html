@@ -8,7 +8,7 @@
     // 첫 방문이면 환영 화면부터 (가입 화면에서 #owner로 돌아올 때는 제외)
     if (!location.hash && !localStorage.getItem("welcomed")) location.replace("welcome.html");
   </script>
-  <link rel="stylesheet" href="login.css?v=6">
+  <link rel="stylesheet" href="login.css?v=10">
   <script src="terms.js" defer></script>
   <script src="login.js?v=4" defer></script>
 </head>
@@ -38,7 +38,7 @@
         </div>
         <button type="button" class="main-btn" id="browse">둘러보기</button>
       </section>
-      <form class="login-form" hidden>
+      <form class="login-form" novalidate hidden>
         <div class="field"><label for="email">이메일</label>
           <span class="input">
             <img src="img/login/mail.svg" width="14.6" height="14.6" alt="">
