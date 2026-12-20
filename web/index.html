@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* 피그마 '로그인' 섹션(186:23), 390px 화면 기준 */
+    /* 피그마 '로그인' 섹션(442:14811), 390px 화면 기준 */
     .login {
       display: flex; flex-direction: column; align-items: center; gap: 50.6px;
       max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(54.6px + max(0px, (100dvh - 844px) / 2)) 24px 110px; /* 피그마(844px)보다 긴 화면은 남는 높이를 위아래로 나눔 */
@@ -57,7 +57,7 @@
     .terms-links { gap: 0 9.3px; font-size: 10.6px; color: #8a8590; }
 
     /* 사장님 */
-    .login-form { display: grid; gap: 10.6px; }
+    .login-form { position: relative; display: grid; gap: 10.6px; }
     .field { display: grid; gap: 10.6px; margin-bottom: 5.4px; font-size: 12px; }
     .input {
       display: flex; align-items: center; gap: 14.6px; min-height: 50.6px; padding: 0 18.6px 0 17.3px;
@@ -73,19 +73,17 @@
     .input input::placeholder { color: #8a8590; opacity: 1; }
     .lock { width: 12px; height: 14.6px; margin: -1.33px; }
     .eye { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -14.7px; border-radius: 12px; }
-    .error { margin-top: -5.4px; color: #d92e38; font-size: 12px; line-height: 18.6px; }
-    .login-form .main-btn { margin: 0 0 5.4px; font-size: 14.6px; }
+    .error { position: absolute; top: 179px; color: #d92e38; font-size: 12px; line-height: 18.6px; } /* 입력칸과 버튼 사이 빈자리에 떠서 버튼이 밀리지 않음 */
+    .login-form .main-btn { margin: 24.3px 0 5.4px; }
     .login-form .main-btn:disabled { background: #b9b3ab; cursor: default; }
-    .login-form:not(.failed) .main-btn { margin-top: 5.3px; }
-    .login-form.failed .main-btn { min-height: 70px; border-radius: 23.8px; font-size: 19.5px; }
     .join { padding-top: 18.6px; text-align: center; color: #8a8590; font-size: 13.3px; }
     .join a { text-decoration: none; padding: 12px 4px; margin: -12px 0; color: var(--ink); font-size: 12px; }
 
     /* 손님 */
     .browse { display: grid; justify-items: center; gap: 18.6px; padding-top: 13.4px; text-align: center; }
     .browse h2 { font-size: 24px; line-height: 1.45; }
-    .browse p { margin-top: 8px; color: var(--sub); font-size: 13.3px; }
-    .browse .main-btn { margin-top: 21.5px; }
+    .browse p { margin-top: 8px; color: var(--sub); font-size: 13.3px; line-height: 1.45; }
+    .browse .main-btn { margin-top: 2.7px; }
 
     /* 위치 동의 */
     .consent { width: 100%; max-width: 440px; height: 100dvh; max-height: none; margin: 0 auto; }
@@ -97,9 +95,8 @@
     .agree { display: flex; align-items: center; margin: 20px 0; font-size: 12px; }
     .agree label { flex: 1; display: flex; align-items: center; gap: 10.6px; min-height: 44px; cursor: pointer; }
     .agree button { width: 44px; height: 44px; margin-right: 20px; color: var(--sub); }
-    .sheet .main-btn { min-height: 48px; font-size: 13px; }
     .sheet .main-btn:disabled { opacity: .35; cursor: default; }
-    .later { display: grid; place-items: center; min-height: 44px; margin-top: 8px; color: var(--sub); font-size: 13px; text-decoration: none; }
+    .later { display: grid; place-items: center; min-height: 44px; margin-top: 16px; color: var(--sub); font-size: 13px; text-decoration: none; }
 
     @media (min-width: 441px) { .login { padding-top: 54.6px; } }
   </style>
@@ -171,7 +168,7 @@
   <dialog class="notice" id="notice" aria-labelledby="notice-title">
     <h2 id="notice-title"></h2>
     <p id="notice-text"></p>
-    <form method="dialog"><button class="main-btn big-btn">확인</button></form>
+    <form method="dialog"><button class="main-btn">확인</button></form>
   </dialog>
 
   <dialog class="consent" id="consent" aria-labelledby="consent-title">
@@ -199,7 +196,6 @@
     function showError(message) {
       $("error").textContent = message;
       $("error").hidden = !message;
-      form.classList.toggle("failed", !!message);
     }
     const updateSubmit = () => { $("submit").disabled = !(email.value.trim() && password.value); };
     form.oninput = () => { showError(""); updateSubmit(); };
@@ -250,9 +246,11 @@
     $("agree-go").onclick = () => { location.href = "customer.html"; };
 
     /* ---------- 약관 ---------- */
-    const CUSTOMER_TERMS = ["service", "location-terms"];
-    $("open-terms").onclick = () =>
-      openTerms(document.querySelector("[value=owner]").checked ? ["service", "privacy", "business"] : CUSTOMER_TERMS, "service");
+    const CUSTOMER_TERMS = ["service-customer", "location-terms"];
+    $("open-terms").onclick = () => {
+      const ids = document.querySelector("[value=owner]").checked ? ["service", "privacy", "business"] : CUSTOMER_TERMS;
+      openTerms(ids, ids[0]);
+    };
     $("open-policy").onclick = () => openTerms(["policy"], "policy");
     $("open-location").onclick = () => openTerms(CUSTOMER_TERMS, "location-terms");
   </script>

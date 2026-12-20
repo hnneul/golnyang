@@ -8,10 +8,9 @@ p, h1, h2, h3 { margin: 0; font-weight: 400; line-height: normal; }
 img { display: block; flex: none; }
 
 .main-btn {
-  display: grid; place-items: center; width: 100%; min-height: 53.2px;
-  border-radius: 17.9px; background: var(--ink); color: #fff; font-size: 16px;
+  display: grid; place-items: center; width: 100%; min-height: 54px;
+  border-radius: 18px; background: var(--ink); color: #fff; font-size: 15px;
 }
-.big-btn { min-height: 70px; border-radius: 23.8px; font-size: 19.5px; }
 
 /* 체크박스 */
 .check {
@@ -26,8 +25,8 @@ dialog::backdrop { background: #34303a61; }
   width: min(336.8px, 100% - 48px); padding: 32px 26.6px 26.6px;
   border: 1.33px solid var(--ink); border-radius: 26.6px; text-align: center;
 }
-.notice h2 { font-size: 21.3px; }
-.notice p { margin: 10.6px 0 26.6px; color: var(--sub); font-size: 14.6px; line-height: 1.55; white-space: pre-line; }
+.notice h2 { font-size: 21.3px; line-height: 1.55; }
+.notice p { margin: 13.3px 0 26.6px; color: var(--sub); font-size: 14.6px; line-height: 1.55; white-space: pre-line; }
 
 /* 약관 */
 .terms { width: 100%; max-width: 440px; height: 100dvh; max-height: none; margin: 0 auto; padding: 26.6px 21.3px; background: #f9f7f4; }
@@ -41,7 +40,6 @@ dialog::backdrop { background: #34303a61; }
 .docs h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.55; }
 .docs p { color: var(--sub); font-size: 14.6px; line-height: 1.55; }
 .docs h2 + p { margin-top: 24px; }
-.terms .big-btn { flex: none; }
 
 /* PC: 피그마 크기(390x844) 그대로 가운데에 띄움. 창이 더 낮으면 창 높이에 맞춤 */
 @media (min-width: 441px) {
