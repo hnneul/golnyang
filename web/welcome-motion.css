@@ -1,0 +1,554 @@
+/* Exact CSS tracks from Figma get_motion_context; see img/welcome/motion/source.json. */
+/* Figma 484:22118 */
+[data-node-id="484:22118"] {
+  translate: 576px 0px;
+  transform: var(--motion-layout-transform, translate(0px));
+  transform-origin: 50% 50%;
+  animation: kf_484_22118_opacity_0 4.4s linear, kf_484_22118_translate_0 4.4s linear;
+  animation-iteration-count: infinite;
+ 
+}
+@keyframes kf_484_22118_opacity_0 {
+  0% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+5% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+10% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+15% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+20% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+25% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+30% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+35% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+40% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+45% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+50% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+55% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+60% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+65% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+70% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+75% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+80% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+85% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+90% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+95% {
+  opacity: 0;
+ 
+}
+100% {
+  opacity: 0;
+ 
+}
+}
+@keyframes kf_484_22118_translate_0 {
+  0% {
+  translate: 576px 0px;
+ 
+}
+2.5% {
+  translate: 560.842px -1.15px;
+ 
+}
+5% {
+  translate: 545.684px 0px;
+ 
+}
+7.5% {
+  translate: 530.526px -1.15px;
+ 
+}
+10% {
+  translate: 515.368px 0px;
+ 
+}
+12.5% {
+  translate: 500.211px -1.15px;
+ 
+}
+15% {
+  translate: 485.053px 0px;
+ 
+}
+17.5% {
+  translate: 469.895px -1.15px;
+ 
+}
+20% {
+  translate: 454.737px 0px;
+ 
+}
+22.5% {
+  translate: 439.579px -1.15px;
+ 
+}
+25% {
+  translate: 424.421px 0px;
+ 
+}
+27.5% {
+  translate: 409.263px -1.15px;
+ 
+}
+30% {
+  translate: 394.105px 0px;
+ 
+}
+32.5% {
+  translate: 378.947px -1.15px;
+ 
+}
+35% {
+  translate: 363.789px 0px;
+ 
+}
+37.5% {
+  translate: 348.632px -1.15px;
+ 
+}
+40% {
+  translate: 333.474px 0px;
+ 
+}
+42.5% {
+  translate: 318.316px -1.15px;
+ 
+}
+45% {
+  translate: 303.158px 0px;
+ 
+}
+47.5% {
+  translate: 288px -1.15px;
+ 
+}
+50% {
+  translate: 272.842px 0px;
+ 
+}
+52.5% {
+  translate: 257.684px -1.15px;
+ 
+}
+55% {
+  translate: 242.526px 0px;
+ 
+}
+57.5% {
+  translate: 227.368px -1.15px;
+ 
+}
+60% {
+  translate: 212.211px 0px;
+ 
+}
+62.5% {
+  translate: 197.053px -1.15px;
+ 
+}
+65% {
+  translate: 181.895px 0px;
+ 
+}
+67.5% {
+  translate: 166.737px -1.15px;
+ 
+}
+70% {
+  translate: 151.579px 0px;
+ 
+}
+72.5% {
+  translate: 136.421px -1.15px;
+ 
+}
+75% {
+  translate: 121.263px 0px;
+ 
+}
+77.5% {
+  translate: 106.105px -1.15px;
+ 
+}
+80% {
+  translate: 90.947px 0px;
+ 
+}
+82.5% {
+  translate: 75.789px -1.15px;
+ 
+}
+85% {
+  translate: 60.632px 0px;
+ 
+}
+87.5% {
+  translate: 45.474px -1.15px;
+ 
+}
+90% {
+  translate: 30.316px 0px;
+ 
+}
+92.5% {
+  translate: 15.158px -1.15px;
+ 
+}
+95% {
+  translate: 0px 0px;
+ 
+}
+100% {
+  translate: 0px 0px;
+ 
+}
+}
+
+/* Figma 489:24970 */
+[data-node-id="489:24970"] {
+  translate: 560px 0px;
+  transform: var(--motion-layout-transform, translate(0px));
+  transform-origin: 50% 50%;
+  animation: kf_489_24970_opacity_0 4.4s linear, kf_489_24970_translate_0 4.4s linear;
+  animation-iteration-count: infinite;
+ 
+}
+@keyframes kf_489_24970_opacity_0 {
+  0% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+5% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+10% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+15% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+20% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+25% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+30% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+35% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+40% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+45% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+50% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+55% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+60% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+65% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+70% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+75% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+80% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+85% {
+  animation-timing-function: step-end;
+  opacity: 1;
+ 
+}
+90% {
+  animation-timing-function: step-end;
+  opacity: 0;
+ 
+}
+95% {
+  opacity: 1;
+ 
+}
+100% {
+  opacity: 1;
+ 
+}
+}
+@keyframes kf_489_24970_translate_0 {
+  0% {
+  translate: 560px 0px;
+ 
+}
+2.5% {
+  translate: 544.842px -1.15px;
+ 
+}
+5% {
+  translate: 529.684px 0px;
+ 
+}
+7.5% {
+  translate: 514.526px -1.15px;
+ 
+}
+10% {
+  translate: 499.368px 0px;
+ 
+}
+12.5% {
+  translate: 484.211px -1.15px;
+ 
+}
+15% {
+  translate: 469.053px 0px;
+ 
+}
+17.5% {
+  translate: 453.895px -1.15px;
+ 
+}
+20% {
+  translate: 438.737px 0px;
+ 
+}
+22.5% {
+  translate: 423.579px -1.15px;
+ 
+}
+25% {
+  translate: 408.421px 0px;
+ 
+}
+27.5% {
+  translate: 393.263px -1.15px;
+ 
+}
+30% {
+  translate: 378.105px 0px;
+ 
+}
+32.5% {
+  translate: 362.947px -1.15px;
+ 
+}
+35% {
+  translate: 347.789px 0px;
+ 
+}
+37.5% {
+  translate: 332.632px -1.15px;
+ 
+}
+40% {
+  translate: 317.474px 0px;
+ 
+}
+42.5% {
+  translate: 302.316px -1.15px;
+ 
+}
+45% {
+  translate: 287.158px 0px;
+ 
+}
+47.5% {
+  translate: 272px -1.15px;
+ 
+}
+50% {
+  translate: 256.842px 0px;
+ 
+}
+52.5% {
+  translate: 241.684px -1.15px;
+ 
+}
+55% {
+  translate: 226.526px 0px;
+ 
+}
+57.5% {
+  translate: 211.368px -1.15px;
+ 
+}
+60% {
+  translate: 196.211px 0px;
+ 
+}
+62.5% {
+  translate: 181.053px -1.15px;
+ 
+}
+65% {
+  translate: 165.895px 0px;
+ 
+}
+67.5% {
+  translate: 150.737px -1.15px;
+ 
+}
+70% {
+  translate: 135.579px 0px;
+ 
+}
+72.5% {
+  translate: 120.421px -1.15px;
+ 
+}
+75% {
+  translate: 105.263px 0px;
+ 
+}
+77.5% {
+  translate: 90.105px -1.15px;
+ 
+}
+80% {
+  translate: 74.947px 0px;
+ 
+}
+82.5% {
+  translate: 59.789px -1.15px;
+ 
+}
+85% {
+  translate: 44.632px 0px;
+ 
+}
+87.5% {
+  translate: 29.474px -1.15px;
+ 
+}
+90% {
+  translate: 14.316px 0px;
+ 
+}
+92.5% {
+  translate: -0.842px -1.15px;
+ 
+}
+95% {
+  translate: -16px 0px;
+ 
+}
+100% {
+  translate: -16px 0px;
+ 
+}
+}
