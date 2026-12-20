@@ -67,8 +67,9 @@ img { display: block; }
   background: #fffdfc;
   box-shadow: 0 10px 13px #00000026;
   text-align: center;
-  font: 300 32px/32px Gaegu, cursive;
-  letter-spacing: -2.24px;
+  /* Looser than the Figma 32px / -2.24px, where adjacent glyphs and lines collide. */
+  font: 300 31px/39px Gaegu, cursive;
+  letter-spacing: -0.5px;
 }
 .welcome-speech p { width: 268px; font-weight: inherit; }
 .welcome-about { position: absolute; left: 24px; top: 571px; width: 342px; color: #615760; font-size: 17px; line-height: 26px; text-align: center; }
