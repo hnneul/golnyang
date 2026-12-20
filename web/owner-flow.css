@@ -42,3 +42,13 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
   border-bottom: 2px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
 }
+
+/* 사장님 가게 화면의 흰색 카드 */
+.home-view .chart-box,
+.home-view .owner-deals,
+.detail-view .result-card,
+.detail-view .why-card,
+.detail-view .lane-card,
+.detail-view .graph-card {
+  border: 0;
+}
