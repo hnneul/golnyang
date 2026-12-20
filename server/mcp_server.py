@@ -172,7 +172,7 @@ def parse_time(at: str) -> datetime:
 @mcp.tool()
 def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "") -> dict:
     """손님 위치에서 반경 안에 있는 가게의, 지금 진행 중인 할인을 가까운 순으로 돌려준다.
-    할인은 start~end 기간 안이어야 하고, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
+    할인은 start~end 기간 안이고 가게 영업시간 안이어야 하며, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
     place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
     far_count는 진행 중이지만 반경 밖이라 뺀 할인 수다."""
     if place not in PLACES:
@@ -192,6 +192,16 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
         s = stores.get(d["store_id"])
         if s is None:
             continue
+        hours = s.get("hours")
+        if isinstance(hours, dict):
+            hm = now.strftime("%H:%M")
+            if "월화수목금토일"[now.weekday()] in hours.get("closed_days", []):
+                continue  # 그날 쉬는 가게 (휴무일)
+            if not hours["open"] <= hm <= hours["close"]:
+                continue  # 가게 문 닫은 시간
+            br = hours.get("break")
+            if br and br["start"] <= hm < br["end"]:
+                continue  # 브레이크 타임
         dist = round(distance_m(here, (s["lat"], s["lng"])))
         if dist > radius_m:
             far += 1
@@ -200,6 +210,7 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
             **d, "discount": round((1 - d["sale_price"] / d["price"]) * 100),
             "store": s["name"], "category": s["category"], "distance_m": dist,
             "address": s["address"], "thumb": s.get("thumb"), "map": s.get("map"),
+            "store_close": s["hours"]["close"] if isinstance(s.get("hours"), dict) else None,
         })
     near.sort(key=lambda x: x["distance_m"])
     return {"place": place, "radius_m": radius_m, "at": now.isoformat(timespec="minutes"),
