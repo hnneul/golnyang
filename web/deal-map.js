@@ -7,7 +7,8 @@ function dealHours(d) {
 }
 // 손님·사장님 메인 지도가 함께 쓰는 핀과 할인 카드 (모양은 deal-map.css)
 const DealMap = (() => {
-  const zoom=1.05; // 가장 작은 배율(사장님 지도는 처음 배율). 지도 그림(2200m)이 화면 폭의 1.05배라 반경 1km 원이 화면에 다 들어옴
+  const zoom=1.05; // 가장 작은 배율. 지도 그림(2200m)이 화면 폭의 1.05배라 반경 1km 원이 화면에 다 들어옴
+  const start=2.7; // 처음 배율. 내 위치에서 좌우 약 350m의 핀이 잘리지 않고 보임
   const centerY=area=>(area.clientHeight-24)/2; // 아래 24px은 목록 시트가 덮음
   const clamp=(area,scale,pan)=>{ // 지도 그림 밖의 빈 곳이 보이지 않게 끌 수 있는 거리를 제한
     const size=area.clientWidth*scale, limit=(v,room)=>{const max=Math.max(0,room/2);return Math.max(-max,Math.min(max,v));};
@@ -85,5 +86,5 @@ const DealMap = (() => {
     if(!b)return;
     b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
-  return {zoom,centerY,clamp,gestures,best,pin,card,reveal};
+  return {zoom,start,centerY,clamp,gestures,best,pin,card,reveal};
 })();

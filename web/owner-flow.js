@@ -30,7 +30,7 @@ const mapCenter = {name:"아라동 사거리",lat:33.47445,lng:126.5456578};
 params.delete("place");
 let sort = "near", mapView = {scale:DealMap.zoom,x:0,y:0};
 let focusedStoreId = params.get("focus");
-let picked = {store:focusedStoreId}; // 핀에서 고른 가게와 할인. 없으면 내 가게를 강조
+let picked = {store:focusedStoreId}; // 핀에서 고른 가게와 할인. 없으면 할인율이 가장 높은 가게를 강조
 let dialogAction = null, currentView = "map";
 const toast = message => {
   $("toast").textContent = message; $("toast").hidden = false;
@@ -84,6 +84,10 @@ function showView(name, push = true) {
   if (name === "home") { renderHome(); return requestRecommendation(); }
   if (name === "detail" && result) renderDetail();
 }
+function startView() { // 손님 지도처럼 확대하되, 내 가게가 멀면 내 가게 핀이 보일 만큼만
+  const p = mapPoint(store()), c = mapPoint(mapCenter), far = Math.max(Math.abs(p.x-c.x),Math.abs(p.y-c.y));
+  return {scale:Math.max(DealMap.zoom,Math.min(DealMap.start,740/far)),x:0,y:0};
+}
 function drawMap() {
   const area = $("mapArea"), layer = $("mapLayer"), width = area.clientWidth;
   if (!width) return;
@@ -110,7 +114,12 @@ function renderMap() {
   if (!stores.length) return;
   drawMap();
   const pins = $("mapPins"); pins.replaceChildren();
-  const chosenStore = stores.find(s=>s.id===picked.store && deals.some(d=>d.store_id===s.id && shown(d))) || store();
+  const live = deals.filter(d=>shown(d) && stores.some(s=>s.id===d.store_id))
+    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
+    .filter(d=>distance(mapCenter,d.shop)<=1000);
+  live.sort((a,b)=>distance(mapCenter,a.shop)-distance(mapCenter,b.shop)); // 할인율이 같으면 가까운 가게
+  const spotlight = live.length ? live.reduce((a,b)=>1-b.sale_price/b.price>1-a.sale_price/a.price?b:a).shop : null;
+  const chosenStore = stores.find(s=>s.id===picked.store && deals.some(d=>d.store_id===s.id && shown(d))) || spotlight || store();
   let chosen;
   stores.forEach(s => {
     const ds = deals.filter(d=>d.store_id===s.id && shown(d)), own = s.id===selected, on = s===chosenStore;
@@ -126,23 +135,19 @@ function renderMap() {
     };
     pins.append(b);
   });
-  const live = deals.filter(d=>shown(d) && stores.some(s=>s.id===d.store_id))
-    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
-    .filter(d=>distance(mapCenter,d.shop)<=1000);
-  live.sort((a,b)=>sort==="near"?distance(mapCenter,a.shop)-distance(mapCenter,b.shop):dealHours(a)[1].localeCompare(dealHours(b)[1]));
+  if (sort==="end") live.sort((a,b)=>dealHours(a)[1].localeCompare(dealHours(b)[1]));
   $("dealCount").textContent=live.length;
   $("mapDeals").replaceChildren();
   if (!live.length) $("mapDeals").append(el("p","empty","지금 근처에 진행 중인 할인이 없어요"));
-  const nearest=live.reduce((a,d)=>!a||distance(mapCenter,d.shop)<distance(mapCenter,a)?d.shop:a,null);
   live.forEach(d=>{
-    const row=DealMap.card({shop:d.shop,deal:d,walk:Math.max(1,Math.round(distance(mapCenter,d.shop)/67)),nearest:d.shop===nearest,selected:d.id===chosen});
+    const row=DealMap.card({shop:d.shop,deal:d,walk:Math.max(1,Math.round(distance(mapCenter,d.shop)/67)),nearest:d.shop===spotlight,selected:d.id===chosen});
     row.onclick=()=>openCustomerStore(d);
     $("mapDeals").append(row);
   });
 }
 function installMap() {
   DealMap.gestures($("mapArea"),()=>mapView,drawMap);
-  $("centerMap").onclick=()=>{mapView={scale:DealMap.zoom,x:0,y:0};renderMap();};
+  $("centerMap").onclick=()=>{mapView=startView();renderMap();};
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
   $("sortEnd").onclick=()=>{sort="end";$("sortEnd").classList.add("selected");$("sortNear").classList.remove("selected");renderMap();};
@@ -375,6 +380,7 @@ window.addEventListener("popstate",()=>{
     ({stores,deals}=await loadBoard());
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     if(!demo)views=(await api("/api/owner/"+selected+"?at="+encodeURIComponent(params.get("at")||""))).views.filter(v=>v.hour>=10 && v.hour<=21);
+    mapView=startView();
     installMap();
     const initial=location.hash.slice(1);
     await showView(initial==="home" || initial==="detail"?"home":"map",false);
