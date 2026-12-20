@@ -61,6 +61,10 @@ function add(parent,tag,cls,text) {
 function imageIcon(s) {
   const img=document.createElement("img");img.src="img/ui/icon_"+(icons[s.category]||"gift")+".png";img.alt="";return img;
 }
+// 손님이 고른 위치. 지도의 places와 같은 순서 (주소의 place 번호)
+const places=[{lat:33.47445,lng:126.5456578},{lat:33.4762712,lng:126.5449451}];
+const distance=(a,b)=>Math.hypot((a.lat-b.lat)*110574,(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180));
+const walkMinutes=(a,b)=>Math.max(1,Math.round(distance(a,b)/67));
 function show(d,s) {
   const [start,end]=hours(d), n=now(), pct=Math.round((1-d.sale_price/d.price)*100);
   $("pCat").textContent=s.category;$("pStore").textContent=s.name;
@@ -119,16 +123,25 @@ function show(d,s) {
       setInterval(checkExpiration,15000);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkExpiration();});
     }
-    const others=current.filter(d=>d!==main);
+    // 이 가게의 할인(거리 0)부터 가까운 가게 순으로 2개까지
+    const others=current.filter(d=>d!==main).map(deal=>({deal,shop:s}))
+      .concat(deals.filter(d=>d.store_id!==s.id && live(d)).map(deal=>({deal,shop:stores.find(x=>x.id===deal.store_id)})))
+      .filter(o=>o.shop).sort((a,b)=>distance(s,a.shop)-distance(s,b.shop)).slice(0,2);
     $("othersHead").hidden=false;
     if(!others.length)add($("deals2"),"p","none other-empty","다른 할인은 아직 없어요.");
-    others.forEach(d=>{
-      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(d.item==="우유 식빵" ? {category:"카페"} : s));
+    others.forEach(({deal:d,shop})=>{
+      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(d.item==="우유 식빵" ? {category:"카페"} : shop));
+      add(box,"div","d-store",shop===s?"이 가게":shop.name+" · 여기서 도보 "+walkMinutes(s,shop)+"분");
       add(box,"div","d-name",d.item);
       const price=add(box,"div","d-price");add(price,"span","pct",Math.round((1-d.sale_price/d.price)*100)+"%");
       add(price,"span","now",money(d.sale_price));
       const till=add(box,"div","till");add(till,"span","was",money(d.price));till.append(" · "+hours(d)[1]+"까지");
-      box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>location.href="customer-store.html?"+new URLSearchParams([...q].filter(([k])=>k!=="deal"&&k!=="same").concat([["deal",d.id],["same","1"]]));
+      box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>{
+        const p=new URLSearchParams(q);p.set("deal",d.id);
+        if(shop===s)p.set("same","1");
+        else {p.delete("same");p.set("store",shop.id);p.set("walk",walkMinutes(places[q.get("place")==="1"?1:0],shop));}
+        location.href="customer-store.html?"+p;
+      };
       box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};
     });
   }catch{$("ownerWord").textContent="가게 정보를 불러오지 못했어요."; $("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}
