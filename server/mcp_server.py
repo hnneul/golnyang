@@ -10,7 +10,9 @@ import json
 import math
 import os
 import random
+import time
 from collections import defaultdict
+from contextlib import contextmanager
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
@@ -21,10 +23,14 @@ from mcp.server.mcpserver import MCPServer  # mcp 2.x에서 FastMCP가 MCPServer
 from mcp.server.mcpserver.exceptions import ToolError  # 이걸로 내야 오류 문구가 Claude에게 전달됨
 
 load_dotenv(Path(__file__).parent.parent / ".env")  # 자식 프로세스에는 부모의 환경 변수가 일부만 넘어와서 직접 읽음
+# 배포 서버 시계는 UTC라서 한국 시간으로 맞춘다 (Windows에는 tzset이 없어 컴퓨터 시간을 그대로 씀)
+if hasattr(time, "tzset"):
+    os.environ["TZ"] = "Asia/Seoul"
+    time.tzset()
 DATA = Path(__file__).parent.parent / "data"
 STORES = json.loads((DATA / "stores.json").read_text(encoding="utf-8"))
 WEEKDAY = json.loads((DATA / "ara_weekday.json").read_text(encoding="utf-8"))  # data/make_weekday.py로 만듦
-DEALS_FILE = DATA / "deals.json"  # 할인 목록. register_deal(#12)도 이 파일에 쓴다
+DEALS_FILE = DATA / "deals.json"  # 할인 목록. DATABASE_URL이 있으면 DB를 쓰고, 이 파일은 DB의 처음 상태가 된다
 
 mcp = MCPServer("golnyang")
 
@@ -38,6 +44,54 @@ PLACES = {
 DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
 DEMO_RAIN_FROM = 18  # 시연용 비는 저녁부터: 하루 종일 오면 날씨가 추천 시각을 바꿀 수 없음
 SKY = [(0, "맑음"), (3, "구름"), (48, "안개"), (67, "비"), (77, "눈"), (82, "소나기"), (99, "뇌우")]
+
+
+def read_deals_file() -> list[dict]:
+    return json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
+
+
+@contextmanager
+def deals_db():
+    """할인 목록을 담은 DB 연결. 표가 없으면 만들고 deals.json 내용으로 채운다.
+    ponytail: 목록 전체를 한 줄(JSON)에 담음. 할인이 수천 개가 되면 할인마다 한 줄로 나누기"""
+    import psycopg  # DB를 쓸 때만 필요
+
+    # prepare_threshold=None: Supabase 풀러(6543 포트)는 prepared statement를 지원하지 않음
+    with psycopg.connect(os.environ["DATABASE_URL"], prepare_threshold=None, connect_timeout=10) as conn:
+        if conn.execute("SELECT to_regclass('public.golnyang_deals')").fetchone()[0] is None:
+            conn.execute("SELECT pg_advisory_xact_lock(4545)")  # 동시에 처음 열려도 한 번만 만들기
+            conn.execute("CREATE TABLE IF NOT EXISTS public.golnyang_deals (id int PRIMARY KEY, body text NOT NULL)")
+            # Supabase는 public 표를 API로도 열어 두므로 막는다. 이 서버는 표 주인이라 그대로 쓸 수 있음
+            conn.execute("ALTER TABLE public.golnyang_deals ENABLE ROW LEVEL SECURITY")
+            conn.execute("INSERT INTO public.golnyang_deals VALUES (1, %s) ON CONFLICT DO NOTHING",
+                         (json.dumps(read_deals_file(), ensure_ascii=False),))
+        yield conn
+
+
+def load_deals() -> list[dict]:
+    if not os.environ.get("DATABASE_URL"):
+        return read_deals_file()
+    with deals_db() as conn:
+        return json.loads(conn.execute("SELECT body FROM public.golnyang_deals WHERE id = 1").fetchone()[0])
+
+
+@contextmanager
+def edit_deals():
+    """할인 목록을 고칠 때: with 안에서 목록을 바꾸면 끝날 때 저장하고, 오류가 나면 저장하지 않는다."""
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:  # FOR UPDATE: 둘이 동시에 고쳐도 하나씩 차례로
+            body = conn.execute("SELECT body FROM public.golnyang_deals WHERE id = 1 FOR UPDATE").fetchone()[0]
+            deals = json.loads(body)
+            yield deals
+            conn.execute("UPDATE public.golnyang_deals SET body = %s WHERE id = 1",
+                         (json.dumps(deals, ensure_ascii=False),))
+        return
+    # ponytail: 파일은 읽기-쓰기 사이 잠금 없음. 로컬 시연은 사장님 한 명이라 괜찮음
+    deals = read_deals_file()
+    yield deals
+    # 한 줄에 할인 하나씩 (data/deals.json 모양 유지, git diff 보기 쉽게)
+    lines = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals)
+    DEALS_FILE.write_text(f"[\n{lines}\n]\n" if deals else "[]\n", encoding="utf-8")
 
 
 def find_store(name: str) -> dict:
@@ -177,13 +231,18 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
     place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
     far_count는 반경 밖이라 뺀 할인 수다. origin_store를 주면 그 가게를 기준으로 검색하고
     자기 가게는 뺀다. include_scheduled는 해당 날짜의 예약 할인도 포함한다."""
+    return nearby_in(load_deals(), place, radius_m, at, origin_store, include_scheduled)
+
+
+def nearby_in(deals: list[dict], place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "",
+              origin_store: str = "", include_scheduled: bool = False) -> dict:
+    """find_nearby_deals의 계산 부분. 여러 시각을 볼 때 목록을 한 번만 읽으려고 나눔"""
     if not origin_store and place not in PLACES:
         raise ToolError(f"'{place}'는 모르는 위치입니다. 고를 수 있는 곳: {', '.join(PLACES)}")
     origin = find_store(origin_store) if origin_store else None
     here = (origin["lat"], origin["lng"]) if origin else PLACES[place]
     now = parse_time(at)
     stores = {s["id"]: s for s in STORES}
-    deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
     near, far = [], 0
     for d in deals:
         # 예약(publish_at)이 있으면 그 시각부터 보인다. 없으면 할인 시작 시각부터
@@ -287,16 +346,12 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
     if pub >= t1:
         raise ToolError(f"올릴 시각({pub:%H:%M})이 마감({end})보다 앞이어야 합니다.")
 
-    deals = json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
-    # ponytail: 읽고-쓰기 사이 잠금 없음. 시연은 사장님 한 명이라 괜찮고, 동시에 여럿 올리면 DB로
-    deal = {"id": f"d{max((int(x['id'][1:]) for x in deals), default=0) + 1:02d}", "store_id": s["id"],
-            "item": item, "price": price, "sale_price": sale_price,
-            "start": t0.isoformat(timespec="minutes"), "end": t1.isoformat(timespec="minutes"),
-            "publish_at": pub.isoformat(timespec="minutes"), "note": note, "copy": copy}
-    deals.append(deal)
-    # 한 줄에 할인 하나씩 (data/deals.json 모양 유지, git diff 보기 쉽게)
-    DEALS_FILE.write_text("[\n" + ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals) + "\n]\n",
-                          encoding="utf-8")
+    with edit_deals() as deals:
+        deal = {"id": f"d{max((int(x['id'][1:]) for x in deals), default=0) + 1:02d}", "store_id": s["id"],
+                "item": item, "price": price, "sale_price": sale_price,
+                "start": t0.isoformat(timespec="minutes"), "end": t1.isoformat(timespec="minutes"),
+                "publish_at": pub.isoformat(timespec="minutes"), "note": note, "copy": copy}
+        deals.append(deal)
     return deal
 
 

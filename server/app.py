@@ -15,14 +15,15 @@ from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from server import agent, owner
 from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spending_pattern, get_view_stats,
-                               minutes, register_deal)
+                               load_deals, minutes, nearby_in, register_deal)
 
 from server.mcp_server import PLACES, find_nearby_deals
 from server.recommend_times import publication_slots
@@ -37,6 +38,26 @@ MODEL = "claude-opus-5-5"
 client = anthropic.Anthropic()
 app = FastAPI(title="골냥이")
 app.include_router(owner.router)  # 내 가게 홈, 손님용 가게 상세 (#50)
+
+
+@app.middleware("http")
+async def site_password(request: Request, call_next):
+    """배포한 주소를 아무나 열어 Claude 요금이 나가지 않게 사이트 전체에 공용 비밀번호를 건다.
+    SITE_PASSWORD가 없으면 로컬에서는 그냥 열리고, Vercel에서는 실수로 열리지 않게 막는다. 아이디는 아무거나 됨"""
+    expected = os.getenv("SITE_PASSWORD")
+    if not expected:
+        if os.getenv("VERCEL"):
+            return PlainTextResponse("SITE_PASSWORD를 설정해 주세요", 503)
+        return await call_next(request)
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    try:
+        given = base64.b64decode(token, validate=True).partition(b":")[2] if scheme.lower() == "basic" else b""
+    except ValueError:
+        given = b""
+    if not secrets.compare_digest(given, expected.encode()):
+        return PlainTextResponse("비밀번호가 필요해요", 401,
+                                 headers={"WWW-Authenticate": 'Basic realm="golnyang", charset="UTF-8"'})
+    return await call_next(request)
 
 
 class ChatRequest(BaseModel):
@@ -310,11 +331,11 @@ def hhmm(m: int) -> str:
 
 def alley_deals(store_id: str, d: date) -> list[dict]:
     """추천 화면의 '골목 할인 시간' (#22): 그날 시간을 정해 할인하는 옆 가게와 그 시간.
-    find_nearby_deals를 30분마다 불러 처음·마지막으로 보인 시각을 쓴다. 하루 종일 하는 할인은 뺀다."""
+    주변 할인을 30분마다 계산해 처음·마지막으로 보인 시각을 쓴다. 하루 종일 하는 할인은 뺀다."""
     # ponytail: 30분 단위라 17:45 시작은 18:00으로 보임. 더 정확해야 하면 deals.json의 hours를 직접 읽기
-    seen = {}
+    seen, deals = {}, load_deals()
     for m in range(0, 24 * 60, 30):
-        for x in find_nearby_deals(at=f"{d}T{hhmm(m)}")["deals"]:
+        for x in nearby_in(deals, at=f"{d}T{hhmm(m)}")["deals"]:
             # 여러 날 내내 하는 할인은 시간을 정한 게 아니라서 뺀다 (영업시간에만 보여 00:00으로는 못 거름)
             all_day = "hours" not in x and x["start"][:10] != x["end"][:10]
             if x["store_id"] != store_id and not all_day:

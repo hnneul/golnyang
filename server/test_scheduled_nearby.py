@@ -1,8 +1,10 @@
 """추천용 주변 할인에서 예약과 자기 가게 제외를 확인한다."""
 import json
+import os
 import unittest
 from unittest.mock import Mock, patch
 
+os.environ["DATABASE_URL"] = ""  # .env에 배포 DB가 있어도 파일을 쓰게
 from server import mcp_server
 
 

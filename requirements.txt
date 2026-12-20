@@ -2,3 +2,4 @@ fastapi
 uvicorn
 anthropic[mcp]>=2.16
 python-dotenv
+psycopg[binary]
