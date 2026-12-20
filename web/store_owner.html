@@ -35,23 +35,21 @@
 
   /* 가게 헤더 */
   .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
-  .avatar{width:58px; height:58px; border-radius:18px; border:2px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
-  .avatar svg{width:34px}
+  .avatar{position:relative; width:58px; height:58px; flex:none}
+  .avatar img{width:100%; height:100%; display:block}
+  .avatar .face{position:absolute; left:26%; top:38%; width:48%; height:40%; display:grid; place-items:center; background:#fff} /* 그림 속 얼굴에 업종 아이콘 */
+  .avatar .face img{object-fit:contain}
   .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em}
   .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
   .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
   .dot{color:var(--line2)}
 
-  /* 미니 지도 */
-  .minimap{position:relative; height:140px; margin-top:16px; border:2px solid var(--ink); border-radius:20px; overflow:hidden;
-    background:#F0ECE4; background-image:linear-gradient(#e4ded5 2px,transparent 2px),linear-gradient(90deg,#e4ded5 2px,transparent 2px); background-size:46px 46px; background-position:center}
-  .road{position:absolute; background:#fff; border:1.5px solid var(--line)}
-  .r1{left:0; right:0; top:56px; height:24px}
-  .r2{top:0; bottom:0; left:150px; width:24px}
-  .map-pin{position:absolute; left:50%; top:44%; transform:translate(-50%,-100%); display:grid; justify-items:center}
-  .map-pin .cat{width:38px; height:38px; border-radius:50%; background:var(--ink); border:3px solid #fff; display:grid; place-items:center; box-shadow:0 3px 0 #0002}
-  .map-pin .cat svg{width:21px; color:#fff}
-  .map-pin .lbl{margin-top:5px; padding:3px 9px; background:#fff; border:1.5px solid var(--ink); border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap}
+  /* 미니 지도 (피그마 실제 에셋) */
+  .minimap{position:relative; margin-top:16px}
+  .minimap > img{display:block; width:100%; border-radius:18px}
+  .minimap .face{position:absolute; left:46.6%; top:31%; width:6.8%; height:16%; display:grid; place-items:center; background:#fff} /* 그림 속 핀 얼굴에 업종 아이콘 */
+  .minimap .face img{width:100%; height:100%; object-fit:contain}
+  .minimap .lbl{position:absolute; right:3.8%; bottom:8%; min-width:22.5%; height:16.5%; padding:0 10px; display:grid; place-items:center; background:#fff; border:1.2px solid var(--ink); border-radius:999px; font-size:11px; white-space:nowrap}
 
   /* AI 추천 카드 (어두운 배경) */
   .ai{margin-top:26px; background:var(--ink); color:#fff; border-radius:24px; padding:22px 20px}
@@ -83,9 +81,7 @@
   .deals{display:grid; gap:10px}
   .deal{display:flex; align-items:center; gap:12px; border:2px solid var(--ink); border-radius:16px; background:#fff; padding:13px 14px}
   .deal.ended{border-color:var(--line); opacity:.55}
-  .deal .ic{width:40px; height:40px; border-radius:11px; border:1.5px solid var(--ink); background:var(--muted); display:grid; place-items:center; flex:none}
-  .deal.ended .ic{border-color:var(--line)}
-  .deal .ic svg{width:22px; color:var(--ink)}
+  .deal .avatar{width:42px; height:42px}
   .deal .mid{flex:1; min-width:0}
   .deal .d-name{font-size:14.5px; font-weight:800}
   .deal .d-sub{display:flex; align-items:center; gap:7px; margin-top:5px; font-size:11.5px; color:var(--sub)}
@@ -138,20 +134,18 @@
   <div class="wrap">
     <!-- 가게 헤더 -->
     <div class="store-head">
-      <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="9.5" cy="12" r="1" fill="currentColor"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/><path d="M11 15h2"/></svg></div>
+      <div class="avatar"><img src="img/store/cat_avatar.png" alt="" /><span class="face"><img alt="" /></span></div>
       <div>
         <div class="name" id="storeName">불러오는 중</div>
         <div class="meta"><span class="chip" id="storeCat">내 가게</span><span class="dot">·</span><span id="hours"></span></div>
       </div>
     </div>
 
-    <!-- 미니 지도 -->
-    <div class="minimap" aria-label="가게 위치 지도">
-      <div class="road r1"></div><div class="road r2"></div>
-      <div class="map-pin">
-        <div class="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg></div>
-        <div class="lbl" id="mapName"></div>
-      </div>
+    <!-- 미니 지도 (피그마 실제 에셋) -->
+    <div class="minimap">
+      <img src="img/store/minimap.png" alt="가게 위치 지도" />
+      <span class="face"><img id="mapIcon" alt="" /></span>
+      <span class="lbl" id="mapName"></span>
     </div>
 
     <!-- AI 추천 카드 -->
@@ -219,7 +213,7 @@
   const q = new URLSearchParams(location.search), storeId = q.get("store") || "s01", at = q.get("at") || "";
   const api = `/api/owner/${encodeURIComponent(storeId)}`, atQuery = at ? "?at=" + encodeURIComponent(at) : "";
   const STATUS = { reserved: ["예약됨", "b-wait"], live: ["진행 중", "b-live"], ended: ["마감", "b-end"] };
-  const ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3 3-5 7-5s7 2 7 5c0 1-1 2-2 2H7c-1 0-2-1-2-2z"/><path d="M6 13l1 6h10l1-6"/></svg>`;
+  const ICON = { 빵집: "bread", 과일가게: "apple", 정육점: "meat", 마트: "cart", 카페: "cup", 옷가게: "shirt", 타로가게: "tarot", 소품가게: "gift", 레스토랑: "pan", 중국집: "bowl", 분식집: "pot" };
   let nowTime = "", picked = null;
 
   // 다른 화면으로 갈 때 가게와 시연용 시각·날씨를 그대로 넘김
@@ -249,6 +243,7 @@
     nowTime = r.now.slice(11, 16);
     $("storeName").textContent = $("mapName").textContent = s.name;
     $("storeCat").textContent = s.category;
+    $("mapIcon").src = document.querySelector(".avatar .face img").src = `img/ui/icon_${ICON[s.category] || "gift"}.png`;
     $("hours").textContent = `영업 ${h.open} ~ ${h.close}` + (h.closed_days.length ? ` · ${h.closed_days.join(", ")} 휴무` : "");
     drawViews(r.views);
     drawDeals(r.deals);
@@ -266,7 +261,7 @@
     if (!deals.length) add($("deals"), "p", "none", "아직 올린 할인이 없어요");
     deals.forEach((d) => {
       const row = add($("deals"), "div", "deal" + (d.status === "ended" ? " ended" : ""));
-      add(row, "div", "ic").innerHTML = ICON;
+      row.append(document.querySelector(".store-head .avatar").cloneNode(true));
       const mid = add(row, "div", "mid"), [word, cls] = STATUS[d.status];
       add(mid, "div", "d-name", d.item);
       const line = add(mid, "div", "d-sub");
