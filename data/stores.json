@@ -399,12 +399,12 @@
       {
         "name": "연애운",
         "price": 15000,
-        "photo": null
+        "photo": "img/items/s07-2.jpg"
       },
       {
         "name": "2027 신년운세",
         "price": 25000,
-        "photo": null
+        "photo": "img/items/s07-3.jpg"
       }
     ],
     "lat": 33.473862,
@@ -450,17 +450,17 @@
       {
         "name": "고양이 키링",
         "price": 6000,
-        "photo": null
+        "photo": "img/items/s08-1.jpg"
       },
       {
         "name": "고양이 인형(중)",
         "price": 18000,
-        "photo": null
+        "photo": "img/items/s08-2.jpg"
       },
       {
         "name": "에코백",
         "price": 15000,
-        "photo": null
+        "photo": "img/items/s08-3.jpg"
       }
     ],
     "lat": 33.468572,
@@ -514,17 +514,17 @@
       {
         "name": "흑돼지 크림 파스타",
         "price": 17000,
-        "photo": null
+        "photo": "img/items/s09-1.jpg"
       },
       {
         "name": "딱새우 리조또",
         "price": 19000,
-        "photo": null
+        "photo": "img/items/s09-2.jpg"
       },
       {
         "name": "채끝 스테이크",
         "price": 32000,
-        "photo": null
+        "photo": "img/items/s09-3.jpg"
       }
     ],
     "lat": 33.475671,
@@ -577,17 +577,17 @@
       {
         "name": "짜장면",
         "price": 7000,
-        "photo": null
+        "photo": "img/items/s10-1.jpg"
       },
       {
         "name": "짬뽕",
         "price": 8500,
-        "photo": null
+        "photo": "img/items/s10-2.jpg"
       },
       {
         "name": "탕수육(소)",
         "price": 16000,
-        "photo": null
+        "photo": "img/items/s10-3.jpg"
       }
     ],
     "lat": 33.476304,
@@ -637,17 +637,17 @@
       {
         "name": "떡볶이",
         "price": 4500,
-        "photo": null
+        "photo": "img/items/s11-1.jpg"
       },
       {
         "name": "김밥",
         "price": 3500,
-        "photo": null
+        "photo": "img/items/s11-2.jpg"
       },
       {
         "name": "라볶이",
         "price": 6000,
-        "photo": null
+        "photo": "img/items/s11-3.jpg"
       }
     ],
     "lat": 33.47237,
