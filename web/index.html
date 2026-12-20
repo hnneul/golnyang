@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>로그인 · 골냥이</title>
   <script>
-    // 첫 방문이면 환영 화면부터 (가입 화면에서 #owner로 돌아올 때는 제외)
-    if (!location.hash && !localStorage.getItem("welcomed")) location.replace("welcome.html");
+    // 새로 열 때마다 환영 화면부터 (가입 화면에서 #owner로 돌아올 때는 제외)
+    if (!location.hash && !sessionStorage.getItem("welcomed")) location.replace("welcome.html");
   </script>
   <link rel="stylesheet" href="login.css?v=10">
   <script src="terms.js" defer></script>

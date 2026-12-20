@@ -13,12 +13,14 @@ import os
 import secrets
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlencode
 
 import anthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi import Path as PathParam
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
@@ -270,6 +272,12 @@ def logout(response: Response):
     return {}
 
 
+@app.get("/api/owner-session")
+def owner_session(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return {"store_id": owner.session_store(request)}
+
+
 class DealHours(BaseModel):
     start: str  # "18:00"
     end: str
@@ -442,5 +450,26 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
             "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}
 
 
+class OwnerProtectedFiles(StaticFiles):
+    """사장님 HTML은 로그인한 가게만 열고 브라우저/공유 캐시에 남기지 않는다."""
+    protected = {"owner-map.html", "owner-mypage.html", "owner-photo.html", "owner.html", "store_owner.html"}
+
+    async def get_response(self, path, scope):
+        if path in self.protected:
+            request = Request(scope)
+            try:
+                store_id = owner.session_store(request)
+            except HTTPException:
+                return RedirectResponse("/index.html#owner", headers={"Cache-Control": "no-store"})
+            if request.query_params.get("store") != store_id:
+                query = dict(request.query_params)
+                query["store"] = store_id
+                return RedirectResponse("/" + path + "?" + urlencode(query), headers={"Cache-Control": "no-store"})
+            response = await super().get_response(path, scope)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+        return await super().get_response(path, scope)
+
+
 # 맨 마지막에 둬야 /api 경로를 가리지 않음
-app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
+app.mount("/", OwnerProtectedFiles(directory=ROOT / "web", html=True), name="web")
