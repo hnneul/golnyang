@@ -23,3 +23,22 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
 .map-pin .pin-face > *{position:relative;z-index:2}
 .map-pin .pin-percent{z-index:3}
 .map-pin.is-owner .pin-face{background-color:transparent;color:var(--ink)}
+
+/* 위치 선택 화살표 */
+.place > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  font-size: 0;
+  line-height: 1;
+}
+.place > span::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
