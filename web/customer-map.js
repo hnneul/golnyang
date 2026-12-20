@@ -20,9 +20,9 @@ function localStamp(d) {
 }
 function live(d) {
   const stamp=localStamp(now()), day=stamp.slice(0,10), time=stamp.slice(11);
-  const hours=(d.hours||"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
-  const start=hours ? hours[1] : (d.start||"").slice(11,16);
-  const end=hours ? hours[2] : (d.end||"").slice(11,16);
+  const hours=(typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
+  const start=hours ? hours[1] : (d.hours?.start || (d.start||"").slice(11,16));
+  const end=hours ? hours[2] : (d.hours?.end || (d.end||"").slice(11,16));
   return (d.start||"").slice(0,10)<=day && (d.end||"").slice(0,10)>=day &&
     (!d.publish_at || d.publish_at.slice(0,16)<=stamp) && start<=time && time<end;
 }

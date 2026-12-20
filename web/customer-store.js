@@ -9,7 +9,8 @@ const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.ge
 const money=n=>Number(n).toLocaleString("ko-KR")+"원";
 const icons={빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"};
 function hours(d) {
-  const m=(d.hours||"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
+  if(d.hours && typeof d.hours==="object" && d.hours.start && d.hours.end)return [d.hours.start,d.hours.end];
+  const m=(typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
   return m?[m[1],m[2]]:[(d.start||"").slice(11,16),(d.end||"").slice(11,16)];
 }
 function live(d) {
@@ -18,6 +19,22 @@ function live(d) {
   return (d.start||"").slice(0,10)<=today && (d.end||"").slice(0,10)>=today &&
     (!d.publish_at || d.publish_at.slice(0,16)<=today+"T"+time) && a<=time && time<b;
 }
+function ended(d) {
+  const n=now(), today=day(n), time=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  const startDay=(d.start||"").slice(0,10), endDay=(d.end||"").slice(0,10);
+  return !!endDay && (today>endDay || (today>=startDay && today<=endDay && time>=hours(d)[1]));
+}
+function showExpired() {
+  const dialog=$("expiredDialog");
+  if(!dialog.open)dialog.showModal();
+}
+function otherDeals() {
+  const p=new URLSearchParams(q);
+  ["from","store","deal","walk","owner","focus","state"].forEach(k=>p.delete(k));
+  location.href="customer-map.html?"+p;
+}
+$("otherDealsBtn").onclick=otherDeals;
+$("expiredDialog").addEventListener("cancel",e=>{e.preventDefault();otherDeals();});
 function back(focus=false) {
   if(q.get("from")==="customer"){
     const p=new URLSearchParams(q);
@@ -60,6 +77,8 @@ function show(d,s) {
     if(!s)throw new Error();
     let deals=data.deals, localDeals=false;
     try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local)){deals=local;localDeals=true;}}catch{}
+    const requested=deals.find(d=>d.id===q.get("deal") && d.store_id===s.id);
+    const requestedEnded=!!requested && ended(requested);
     const current=deals.filter(d=>d.store_id===s.id && live(d));
     if(q.get("demo")==="1" || !localDeals){
       // 시연용 할인은 각 가게의 메뉴에서 만들고 같은 상품은 중복하지 않습니다.
@@ -89,6 +108,12 @@ function show(d,s) {
       : (main && main.copy) || "아직 등록된 한마디가 없어요.");
     $("noDeal").hidden=!!main;$("promo").hidden=!main;
     if(main)show(main,s);
+    if(requestedEnded)showExpired();
+    else if(main && !q.has("at") && q.get("demo")!=="1"){
+      const checkExpiration=()=>{if(ended(main))showExpired();};
+      setInterval(checkExpiration,15000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkExpiration();});
+    }
     const others=current.filter(d=>d!==main);
     $("othersHead").hidden=false;
     if(!others.length)add($("deals2"),"p","none other-empty","다른 할인은 아직 없어요.");
