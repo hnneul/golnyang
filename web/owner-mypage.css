@@ -1,9 +1,9 @@
 
 .mypage { padding: 28px 16px 48px; }
-.mypage-header { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; margin-bottom: 22px; }
+.mypage-header { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; margin-bottom: 22px; padding-inline: 52px; }
 .mypage-header h1 { margin: 0; font-size: 20px; font-weight: 400; }
-.mypage-back { position: absolute; left: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; }
-.mypage-back img { display: block; width: 8px; height: 14px; }
+.mypage-back { position: absolute; left: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ink); border-bottom-width: 3px; border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; }
+.mypage-back svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .profile-card, .mypage-menu { background: var(--white); border-radius: 22px; padding: 18px; }
 .profile-top { display: flex; align-items: center; gap: 13px; }
 .profile-avatar { width: 60px; height: 62px; display: grid; place-items: center; background: url("./img/ui/cat-frame.svg") center / contain no-repeat; flex: none; }
