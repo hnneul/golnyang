@@ -25,6 +25,7 @@ from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spendi
                                minutes, register_deal)
 
 from server.mcp_server import PLACES, find_nearby_deals
+from server.recommend_times import publication_slots
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -285,7 +286,8 @@ RECOMMEND_PROMPT = """오늘은 {today}({today_wd})입니다. 사장님 가게�
 {day}({wd})에 할인 글을 손님 화면에 올릴 가장 좋은 시각 하나를 골라 주세요.
 
 - get_spending_pattern(store="{id}", day="{day}")과 get_weather(day="{day}")를 꼭 부르세요.
-- find_nearby_deals(at="{day}T15:00"), (at="{day}T18:00")처럼 시각을 바꿔 불러 주변 가게 할인 시간을 보세요.
+- find_nearby_deals(origin_store="{id}", at="{nearby_at}", include_scheduled=true)를 불러 주변 가게의 진행 중이거나 예약된 할인을 보세요.
+  publish_at은 글 공개 시각, start/end는 할인 기간, hours는 하루 중 할인 시간이에요. 자기 가게는 제외돼요.
 - 시각은 이 순서로 정하세요. 위의 규칙이 먼저입니다.
   1. 강수확률 60% 이상인 시간대는 손님이 결제할 시간대 후보에서 빼세요. 모두 비가 오면 빼지 마세요.
   2. 골목 조율: 밥집(레스토랑, 중국집, 분식집)과 빵집은 서로 돕는 사이예요. 남은 후보에 상대 업종의 할인이
@@ -342,9 +344,8 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
 
     wd = "월화수목금토일"[d.weekday()]
     h = s["hours"]
-    # 고를 수 있는 시각: 영업시간 안의 30분 단위, 오늘이면 지금부터
-    slots = [t for t in map(hhmm, range(0, 24 * 60, 30))
-             if h["open"] <= t < h["close"] and (d > now.date() or t >= f"{now:%H:%M}")]
+    # 영업시간 안의 30분 단위에서 브레이크와 지난 시각을 제외한다.
+    slots = publication_slots(h, d, now)
     closed = wd in h["closed_days"]
     if closed or not slots:
         why = f"{wd}요일은 쉬는 날이에요" if closed else "영업이 곧 끝나서 올릴 시간이 없어요"
@@ -360,7 +361,8 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
     system = RECOMMEND_PROMPT.format(
         today=now.date(), today_wd="월화수목금토일"[now.weekday()], name=s["name"], category=s["category"],
         open=h["open"], close=h["close"], brk=brk, closed=", ".join(h["closed_days"]) or "없음",
-        day=d, wd=wd, id=s["id"], slots=", ".join(slots))
+        day=d, wd=wd, id=s["id"], nearby_at=now.isoformat(timespec="minutes") if d == now.date() else f"{d}T00:00",
+        slots=", ".join(slots))
     # 목록 밖의 시각은 답할 수 없게 enum으로 묶는다
     schema = {**RECOMMEND_SCHEMA, "properties": {**RECOMMEND_SCHEMA["properties"],
                                                  "best_time": {"type": "string", "enum": slots}}}
