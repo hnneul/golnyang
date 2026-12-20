@@ -91,6 +91,12 @@ function drawMap() {
 }
 function renderMap() {
   if (!stores.length) return;
+  const live = deals.filter(d=>dealStatus(d)==="live" && stores.some(s=>s.id===d.store_id))
+    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
+    .filter(d=>distance(mapCenter,d.shop)<=1000);
+  live.sort((a,b)=>sort==="near"?distance(mapCenter,a.shop)-distance(mapCenter,b.shop):dealHours(a)[1].localeCompare(dealHours(b)[1]));
+  $("dealCount").textContent=live.length;
+
   drawMap();
   const pins = $("mapPins"); pins.replaceChildren();
   stores.forEach(s => {
@@ -117,11 +123,6 @@ function renderMap() {
     b.onclick=()=>{ if(s.id===selected) showView("home"); else if(ds[0]) openCustomerStore(ds[0]); };
     pins.append(b);
   });
-  const live = deals.filter(d=>dealStatus(d)==="live" && stores.some(s=>s.id===d.store_id))
-    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
-    .filter(d=>distance(mapCenter,d.shop)<=1000);
-  live.sort((a,b)=>sort==="near"?distance(mapCenter,a.shop)-distance(mapCenter,b.shop):dealHours(a)[1].localeCompare(dealHours(b)[1]));
-  $("dealCount").textContent=live.length;
   $("mapDeals").replaceChildren();
   if (!live.length) $("mapDeals").append(el("p","empty","지금 근처에 진행 중인 할인이 없어요"));
   live.forEach(d=>{
@@ -348,12 +349,9 @@ window.addEventListener("popstate",()=>{const name=location.hash.slice(1);showVi
     const data=await api("owner-demo.json");stores=data.stores;deals=data.deals;
     try {
       const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));
-      const today=isoDay(dateNow());
       const hasCurrentDemoData=Array.isArray(local) && local.some(d =>
-        d && stores.some(s=>s.id===d.store_id) &&
-        typeof d.start==="string" && typeof d.end==="string" &&
-        d.start.slice(0,10)<=today && d.end.slice(0,10)>=today &&
-        dealHours(d).every(Boolean)
+        d && stores.some(s=>s.id===d.store_id && distance(mapCenter,s)<=1000) &&
+        dealStatus(d)==="live" && dealHours(d).every(Boolean)
       );
       if(Array.isArray(local) && (!demo || hasCurrentDemoData)) deals=local;
     }catch{}
