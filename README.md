@@ -18,48 +18,98 @@
 | 사진 한 장 등록 | 상품·가격표 사진 → Claude가 상품명·가격을 읽음 → 사장님이 확인·수정 | #11, #14 |
 | 홍보글 생성 | 가게 말투 Skill로 당근·인스타용 글 작성 | #15, #16, #17 |
 | **올릴 시간 추천** | MCP 도구로 카드 소비 패턴·날씨·조회 기록을 불러와 추천 시간 + 이유 | #18~#22 |
-| 근처 손님 목록 | 내 위치 1km 안 할인만 목록으로 | #23, #24 |
+| **골목 조율** | 추천할 때 옆 가게 할인 시간도 봄. 밥집과 빵집처럼 서로 돕는 업종은 시간을 맞추고, 빵집과 카페처럼 손님을 나눠 갖는 업종은 엇갈리게 | #22 |
+| 근처 손님 목록·지도 | 고른 위치에서 1km 안 할인만 목록과 지도로 | #23, #24, #58 |
+| 가게 상세 | 손님이 보는 가게 정보와 지금 하는 할인 | #50 |
+| 사장님 로그인·내 가게 | 준비된 가게 계정으로 로그인해 올린 할인을 보고, 시간을 바꾸거나 내리기 | #45, #50 |
 
 <!-- TODO: 화면 캡처 (등록·홍보글 / 타이밍 추천 / 손님 근처 목록) -->
 
 ## 실행 방법
-<!-- TODO: 서버·화면 실행 방법 (MVP 완료 후 #28에서 다른 노트북으로 검증) -->
+<!-- TODO: 다른 노트북으로 검증 (#28) -->
+Python 3.10 이상이 필요합니다 (3.13에서 확인).
+
+```bash
+git clone https://github.com/hnneul/golnyang.git
+cd golnyang
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env           # 그다음 .env에 아래 값 채우기
+uvicorn server.app:app --reload
+```
+
+브라우저에서 http://localhost:8000 을 엽니다. 휴대폰 크기 화면에 맞춰 만들었습니다.
+
+### `.env` 값
+`.env`는 저장소에 올리지 않습니다.
+
+| 이름 | 필요한 때 | 값 |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | 항상 (비어 있으면 서버가 켜지지 않음) | Claude API 키 |
+| `DEMO_PASSWORD` | 사장님 로그인 | 시연용 비밀번호. 직접 정해서 넣기 |
+| `DEMO_WEATHER` | 시연할 때만 | `clear`(맑음), `rain`(저녁 6시부터 비). 비우면 실제 예보 |
+| `JEJU_HUB_KEY` | 유동인구 데이터를 다시 받을 때만 | 제주데이터허브 API 키 |
+
+### 사장님으로 로그인
+- 이메일: `s01@golnyang.example` ~ `s11@golnyang.example` (가게 번호는 `data/stores_table.csv` 순서, `s01`은 골냥스 베이크샵)
+- 비밀번호: `.env`에 넣은 `DEMO_PASSWORD` (모든 가게가 같음)
+
+### 시연용 시각
+주소에 `at`을 붙이면 그 시각을 지금으로 보고 화면을 보여 줍니다. 날씨 예보는 실제 오늘부터 7일 안만 됩니다.
+- 손님: http://localhost:8000/customer.html?at=2026-12-23T15:30
+- 사장님(골냥스 베이크샵): http://localhost:8000/customer.html?owner=s01&at=2026-12-23T15:30
+
+할인을 올리거나 바꾸면 `data/deals.json`이 바뀝니다. 처음 상태로 되돌리려면 `git restore data/deals.json`을 실행합니다.
+
+### 테스트
+```bash
+python -m server.test_owner    # login, deal, nearby, weather, spending도 같은 방법
+python -m server.test_recommend   # promo와 recommend는 Claude API를 실제로 부름
+```
 
 ## 데이터
 | 데이터 | 출처 | 쓰는 곳 |
 |---|---|---|
 | 시간대별 카드 소비 패턴 (2023-01 ~ 2026-10) | 제주관광빅데이터플랫폼 | `data/ara_card.csv` (아라동만 추출) |
-| 읍면동 내국인 유동인구 | 제주데이터허브 API | `data/check_footfall.py` (최신 자료 확인용) |
+| 읍면동 내국인 유동인구 | 제주데이터허브 API | `data/ara_weekday.json` (요일 보정값) |
 | 가상 가게 11곳 (이름·주소 번지·전화번호는 지어낸 값) | 직접 만듦 | `data/stores_table.csv` → `data/stores.json` |
 | 가게 사진 | AI 생성 이미지 (ChatGPT) | `web/img/stores/` |
 
 `ara_card.csv` 컬럼: 기준연월, 관광객구분(도민/관광객), 업종명, 시간대(00~23), 카드 매출액(원), 이용건수
 
-## 실행
+### 데이터 다시 만들기
+앱을 실행할 때는 필요 없습니다. 만든 파일이 저장소에 들어 있습니다.
 ```bash
 # 1) 원본 CSV(77MB, 저장소 미포함)에서 아라동만 뽑기
 python data/make_ara_csv.py "<원본 CSV 경로>"
 
-# 2) 유동인구 API 확인
+# 2) 유동인구 API 확인 (JEJU_HUB_KEY 필요)
 python data/check_footfall.py
-```
 
-키 설정 (`.env`는 저장소에 올리지 않음):
-```bash
-cp .env.example .env   # 그다음 .env에 ANTHROPIC_API_KEY, JEJU_HUB_KEY 값 채우기
+# 3) 요일 보정값(data/ara_weekday.json) 새로 만들기 (JEJU_HUB_KEY 필요)
+python data/make_weekday.py
 ```
 
 ## MCP 도구
 | 도구 | 하는 일 | 담당 |
 |---|---|---|
+| `get_store` | 가게 이름이나 번호로 가게 정보 찾기 | @hnneul |
 | `register_deal` | 사진에서 읽은 할인 정보 저장 | @hnneul |
 | `get_spending_pattern` | 아라동 업종별 시간대 결제 비율 + 요일 보정 | @hnneul |
 | `get_weather` | 시간별 날씨 (Open-Meteo) | @hnneul |
 | `get_view_stats` | 우리 앱 시간대별 조회 기록 (시연용 가상 데이터) | @gPflsdla |
 | `find_nearby_deals` | 내 위치 반경 안 할인 찾기 | @gPflsdla |
 
+시간 추천에서는 `get_spending_pattern`, `get_weather`, `find_nearby_deals`, `get_view_stats`만 Claude에게 줍니다. Claude가 필요한 도구를 골라 부르고, 정하는 순서는 다음과 같습니다.
+1. 비 올 확률이 60% 이상인 시간대를 뺍니다.
+2. 골목 조율: 서로 돕는 업종의 할인 시간에 맞추고, 손님을 나눠 갖는 업종의 할인 시간은 피합니다.
+3. 그래도 정해지지 않으면 카드 결제 비율이 가장 높은 시간대를 고릅니다.
+4. 손님이 미리 찾아보도록 고른 시간대의 1시간 전을 추천합니다.
+
 ## 사용한 Skill
-<!-- TODO: SKILL.md 위치, 선택/제작 이유 (#15) -->
+[`skills/store-promo/SKILL.md`](skills/store-promo/SKILL.md): 가게 11곳의 말투와 당근·인스타 글 형식, 지어내면 안 되는 값을 정리해 직접 만든 Skill입니다. 홍보글을 만들 때마다 서버가 이 파일을 Claude의 지시문으로 넣습니다.
+<!-- TODO: 직접 만든 이유 (#15) -->
 
 ## 디자인
 | 산출물 | 이슈 | 파일 |
@@ -89,6 +139,15 @@ cp .env.example .env   # 그다음 .env에 ANTHROPIC_API_KEY, JEJU_HUB_KEY 값 �
 | 12/11 | 기준 지역을 제주대 → 아라동 동네로 | 타깃이 아라동에서 걸어서 갈 수 있는 가게를 찾는 동네 사람이라, 지도 중심·위치 고르기·가게 배치를 동네 쪽으로 잡음 (#58) |
 | 12/11 | 손님 지도를 Leaflet → 시안 그대로 그린 가상 지도로 | Leaflet에 올릴 실제 지도는 키가 필요하거나(CARTO) 진짜 가게 이름이 보임(OSM). 가게가 가상이라 지도도 가상으로 그리고, 기준 위도·경도와 축척을 정해 거리 계산은 좌표 그대로 함. 실제 서비스라면 GPS와 실제 지도가 필요한 점은 한계로 적음 (#58) |
 | 12/18 | 화면은 모바일 웹앱으로 (휴대폰 브라우저에서 열기) | 기획은 휴대폰 앱이지만, 설치 없이 README만으로 실행·시연하려고 웹으로 만듦. 홈 화면 설치·알림(PWA)은 확장 가능성으로 둠 |
+| 12/18 | 시간 추천에 골목 조율 추가 | 가게 하나만 보지 않고 옆 가게 할인 시간까지 보고 정하기 (#22) |
+| 12/20 | 올린 할인의 시간은 바꿀 수 있게 함 (12/5 결정 변경) | 내 가게 화면(#50)에 넣음. 상품·가격은 그대로 내렸다가 다시 올리기 |
+| 12/20 | 사장님 가입 화면은 예시로만 | 화면 흐름만 보여 주고 실제 계정은 만들지 않음. 로그인은 준비된 계정으로 (#45) |
+
+## 한계
+- 로그인은 시연용입니다. 로그인 상태를 저장하지 않고, 가입·사업자 인증은 예시 화면입니다.
+- 손님 위치는 GPS가 아니라 준비된 위치 중에서 고릅니다.
+- 가게와 지도, 조회 기록은 가상입니다.
+- 카드 소비 데이터는 업종이 5개 대분류라서 "빵집"처럼 자세한 업종의 패턴은 알 수 없습니다.
 
 ## AI 활용 과정과 "AI가 틀렸을 때"
 <!-- TODO: #33에 모은 사례 정리 -->
