@@ -193,11 +193,10 @@ function renderOwnDeals() {
     const desc=el("div","desc");desc.append(el("h3","",d.item));
     const p=el("p","");p.append(el("span","status-pill",({live:"올라감",reserved:"예약됨",ended:"마감"})[status]),status==="reserved"?hours[0]+" 공개":hours[1]+"까지");
     desc.append(p);row.append(desc);
-    if(status!=="ended") {
-      const actions=el("div","actions"), edit=el("button","","수정"), down=el("button","","내리기");
-      edit.type=down.type="button";edit.setAttribute("aria-label",d.item+" 수정");down.setAttribute("aria-label",d.item+" 내리기");
-      edit.onclick=()=>editDeal(d);down.onclick=()=>downDeal(d);actions.append(edit,down);row.append(actions);
-    }
+    const downText=status==="ended"?"삭제":"내리기";
+    const actions=el("div","actions"), edit=el("button","","수정"), down=el("button","",downText);
+    edit.type=down.type="button";edit.setAttribute("aria-label",d.item+" 수정");down.setAttribute("aria-label",d.item+" "+downText);
+    edit.onclick=()=>editDeal(d);down.onclick=()=>downDeal(d);actions.append(edit,down);row.append(actions);
     box.append(row);
   });
 }
@@ -340,12 +339,12 @@ function saveLocal() {
 const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
-    const {openDealEditor}=await import("./deal-management.js?v=3");
-    openDealEditor(d,{store:store(),now:dateNow(),recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
+    const {openDealEditor}=await import("./deal-management.js?v=5");
+    openDealEditor(d,{store:store(),now:dateNow(),ended:dealStatus(d)==="ended",recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
       if(demo) {Object.assign(d,changed);saveLocal();}
       else {
         await api("/api/deals/"+encodeURIComponent(d.id),{method:"PATCH",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
+          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at,copy:changed.copy})});
         ({stores,deals}=await loadBoard());
       }
       renderOwnDeals();
@@ -354,14 +353,15 @@ async function editDeal(d) {
 }
 async function downDeal(d) {
   try {
-    const {confirmRemoval}=await import("./deal-management.js");
+    const {confirmRemoval}=await import("./deal-management.js?v=5");
+    const ended=dealStatus(d)==="ended";
     confirmRemoval(async()=>{
       try {
         if(!demo)await api(dealUrl(d),{method:"DELETE"});
         deals=deals.filter(x=>x.id!==d.id);if(demo)saveLocal();
-        renderOwnDeals();toast("할인을 내렸어요");
+        renderOwnDeals();toast(ended?"할인을 삭제했어요":"할인을 내렸어요");
       } catch(e) {toast(e.message);}
-    });
+    },ended);
   } catch {toast("내리기 화면을 열지 못했어요");}
 }
 function openPromo() {

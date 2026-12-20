@@ -127,6 +127,12 @@
 .gm-chip.gm-active { background: var(--gm-ink); color: white; }
 .gm-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 20px; }
 .gm-field { display: grid; gap: 6px; font-size: 13px; color: var(--gm-sub); min-width: 0; margin: 0; }
+.gm-copy { margin-top: 16px; }
+.gm-copy textarea {
+  width: 100%; box-sizing: border-box; padding: 12px; resize: vertical;
+  border: 1.5px solid var(--gm-ink); border-radius: 16px; background: white;
+  color: var(--gm-ink); font: inherit; font-size: 16px; line-height: 1.5;
+}
 .gm-select-wrap {
   display: flex; align-items: center; position: relative; gap: 7px;
   border: 1.5px solid var(--gm-ink); border-radius: 15px; background: white; color: var(--gm-ink);
