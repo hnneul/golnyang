@@ -49,6 +49,11 @@ function back(focus=false) {
   if(focus)p.set("focus",id);
   location.href="owner-map.html?"+p+"#map";
 }
+// 마이페이지는 사장님 지도에서 들어온 사장님에게만 보임 (손님은 로그인이 없음)
+if(q.get("from")!=="customer" && q.has("owner")){
+  $("myPage").href="owner-mypage.html?"+new URLSearchParams({store:q.get("owner")});
+  $("myPage").hidden=false;
+}
 $("back").onclick=()=>back();$("locBtn").onclick=()=>back(true);
 function add(parent,tag,cls,text) {
   const n=document.createElement(tag);n.className=cls||"";if(text!=null)n.textContent=text;parent.append(n);return n;
@@ -56,20 +61,23 @@ function add(parent,tag,cls,text) {
 function imageIcon(s) {
   const img=document.createElement("img");img.src="img/ui/icon_"+(icons[s.category]||"gift")+".png";img.alt="";return img;
 }
+// 손님 지도의 기준 위치는 아라동 사거리로 고정
+const customerPlace={lat:33.47445,lng:126.5456578};
+const distance=(a,b)=>Math.hypot((a.lat-b.lat)*110574,(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180));
+const walkMinutes=(a,b)=>Math.max(1,Math.round(distance(a,b)/67));
+// 메인 지도 그림(2200x2200, 1칸=1m, 가운데가 아라동 사거리)을 확대해 가게 위치를 핀 끝에 맞춘다. 계산은 customer-map.js의 point와 같음
+function showStoreMap(store) {
+  const scale=.8, o=customerPlace;
+  const x=1100+(store.lng-o.lng)*Math.cos(o.lat*Math.PI/180)*111320, y=1100-(store.lat-o.lat)*110574;
+  const img=$("mapBase");
+  img.style.width=2200*scale+"px";
+  img.style.left="calc(50% - "+x*scale+"px)";img.style.top="calc(50% - "+y*scale+"px)";
+  $("storeMap").setAttribute("aria-label",store.name+" 위치 지도");
+  $("storeMap").hidden=false;
+}
 function show(d,s) {
-  const [start,end]=hours(d), n=now(), pct=Math.round((1-d.sale_price/d.price)*100);
-  $("pCat").textContent=s.category;$("pStore").textContent=s.name;
-  $("pHead").replaceChildren("오늘만 "+d.item,document.createElement("br"),pct===50?"반값!":pct+"% 할인!");
-  $("pBody").textContent=(d.copy||d.note||s.intro||"").replace(/\s*\([^)]*시연용[^)]*\)/g,"");
-  $("pPct").textContent=pct+"%";$("pItem").textContent=d.item;
-  $("pWas").textContent=money(d.price);$("pNow").textContent=money(d.sale_price);
-  $("pTime").textContent=(n.getMonth()+1)+"/"+n.getDate()+"("+"일월화수목금토"[n.getDay()]+") "+start+"~"+end;
-  $("pAddr").textContent=s.address.replace("제주시 ","").replace(" (가상)","");
-  $("pTags").textContent="#아라동 #"+d.item.replace(/\s/g,"")+" #마감할인";
-  const shot=$("pPhoto").closest(".shot");
-  if(d.photo){$("pPhoto").src=d.photo;$("pPhoto").alt=d.item;}
-  else {shot.classList.add("placeholder");$("pPhoto").hidden=true;}
-  $("promo").hidden=false;$("noDeal").hidden=true;
+  $("promo").hidden=false;$("noDeal").hidden=true; // 카드가 가로폭을 재므로 먼저 보이게 함
+  renderDealPromo($("promo"),s,d,now(),hours(d));
 }
 (async()=>{
   try{
@@ -101,6 +109,7 @@ function show(d,s) {
     $("addr").textContent=s.address;
     $("hours").textContent=s.hours.open+" ~ "+s.hours.close+(s.hours.closed_days.length?" · "+s.hours.closed_days.join(", ")+"요일 휴무":"");
     $("mapIcon").src="img/ui/icon_"+(icons[s.category]||"gift")+".png";
+    showStoreMap(s);
     document.querySelector(".avatar").replaceChildren(imageIcon(s));
     $("ownerWord").textContent=s.owner_message || (q.get("demo")==="1" && s.id==="s01"
       ? "오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따뜻하게 기다릴게요!"
@@ -114,16 +123,25 @@ function show(d,s) {
       setInterval(checkExpiration,15000);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkExpiration();});
     }
-    const others=current.filter(d=>d!==main);
+    // 이 가게의 할인(거리 0)부터 가까운 가게 순으로 2개까지
+    const others=current.filter(d=>d!==main).map(deal=>({deal,shop:s}))
+      .concat(deals.filter(d=>d.store_id!==s.id && live(d)).map(deal=>({deal,shop:stores.find(x=>x.id===deal.store_id)})))
+      .filter(o=>o.shop).sort((a,b)=>distance(s,a.shop)-distance(s,b.shop)).slice(0,2);
     $("othersHead").hidden=false;
     if(!others.length)add($("deals2"),"p","none other-empty","다른 할인은 아직 없어요.");
-    others.forEach(d=>{
-      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(d.item==="우유 식빵" ? {category:"카페"} : s));
+    others.forEach(({deal:d,shop})=>{
+      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(d.item==="우유 식빵" ? {category:"카페"} : shop));
+      add(box,"div","d-store",shop===s?"이 가게":shop.name+" · 여기서 도보 "+walkMinutes(s,shop)+"분");
       add(box,"div","d-name",d.item);
       const price=add(box,"div","d-price");add(price,"span","pct",Math.round((1-d.sale_price/d.price)*100)+"%");
       add(price,"span","now",money(d.sale_price));
       const till=add(box,"div","till");add(till,"span","was",money(d.price));till.append(" · "+hours(d)[1]+"까지");
-      box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>location.href="customer-store.html?"+new URLSearchParams([...q].filter(([k])=>k!=="deal"&&k!=="same").concat([["deal",d.id],["same","1"]]));
+      box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>{
+        const p=new URLSearchParams(q);p.set("deal",d.id);
+        if(shop===s)p.set("same","1");
+        else {p.delete("same");p.set("store",shop.id);p.set("walk",walkMinutes(customerPlace,shop));}
+        location.href="customer-store.html?"+p;
+      };
       box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};
     });
   }catch{$("ownerWord").textContent="가게 정보를 불러오지 못했어요."; $("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}

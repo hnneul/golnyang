@@ -1,0 +1,92 @@
+/* Web layout for the existing signup flow; same backdrop as login/welcome. */
+@font-face {
+  font-family: "Do Hyeon";
+  src: url("fonts/DoHyeon-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+body { display: block; place-items: normal; background: #f9f7f4; }
+.signup-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+.signup-art { display: none; }
+.signup-page .signup {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  scrollbar-width: auto;
+}
+/* Narrow phones keep all three progress labels inside the form width. */
+.signup .steps li { flex: 1 1 0; min-width: 0; }
+.signup #map .body > img { max-width: 100%; height: auto; }
+.signup .hello div { min-width: 0; }
+.signup .hello .bubble { width: calc(100% - 56px); height: 62.1604px; }
+.signup .bottom { position: static; }
+.signup .bottom > a.main-btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #fff;
+  font-size: 15px;
+  line-height: 20px;
+  text-decoration: none;
+}
+@media (max-width: 359px) {
+  .signup .hello h2 { font-size: 17px; line-height: 24px; }
+  .signup .hello .sub { font-size: 10px; line-height: 15px; }
+}
+@media (min-width: 701px) {
+  body { background: #f7f5f1; }
+  .signup-page { padding: 32px 24px; }
+  .signup-art {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("img/login/food-desktop.svg?v=3") center / cover no-repeat;
+    --fade: linear-gradient(to right, #000 calc(50% - 330px), transparent calc(50% - 230px), transparent calc(50% + 230px), #000 calc(50% + 330px));
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+  .signup-page .signup {
+    max-width: 440px;
+    min-height: calc(100dvh - 64px);
+    margin: 0 auto;
+    background: transparent;
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .signup .top h1 { font-size: 20px; line-height: 28px; }
+  .signup .hello { margin-top: 24px; }
+  .signup .bottom {
+    height: auto;
+    min-height: 108px;
+    padding-top: 16px;
+    background: #f7f5f1;
+    z-index: 1;
+  }
+  .signup .field > label, .signup .label { font-size: 14px; line-height: 20px; }
+  .signup .input { height: 51px; border-radius: 15px; }
+  .signup .main-btn { font-size: 15px; }
+  .terms {
+    width: min(440px, calc(100% - 48px));
+    height: min(844px, calc(100dvh - 48px));
+    margin: auto;
+    border-radius: 24px;
+    zoom: 1;
+  }
+  .terms::backdrop { background: #34303a61; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .signup-art { opacity: .75; }
+}
+@media (min-width: 701px) and (min-height: 1000px) {
+  .signup-page { padding-top: 40px; padding-bottom: 40px; }
+  .signup-page .signup {
+    /* Match the 1.15 size used by the login and welcome screens. */
+    zoom: 1.15;
+    min-height: calc((100dvh - 80px) / 1.15);
+  }
+}

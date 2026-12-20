@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>골냥이 사장님 가입</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <style>
     /* 피그마 '회원가입' 섹션(442:19566), 390px 화면 기준 */
@@ -121,9 +120,12 @@
     @media (min-width: 441px) { .signup { height: min(844px, 100dvh); overflow-y: auto; scrollbar-width: none; } }
   </style>
   <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="signup.css" />
 </head>
 <body>
-  <main class="phone signup" id="screen">
+  <div class="signup-page">
+  <div class="signup-art" aria-hidden="true"></div>
+  <main class="signup" id="screen">
     <header class="top">
       <button class="back" id="back" type="button" aria-label="뒤로">
         <img src="img/signup/back-bg.svg" alt="" style="left: .4px; top: .5px" />
@@ -267,11 +269,12 @@
         <hr />
         <div class="group"><h3 class="mid">신청한 가게</h3><p style="font-size: 16px; line-height: 24px">골냥스 베이크샵</p>
           <p class="mid sub" id="applied"></p><p class="sub">예시 가게 · 시연용 신청 내역</p></div>
-        <div class="group"><h3 class="mid">승인 후 할인 등록을 시작할 수 있어요</h3><p class="sub">승인 전에는 할인 등록을 이용할 수 없어요.<br />시연은 준비된 가게 계정으로 이어서 진행해요.</p></div>
+        <div class="group"><h3 class="mid">승인 후 할인 등록을 시작할 수 있어요</h3><p class="sub">승인 전에는 할인 등록을 이용할 수 없어요.<br />승인 후 로그인해서 가게 관리를 시작해 주세요.</p></div>
       </div>
-      <div class="bottom"><button class="main-btn" type="button" data-back>확인</button><a href="index.html#owner">로그인</a></div>
+      <div class="bottom"><a class="main-btn" href="index.html#owner">로그인 화면으로</a></div>
     </section>
   </main>
+  </div>
 
   <script src="terms.js"></script>
   <script>

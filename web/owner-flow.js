@@ -26,7 +26,11 @@ const hhmm = n => String(Math.floor(n/60)).padStart(2,"0") + ":" + String(n%60).
 const won = n => Number(n).toLocaleString("ko-KR") + "원";
 const categoryIcon = s => ({빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"}[s.category] || "cat");
 let stores = [], deals = [], views = null, selected = params.get("store") || "s01", result = null, requestId = 0;
-let sort = "near", mapView = {scale:2.6,x:0,y:0}, mapCenter = {lat:33.47445,lng:126.5456578};
+const mapCenter = {name:"아라동 사거리",lat:33.47445,lng:126.5456578};
+params.delete("place");
+let sort = "near", mapView = {scale:DealMap.zoom,x:0,y:0};
+let focusedStoreId = params.get("focus");
+let picked = {store:focusedStoreId}; // 핀에서 고른 가게와 할인. 없으면 내 가게를 강조
 let dialogAction = null, currentView = "map";
 const toast = message => {
   $("toast").textContent = message; $("toast").hidden = false;
@@ -36,11 +40,6 @@ const store = () => stores.find(s => s.id === selected) || stores[0];
 const distance = (a,b) => Math.hypot((a.lat-b.lat)*110574,(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180));
 const mapPoint = s => ({x:1100+(s.lng-126.5456578)*Math.cos(33.47445*Math.PI/180)*111320,y:1100-(s.lat-33.47445)*110574});
 const dealDay = d => (d.start || "").slice(0,10);
-function dealHours(d) {
-  if(d.hours && typeof d.hours==="object" && d.hours.start && d.hours.end)return [d.hours.start,d.hours.end];
-  const match = (typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
-  return match ? [match[1],match[2]] : [(d.start || "").slice(11,16),(d.end || "").slice(11,16)];
-}
 function dealStatus(d) {
   const now = dateNow(), today = isoDay(now), time = hhmm(now.getHours()*60+now.getMinutes());
   const [a,b] = dealHours(d), publish = (d.publish_at || "").slice(0,16);
@@ -60,7 +59,7 @@ function openCustomerStore(d) {
   q.set("owner",selected);q.set("store",d.store_id);q.set("deal",d.id);
   const shop=stores.find(s=>s.id===d.store_id);
   q.set("walk",Math.max(1,Math.round(distance(mapCenter,shop)/67)));
-  q.delete("focus");
+  q.delete("focus");q.delete("place");
   location.href="customer-store.html?"+q;
 }
 function ownDeals() { return deals.filter(d => d.store_id === store().id); }
@@ -74,6 +73,7 @@ function showView(name, push = true) {
     history.pushState({view:name},"",location.pathname+"?"+q+"#"+name);
   }
   window.scrollTo(0,0);
+  $("ownerMyPage").href = "owner-mypage.html?" + new URLSearchParams(location.search);
   if (name === "map") requestAnimationFrame(renderMap);
   if (name === "home") { renderHome(); return requestRecommendation(); }
   if (name === "detail" && result) renderDetail();
@@ -81,11 +81,19 @@ function showView(name, push = true) {
 function drawMap() {
   const area = $("mapArea"), layer = $("mapLayer"), width = area.clientWidth;
   if (!width) return;
+  const focused = stores.find(s=>s.id===focusedStoreId);
+  if(focused) mapView.scale = 2.6; // 가게 위치 보기로 들어오면 그 가게를 크게
   const scale = width*mapView.scale/2200, p = mapPoint(mapCenter);
+  if(focused) {
+    const point = mapPoint(focused);
+    mapView.x = (p.x-point.x)*scale;
+    mapView.y = (p.y-point.y)*scale;
+    focusedStoreId = null;
+  }
   layer.style.width = width*mapView.scale+"px";
-  layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(area.clientHeight/2-p.y*scale+mapView.y)+"px)";
+  layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(DealMap.centerY(area)-p.y*scale+mapView.y)+"px)";
   layer.style.setProperty("--pin-scale",1/mapView.scale);
-  layer.querySelector(".radius").style.width = (800/2200*100)+"%";
+  layer.querySelector(".radius").style.width = (2000/2200*100)+"%";
   layer.querySelector(".radius").style.left = p.x/2200*100+"%";
   layer.querySelector(".radius").style.top = p.y/2200*100+"%";
   const me = layer.querySelector(".me");
@@ -95,28 +103,20 @@ function renderMap() {
   if (!stores.length) return;
   drawMap();
   const pins = $("mapPins"); pins.replaceChildren();
+  const chosenStore = stores.find(s=>s.id===picked.store && deals.some(d=>d.store_id===s.id && shown(d))) || store();
+  let chosen;
   stores.forEach(s => {
-    const ds = deals.filter(d=>d.store_id===s.id && shown(d));
-    if (!ds.length && s.id !== selected) return;
-    const p = mapPoint(s), b = el("button","map-pin"+(s.id===selected?" is-owner":""));
+    const ds = deals.filter(d=>d.store_id===s.id && shown(d)), own = s.id===selected, on = s===chosenStore;
+    if (!ds.length && !own) return;
+    const deal = ds.length ? on && ds.find(d=>d.id===picked.deal) || DealMap.best(ds) : null;
+    if (on && deal) chosen = deal.id;
+    const p = mapPoint(s), b = DealMap.pin({shop:s,deal,selected:on,own});
     b.style.left = p.x/2200*100+"%"; b.style.top = p.y/2200*100+"%";
-    b.style.transform = "translate(-50%,-100%)";
-    b.setAttribute("aria-label",s.name+(s.id===selected?" 내 가게":""));
-    b.append(el("span","pin-percent",s.id===selected?"내 가게":Math.round((1-ds[0].sale_price/ds[0].price)*100)+"%"));
-    const face=el("span","pin-face");
-    face.style.cssText="position:relative;display:grid;place-items:center;width:44px;height:43px;background:none";
-    const frame=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    frame.setAttribute("viewBox","0 0 44 44");
-    frame.setAttribute("aria-hidden","true");
-    frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none";
-    const outline=document.createElementNS("http://www.w3.org/2000/svg","path");
-    outline.setAttribute("d","M2 15 8 4 14 10 Q22 8 30 10 L36 4 42 15 Q43 19 43 24 V33 Q43 42 34 42 H10 Q1 42 1 33 V24 Q1 19 2 15Z");
-    outline.setAttribute("fill","#fafafa");
-    outline.setAttribute("stroke","#34303a");
-    outline.setAttribute("stroke-width","2");
-    outline.setAttribute("stroke-linejoin","round");
-    frame.append(outline); face.append(frame,shopImage(s)); b.append(face);
-    b.onclick=()=>{ if(s.id===selected) showView("home"); else if(ds[0]) openCustomerStore(ds[0]); };
+    b.onclick=()=>{
+      if(own) showView("home");
+      else if(on) openCustomerStore(deal);
+      else {picked={store:s.id,deal:deal.id};renderMap();DealMap.reveal(deal.id);}
+    };
     pins.append(b);
   });
   const live = deals.filter(d=>shown(d) && stores.some(s=>s.id===d.store_id))
@@ -126,14 +126,10 @@ function renderMap() {
   $("dealCount").textContent=live.length;
   $("mapDeals").replaceChildren();
   if (!live.length) $("mapDeals").append(el("p","empty","지금 근처에 진행 중인 할인이 없어요"));
+  const nearest=live.reduce((a,d)=>!a||distance(mapCenter,d.shop)<distance(mapCenter,a)?d.shop:a,null);
   live.forEach(d=>{
-    const row=el("button","map-deal"); row.type="button";
-    row.append(shopIcon(d.shop,"list-avatar"));
-    const info=el("div","info");
-    info.append(el("span","outline-pill",d.shop.category),el("p","",d.shop.name),el("h3","",d.item),
-      el("p","","♧ 도보 "+Math.max(1,Math.round(distance(mapCenter,d.shop)/67))+"분 · 오늘 "+dealHours(d)[1]+"까지"));
-    const price=el("div","price"); price.append(el("span","discount",Math.round((1-d.sale_price/d.price)*100)+"%"),el("p","",won(d.sale_price)),el("del","",won(d.price)));
-    row.append(info,price); row.onclick=()=>openCustomerStore(d);
+    const row=DealMap.card({shop:d.shop,deal:d,walk:Math.max(1,Math.round(distance(mapCenter,d.shop)/67)),nearest:d.shop===nearest,selected:d.id===chosen});
+    row.onclick=()=>openCustomerStore(d);
     $("mapDeals").append(row);
   });
 }
@@ -152,17 +148,11 @@ function installMap() {
   });
   const stop=()=>{drag=null;$("mapArea").classList.remove("dragging");};
   $("mapArea").addEventListener("pointerup",stop); $("mapArea").addEventListener("pointercancel",stop);
-  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(1.3,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
-  $("centerMap").onclick=()=>{mapView={scale:2.6,x:0,y:0};mapCenter={lat:33.47445,lng:126.5456578};renderMap();};
+  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(DealMap.zoom,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
+  $("centerMap").onclick=()=>{mapView={scale:DealMap.zoom,x:0,y:0};renderMap();};
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
   $("sortEnd").onclick=()=>{sort="end";$("sortEnd").classList.add("selected");$("sortNear").classList.remove("selected");renderMap();};
-  $("placeButton").onclick=()=>openAction("위치 선택","지도를 볼 위치를 골라 주세요",[
-    {name:"place",label:"위치",type:"select",options:[["cross","아라동 사거리"],["center","아라동주민센터"]]}],values=>{
-      mapCenter=values.place==="center"?{lat:33.4762712,lng:126.5449451}:{lat:33.47445,lng:126.5456578};
-      $("placeButton").childNodes[1].textContent=values.place==="center"?"아라동주민센터 ":"아라동 사거리 ";
-      mapView={scale:2.6,x:0,y:0};drawMap();
-    });
   window.addEventListener("resize",()=>{if(currentView==="map")drawMap();});
 }
 function renderHome() {
@@ -332,7 +322,7 @@ function openAction(title,description,fields,callback,submit="확인") {
   fields.forEach(f=>{
     const label=el("label","",f.label), input=el(f.type==="select"?"select":"input");
     input.name=f.name;
-    if(f.type==="select")f.options.forEach(([v,t])=>{const o=el("option","",t);o.value=v;input.append(o);});
+    if(f.type==="select") {f.options.forEach(([v,t])=>{const o=el("option","",t);o.value=v;input.append(o);});if(f.value!=null)input.value=f.value;}
     else {input.type=f.type || "text";input.required=true;if(f.value)input.value=f.value;}
     label.append(input);$("dialogFields").append(label);
   });
@@ -344,7 +334,7 @@ function saveLocal() {
 const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
-    const {openDealEditor}=await import("./deal-management.js?v=2");
+    const {openDealEditor}=await import("./deal-management.js?v=3");
     openDealEditor(d,{store:store(),now:dateNow(),recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
       if(demo) {Object.assign(d,changed);saveLocal();}
       else {
@@ -352,7 +342,7 @@ async function editDeal(d) {
           body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
         ({stores,deals}=await loadBoard());
       }
-      renderOwnDeals();toast(demo?"할인 시간을 수정했어요":"할인 시간을 서버에 저장했어요");
+      renderOwnDeals();
     }});
   } catch {toast("할인 수정 화면을 열지 못했어요");}
 }
@@ -384,13 +374,14 @@ $("actionForm").onsubmit=e=>{
 $("homeBack").onclick=()=>showView("map");
 $("detailBack").onclick=()=>showView("home");
 $("newDeal").onclick=openPromo;$("makePromo").onclick=openPromo;
-window.addEventListener("popstate",()=>{const name=location.hash.slice(1);showView(name==="home"||name==="detail"&&result?name:"map",false);});
+window.addEventListener("popstate",()=>{
+  const name=location.hash.slice(1);showView(name==="home"||name==="detail"&&result?name:"map",false);
+});
 (async()=>{
   try{
     ({stores,deals}=await loadBoard());
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     if(!demo)views=(await api("/api/owner/"+selected+"?at="+encodeURIComponent(params.get("at")||""))).views.filter(v=>v.hour>=10 && v.hour<=21);
-    const focused=stores.find(s=>s.id===params.get("focus"));if(focused)mapCenter={lat:focused.lat,lng:focused.lng};
     installMap();
     const initial=location.hash.slice(1);
     await showView(initial==="home" || initial==="detail"?"home":"map",false);

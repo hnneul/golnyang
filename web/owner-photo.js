@@ -99,9 +99,8 @@ function drawItems() {
 }
 function confirm() {
   show("confirmPage",2);drawItems();$("confirmError").hidden=true;
-  if(image){$("preview").src=image;$("copyImage").src=image;}
-  else {$("preview").src="img/ui/icon_bread.png";$("copyImage").src="img/ui/icon_bread.png";}
-  const now=new Date(), next=String(Math.min(23,now.getHours()+1)).padStart(2,"0")+":00";
+  $("preview").src=image||"img/ui/icon_bread.png";
+  const now=new Date(q.get("at") || Date.now()), next=String(Math.min(23,now.getHours()+1)).padStart(2,"0")+":00";
   const s=store(), start=q.get("start")||next;
   const toMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
   const toClock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
@@ -129,11 +128,16 @@ $("makeCopy").onclick=async()=>{
     if(demo)copy="오늘 구운 "+items[0].name+"이 조금 남았어요. "+end+"까지 "+money(items[0].sale_price)+"에 데려가 주세요!";
     else {const r=await api("/api/promo",{store_id:s.id,items:items.map(x=>({name:x.name,original_price:Number(x.original_price),sale_price:Number(x.sale_price)})),period:{start,end}});copy=r.copy;}
   }catch{copy="";$("copyError").textContent="홍보 문구를 받지 못했어요. 직접 작성해 주세요.";$("copyError").hidden=false;}
-  $("copyCategory").textContent=s.category;$("copyStore").textContent=s.name;$("copyItem").textContent=items[0].name;
-  $("copyPrice").textContent=money(items[0].sale_price);$("copyText").value=copy;
+  $("copyText").value=copy;
   $("publishHint").textContent=start+"이 되면 근처 손님 화면에 보여요";$("publish").textContent=chosenDayLabel()+" "+start+"에 예약하기";
-  show("copyPage",3);$("makeCopy").disabled=false;
+  show("copyPage",3);drawPreview();$("makeCopy").disabled=false;
 };
+function drawPreview() {
+  const x=items[0];
+  renderDealPromo($("copyPreview"),store(),{item:x.name,price:Number(x.original_price),sale_price:Number(x.sale_price),copy:$("copyText").value,photo:image},
+    new Date(chosenDay()+"T00:00"),[$("start").value,$("end").value]);
+}
+$("copyText").onchange=drawPreview;
 $("copyButton").onclick=async()=>{try{await navigator.clipboard.writeText($("copyText").value);$("copyButton").textContent="복사했어요";}catch{$("copyText").focus();$("copyText").select();}};
 let publishing=false;
 function showReservation(start,end) {

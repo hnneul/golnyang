@@ -3,17 +3,16 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from server.mcp_server import PLACES, distance_m, find_nearby_deals, get_view_stats
 
-# 하버사인: 중앙로 사거리 ↔ 주민센터는 약 210m
-d = distance_m(PLACES["아라동 중앙로 사거리"], PLACES["아라동주민센터"])
+# 하버사인: 중앙로 사거리에서 북쪽으로 약 210m인 점
+d = distance_m(PLACES["아라동 중앙로 사거리"], (33.4762712, 126.5449451))
 assert 190 < d < 230, d
 
-for place in PLACES:  # 두 위치 모두 1km 안 할인만, 가까운 순
+for place in PLACES:  # 1km 안 할인만, 가까운 순
     r = find_nearby_deals(place, at="2026-12-23T15:30")
     assert all(x["distance_m"] <= 1000 for x in r["deals"])
     assert [x["distance_m"] for x in r["deals"]] == sorted(x["distance_m"] for x in r["deals"])
     stores = [x["store"] for x in r["deals"]]
-    if place == "아라동 중앙로 사거리":  # 고양이반점은 사거리에서 1,035m (주민센터에서는 1km 안)
-        assert "고양이반점" not in stores, "1km 밖 가게가 보임"
+    assert "고양이반점" not in stores, "1km 밖 가게가 보임"  # 사거리에서 1,035m
     assert "비스트로 골목 아라" not in stores, "끝난 할인이 보임"
     print(place, f"{r['count']}개, 반경 밖 {r['far_count']}개:",
           ", ".join(f"{x['store']} {x['item']} {x['distance_m']}m" for x in r["deals"]))
@@ -32,7 +31,7 @@ for store in ("골냥스 베이크샵", "s07"):
     print(v["store"], "조회", v["total"], "피크", v["peak_hours"])
 assert get_view_stats("s01", "2026-12-23")["total"] > get_view_stats("s07", "2026-12-23")["total"], "먼 가게가 더 많음"
 
-for bad in (lambda: find_nearby_deals("제주대"), lambda: find_nearby_deals(at="내일"),
+for bad in (lambda: find_nearby_deals("아라동주민센터"), lambda: find_nearby_deals(at="내일"),
             lambda: get_view_stats("없는가게"), lambda: get_view_stats("s01", "12/23")):
     try:
         bad()

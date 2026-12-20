@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <head>
+  <script src="demo-time.js?v=1"></script>
+  <script src="owner-session.js?v=1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>골냥이 · 사장님</title>
   <script src="deal-source.js?v=1" defer></script>
-  <script src="owner-flow.js?v=12" defer></script>
-  <link rel="stylesheet" href="owner-flow.css?v=9">
+  <script src="deal-map.js?v=2" defer></script>
+  <script src="promo/promo-card.js?v=4" defer></script>
+  <script src="owner-flow.js?v=18" defer></script>
+  <link rel="stylesheet" href="owner-flow.css?v=10">
+  <link rel="stylesheet" href="deal-map.css?v=2">
   <script src="board.js"></script>
   <script src="owner-mypage.js" defer></script>
 </head>
@@ -30,15 +35,15 @@
 </svg>
 <main class="app">
   <section id="mapView" class="view">
-    <header class="map-header">
-      <a class="brand" href="index.html" aria-label="골냥이 처음으로"><img src="img/ui/logo.png" alt="골냥이"></a>
-      <button id="placeButton" class="place"><svg class="icon"><use href="#i-pin"/></svg>아라동 사거리 <span>⌄</span></button>
+    <header class="top">
+      <a href="index.html" aria-label="골냥이 처음으로"><img class="logo" src="img/ui/logo.png" alt="골냥이"></a>
+      <div class="place" aria-label="기준 위치: 아라동 사거리"><img src="img/ui/loc_pin.png" alt=""><span id="locationName">아라동 사거리</span></div>
     </header>
     <div class="map" id="mapArea" aria-label="아라동 지도">
       <div class="map-layer" id="mapLayer">
         <img class="map-base" src="map/aradong_map.svg" alt="" draggable="false">
         <div class="radius"></div><div class="map-pins" id="mapPins"></div>
-        <div class="me"><img src="img/ui/me.png" alt="내 위치"><span>나</span></div>
+        <div class="me"><img src="img/ui/me.png" alt="내 위치"></div>
       </div>
       <div class="map-actions">
         <button class="dark" id="myStore"><svg class="icon"><use href="#i-home"/></svg>내 가게</button>
@@ -46,17 +51,17 @@
       </div>
     </div>
     <div class="sheet">
-      <div class="handle"><span></span><svg class="fill-icon"><use href="#i-paw"/></svg><span></span></div>
-      <h1>지금 내 근처 할인 <b id="dealCount">—</b> 곳</h1>
-      <div class="sort"><button id="sortNear" class="selected">가까운 순</button><button id="sortEnd">마감 임박 순</button></div>
-      <div id="mapDeals" class="map-deals"></div>
+      <img class="handle" src="img/ui/handle.png" alt="">
+      <h1 class="sheet-title"><img class="title" src="img/ui/title.png" alt="지금 내 근처 할인"><span class="count" id="dealCount">—</span><img class="end" src="img/ui/title_end.png" alt="곳"></h1>
+      <div class="tabs"><button id="sortNear" class="selected">가까운 순</button><button id="sortEnd">마감 임박 순</button></div>
+      <div id="mapDeals" class="deal-list"></div>
     </div>
   </section>
   <section id="homeView" class="view home-view" hidden>
     <header class="screen-header">
       <button class="back" id="homeBack" aria-label="지도로 돌아가기"><svg class="icon"><use href="#i-back"/></svg></button>
       <h1>가게 정보</h1>
-      <a class="mine" id="ownerMyPage" href="owner-mypage.html"><svg class="icon"><use href="#i-home"/></svg>마이페이지</a>
+      <a class="mine" id="ownerMyPage" href="owner-mypage.html">마이페이지</a>
     </header>
     <div class="home-body">
       <div class="store-head">
@@ -129,6 +134,7 @@
     <button id="makePromo" class="primary"><svg class="fill-icon"><use href="#i-paw"/></svg>이 시간에 홍보물 만들기</button>
   </section>
 </main>
+
 <dialog id="actionDialog">
   <form id="actionForm">
     <h2 id="dialogTitle"></h2><p id="dialogText"></p>

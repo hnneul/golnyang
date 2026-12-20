@@ -37,10 +37,9 @@ UPLOAD_DIR = DATA.parent / "web" / "uploads"  # 할인 사진. DATABASE_URL이 �
 mcp = MCPServer("golnyang")
 
 ARADONG = (33.4745, 126.5457)  # 아라동 중앙로 사거리 (지도 중심, PR #57)
-# 손님 위치로 고를 수 있는 곳 (data/check_stores.py의 PLACES와 같음)
+# 손님 기준 위치 (data/check_stores.py의 PLACES와 같음)
 PLACES = {
     "아라동 중앙로 사거리": (33.47445, 126.5456578),
-    "아라동주민센터": (33.4762712, 126.5449451),
 }
 # 시연용: .env에 DEMO_WEATHER=clear 또는 rain을 넣으면 실제 예보 대신 그 날씨로 고정
 DEMO_WEATHER = {"clear": (0, 0.0, 0), "rain": (61, 3.0, 90)}  # (weather_code, mm, %)
@@ -282,7 +281,7 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
                       origin_store: str = "", include_scheduled: bool = False) -> dict:
     """손님 위치에서 반경 안에 있는 가게의, 지금 진행 중인 할인을 가까운 순으로 돌려준다.
     할인은 start~end 기간 안이고 가게 영업시간 안이어야 하며, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
-    place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
+    place는 손님 위치 이름(아라동 중앙로 사거리). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
     far_count는 반경 밖이라 뺀 할인 수다. origin_store를 주면 그 가게를 기준으로 검색하고
     자기 가게는 뺀다. include_scheduled는 해당 날짜의 예약 할인도 포함한다."""
     return nearby_in(load_deals(), place, radius_m, at, origin_store, include_scheduled)

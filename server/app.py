@@ -452,7 +452,7 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
 
 class OwnerProtectedFiles(StaticFiles):
     """사장님 HTML은 로그인한 가게만 열고 브라우저/공유 캐시에 남기지 않는다."""
-    protected = {"owner-map.html", "owner-mypage.html", "owner-photo.html", "owner.html", "store_owner.html"}
+    protected = {"owner-map.html", "owner-mypage.html", "owner-photo.html"}
 
     async def get_response(self, path, scope):
         if path in self.protected:

@@ -21,6 +21,7 @@ from server import owner
 app = FastAPI()
 app.include_router(owner.router)
 c = TestClient(app)
+c.cookies.set(owner.COOKIE, owner.sign("s01"))
 today = date.today().isoformat()
 status = lambda at, id: {d["id"]: d["status"] for d in c.get(f"/api/owner/s01?at={today}T{at}").json()["deals"]}.get(id)
 
@@ -53,7 +54,7 @@ assert c.patch("/api/owner/s01/deals/d01", json={"start": "16:00", "end": "18:00
 assert c.patch(f"/api/owner/s01/deals/{new}", json={"start": "19:00", "end": "17:00"}).status_code == 400
 assert c.patch(f"/api/owner/s01/deals/{new}", json={"start": "5시", "end": "17:00"}).status_code == 422
 assert c.delete("/api/owner/s01/deals/d02").status_code == 404
-assert c.get("/api/owner/s99").status_code == 404
+assert c.get("/api/owner/s99").status_code == 403
 
 # 내리기: 목록에서 사라지고 다른 할인은 그대로
 before = len(m.load_deals())
