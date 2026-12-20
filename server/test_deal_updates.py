@@ -48,6 +48,13 @@ class DealUpdateTests(unittest.TestCase):
         self.assertEqual(saved["copy"], "안녕하세요")
         self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))[0], saved)
 
+    def test_copy_is_updated_only_when_sent(self):
+        times = {"store_id": "s01", "start": "2026-12-23T18:00",
+                 "end": "2026-12-23T21:00", "publish_at": "2026-12-23T18:00"}
+        self.client.patch("/api/deals/d01", json={**times, "copy": "새 홍보글"})
+        response = self.client.patch("/api/deals/d01", json=times)
+        self.assertEqual(response.json()["copy"], "새 홍보글")
+
     def test_invalid_update_does_not_change_data(self):
         before = self.path.read_text(encoding="utf-8")
         response = self.client.patch("/api/deals/d01", json={

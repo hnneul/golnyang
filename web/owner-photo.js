@@ -185,8 +185,6 @@ $("publish").onclick=async()=>{
   try{
     stores=(await loadBoard()).stores;
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
-    stores.forEach(s=>{const o=node("option","",s.name);o.value=s.id;$("storeSelect").append(o);});
-    $("storeSelect").value=selected;
-    $("storeSelect").onchange=()=>{publishedCount=0;selected=$("storeSelect").value;items=[];file=null;image="";$("file").value="";$("fileLabel").textContent="상품 사진 올리기";$("readPhoto").disabled=true;show("uploadPage",1);};
+    $("storeName").textContent=store().name;
   }catch{$("fileLabel").textContent="가게 정보를 불러오지 못했어요";$("readPhoto").disabled=true;}
 })();

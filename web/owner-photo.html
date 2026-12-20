@@ -5,16 +5,16 @@
   <script src="owner-session.js?v=1"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>골냥이 · 사진 한 장으로 할인 올리기</title>
-<link rel="stylesheet" href="owner-photo.css?v=3"><script src="board.js?v=1" defer></script>
+<link rel="stylesheet" href="owner-photo.css?v=4"><script src="board.js?v=1" defer></script>
 <script src="promo/promo-card.js?v=4" defer></script>
-<script src="owner-photo.js?v=7" defer></script>
+<script src="owner-photo.js?v=8" defer></script>
 </head>
 <body>
 <main class="photo-app">
 <header class="photo-header">
   <button class="back" id="back" aria-label="이전 화면"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <span class="owner-badge">사장님</span>
-  <label class="store-select"><select id="storeSelect" aria-label="가게 선택"></select><span>▼</span></label>
+  <span class="store-name" id="storeName"></span>
 </header>
 <nav class="steps" aria-label="할인 올리기 단계" id="steps">
   <span class="step active"><b>1</b>사진</span><i></i><span class="step"><b>2</b>확인·수정</span><i></i><span class="step"><b>3</b>홍보글</span>

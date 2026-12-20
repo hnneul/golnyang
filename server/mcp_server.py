@@ -412,8 +412,8 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
     return deal
 
 
-def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str) -> dict:
-    """기존 할인의 공개·마감 시각을 저장한다."""
+def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str, copy: str | None = None) -> dict:
+    """기존 할인의 공개·마감 시각과 홍보글을 저장한다. copy가 None이면 홍보글은 그대로 둔다."""
     s = find_store(store)
     try:
         a, b, p = (datetime.strptime(x, "%Y-%m-%dT%H:%M") for x in (start, end, publish_at))
@@ -429,6 +429,8 @@ def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str)
                     publish_at=p.isoformat(timespec="minutes"))
         if "hours" in deal:
             deal["hours"] = f"{a:%H:%M}-{b:%H:%M}"
+        if copy is not None:
+            deal["copy"] = copy
     return deal
 
 

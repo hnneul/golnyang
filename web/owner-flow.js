@@ -63,6 +63,12 @@ function openCustomerStore(d) {
   location.href="customer-store.html?"+q;
 }
 function ownDeals() { return deals.filter(d => d.store_id === store().id); }
+// 메인 지도 그림을 확대해 내 가게 위치를 핀 끝에 맞춘다 (가게 상세 지도와 같은 배율)
+function showMiniMap(s) {
+  const scale=.8, p=mapPoint(s), name=categoryIcon(s);
+  Object.assign($("miniBase").style,{width:2200*scale+"px",left:"calc(50% - "+p.x*scale+"px)",top:"calc(50% - "+p.y*scale+"px)"});
+  $("miniIcon").src="img/ui/icon_"+(name==="cat"?"gift":name)+".png";
+}
 function shopImage(s) { const name=categoryIcon(s); if(name==="cat")return icon("cat"); const img=el("img","shop-icon");img.src="img/ui/icon_"+name+".png";img.alt="";return img; }
 function shopIcon(s, cls) { const n = el("span",cls); n.append(shopImage(s)); return n; }
 function showView(name, push = true) {
@@ -90,6 +96,7 @@ function drawMap() {
     mapView.y = (p.y-point.y)*scale;
     focusedStoreId = null;
   }
+  Object.assign(mapView,DealMap.clamp(area,mapView.scale,mapView));
   layer.style.width = width*mapView.scale+"px";
   layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(DealMap.centerY(area)-p.y*scale+mapView.y)+"px)";
   layer.style.setProperty("--pin-scale",1/mapView.scale);
@@ -134,21 +141,7 @@ function renderMap() {
   });
 }
 function installMap() {
-  let drag = null;
-  $("mapArea").addEventListener("pointerdown",e=>{
-    if(e.target.closest("button")) return;
-    drag={x:e.clientX-mapView.x,y:e.clientY-mapView.y}; $("mapArea").setPointerCapture(e.pointerId);
-    $("mapArea").classList.add("dragging");
-  });
-  $("mapArea").addEventListener("pointermove",e=>{
-    if (!drag) return;
-    const max=$("mapArea").clientWidth*mapView.scale/3;
-    mapView.x=Math.max(-max,Math.min(max,e.clientX-drag.x));
-    mapView.y=Math.max(-max,Math.min(max,e.clientY-drag.y)); drawMap();
-  });
-  const stop=()=>{drag=null;$("mapArea").classList.remove("dragging");};
-  $("mapArea").addEventListener("pointerup",stop); $("mapArea").addEventListener("pointercancel",stop);
-  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(DealMap.zoom,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
+  DealMap.gestures($("mapArea"),()=>mapView,drawMap);
   $("centerMap").onclick=()=>{mapView={scale:DealMap.zoom,x:0,y:0};renderMap();};
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
@@ -157,7 +150,7 @@ function installMap() {
 }
 function renderHome() {
   const s=store(), h=s.hours;
-  $("storeName").textContent=s.name; $("miniName").textContent=s.name; $("storeCategory").textContent=s.category;
+  $("storeName").textContent=s.name; $("miniName").textContent=s.name; showMiniMap(s); $("storeCategory").textContent=s.category;
   $("storeHours").textContent=h.open+" ~ "+h.close+(h.closed_days.length?" · "+h.closed_days.join(", ")+" 휴무":"");
   document.querySelector(".cat-avatar").replaceChildren(shopImage(s));
   renderViews(); renderOwnDeals();
@@ -187,11 +180,10 @@ function renderOwnDeals() {
     const desc=el("div","desc");desc.append(el("h3","",d.item));
     const p=el("p","");p.append(el("span","status-pill",({live:"올라감",reserved:"예약됨",ended:"마감"})[status]),status==="reserved"?hours[0]+" 공개":hours[1]+"까지");
     desc.append(p);row.append(desc);
-    if(status!=="ended") {
-      const actions=el("div","actions"), edit=el("button","","수정"), down=el("button","","내리기");
-      edit.type=down.type="button";edit.setAttribute("aria-label",d.item+" 수정");down.setAttribute("aria-label",d.item+" 내리기");
-      edit.onclick=()=>editDeal(d);down.onclick=()=>downDeal(d);actions.append(edit,down);row.append(actions);
-    }
+    const downText=status==="ended"?"삭제":"내리기";
+    const actions=el("div","actions"), edit=el("button","","수정"), down=el("button","",downText);
+    edit.type=down.type="button";edit.setAttribute("aria-label",d.item+" 수정");down.setAttribute("aria-label",d.item+" "+downText);
+    edit.onclick=()=>editDeal(d);down.onclick=()=>downDeal(d);actions.append(edit,down);row.append(actions);
     box.append(row);
   });
 }
@@ -334,12 +326,12 @@ function saveLocal() {
 const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
-    const {openDealEditor}=await import("./deal-management.js?v=3");
-    openDealEditor(d,{store:store(),now:dateNow(),recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
+    const {openDealEditor}=await import("./deal-management.js?v=5");
+    openDealEditor(d,{store:store(),now:dateNow(),ended:dealStatus(d)==="ended",recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
       if(demo) {Object.assign(d,changed);saveLocal();}
       else {
         await api("/api/deals/"+encodeURIComponent(d.id),{method:"PATCH",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
+          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at,copy:changed.copy})});
         ({stores,deals}=await loadBoard());
       }
       renderOwnDeals();
@@ -348,14 +340,15 @@ async function editDeal(d) {
 }
 async function downDeal(d) {
   try {
-    const {confirmRemoval}=await import("./deal-management.js");
+    const {confirmRemoval}=await import("./deal-management.js?v=5");
+    const ended=dealStatus(d)==="ended";
     confirmRemoval(async()=>{
       try {
         if(!demo)await api(dealUrl(d),{method:"DELETE"});
         deals=deals.filter(x=>x.id!==d.id);if(demo)saveLocal();
-        renderOwnDeals();toast("할인을 내렸어요");
+        renderOwnDeals();toast(ended?"할인을 삭제했어요":"할인을 내렸어요");
       } catch(e) {toast(e.message);}
-    });
+    },ended);
   } catch {toast("내리기 화면을 열지 못했어요");}
 }
 function openPromo() {
