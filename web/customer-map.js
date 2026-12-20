@@ -7,7 +7,7 @@ let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
 const startView = ()=>({scale:DealMap.zoom,x:0,y:0});
 let view = startView();
-let selectedDeal = null; // 핀에서 고른 할인. 없으면 가장 가까운 가게를 강조
+let selectedDeal = null; // 핀에서 고른 할인. 없으면 할인율이 가장 높은 가게를 강조
 function now() {
   const date = new Date(query.get("at") || (query.get("demo")==="1" ? "2026-12-23T15:00:00" : Date.now()));
   return Number.isNaN(date.getTime()) ? new Date() : date;
@@ -62,11 +62,13 @@ function drawMap(rows=[]) {
   });
 }
 const walkMinutes=shop=>Math.max(1,Math.round(distance(place,shop)/67));
-const nearestShop=rows=>rows.reduce((a,b)=>distance(place,b.shop)<distance(place,a.shop)?b:a).shop;
+// 스포트라이트(발자국 '여기다냥!')는 할인율이 가장 높은 가게에 (기존: 가장 가까운 가게)
+const discountRate=d=>1-d.sale_price/d.price;
+const topDiscountShop=rows=>rows.reduce((a,b)=>discountRate(b.deal)>discountRate(a.deal)?b:a).shop;
 function selectedRow(rows) {
   const row=rows.find(r=>r.deal.id===selectedDeal);
   if(row)return row;
-  const shop=nearestShop(rows);
+  const shop=topDiscountShop(rows);
   return {shop,deal:DealMap.best(rows.filter(r=>r.shop===shop).map(r=>r.deal))};
 }
 function openStore(shop,deal) {
@@ -111,9 +113,9 @@ function render() {
   $("nearSort").classList.toggle("selected",sort==="near");
   $("endSort").classList.toggle("selected",sort==="end");
   const list=$("dealList");list.replaceChildren();
-  const nearest=nearestShop(rows), chosen=selectedRow(rows).deal;
+  const spotlight=topDiscountShop(rows), chosen=selectedRow(rows).deal;
   rows.forEach(({shop,deal})=>{
-    const b=DealMap.card({shop,deal,walk:walkMinutes(shop),nearest:shop===nearest,selected:deal===chosen});
+    const b=DealMap.card({shop,deal,walk:walkMinutes(shop),nearest:shop===spotlight,selected:deal===chosen});
     b.onclick=()=>openStore(shop,deal);list.append(b);
   });
   drawMap(rows);
