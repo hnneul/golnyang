@@ -7,7 +7,7 @@
 .place img{width:12px}
 .chevron{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-.map{position:relative;height:clamp(340px,48vh,500px);overflow:hidden;background:var(--bg);touch-action:none;cursor:grab}
+.map{position:relative;height:clamp(340px,48vh,410px);overflow:hidden;background:var(--bg);touch-action:none;cursor:grab}
 .map.dragging{cursor:grabbing}
 .map-layer{position:absolute;top:0;left:0;aspect-ratio:1;transform-origin:0 0;pointer-events:none}
 .map-base{display:block;width:100%;height:100%;user-select:none}

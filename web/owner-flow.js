@@ -28,7 +28,7 @@ const categoryIcon = s => ({빵집:"bread",과일가게:"apple",정육점:"meat"
 let stores = [], deals = [], views = null, selected = params.get("store") || "s01", result = null, requestId = 0;
 const mapCenter = {name:"아라동 사거리",lat:33.47445,lng:126.5456578};
 params.delete("place");
-let sort = "near", mapView = {scale:2.6,x:0,y:0};
+let sort = "near", mapView = {scale:DealMap.zoom,x:0,y:0};
 let focusedStoreId = params.get("focus");
 let picked = {store:focusedStoreId}; // 핀에서 고른 가게와 할인. 없으면 내 가게를 강조
 let dialogAction = null, currentView = "map";
@@ -81,8 +81,9 @@ function showView(name, push = true) {
 function drawMap() {
   const area = $("mapArea"), layer = $("mapLayer"), width = area.clientWidth;
   if (!width) return;
-  const scale = width*mapView.scale/2200, p = mapPoint(mapCenter);
   const focused = stores.find(s=>s.id===focusedStoreId);
+  if(focused) mapView.scale = 2.6; // 가게 위치 보기로 들어오면 그 가게를 크게
+  const scale = width*mapView.scale/2200, p = mapPoint(mapCenter);
   if(focused) {
     const point = mapPoint(focused);
     mapView.x = (p.x-point.x)*scale;
@@ -90,9 +91,9 @@ function drawMap() {
     focusedStoreId = null;
   }
   layer.style.width = width*mapView.scale+"px";
-  layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(area.clientHeight*.6-p.y*scale+mapView.y)+"px)";
+  layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(DealMap.centerY(area)-p.y*scale+mapView.y)+"px)";
   layer.style.setProperty("--pin-scale",1/mapView.scale);
-  layer.querySelector(".radius").style.width = (800/2200*100)+"%";
+  layer.querySelector(".radius").style.width = (2000/2200*100)+"%";
   layer.querySelector(".radius").style.left = p.x/2200*100+"%";
   layer.querySelector(".radius").style.top = p.y/2200*100+"%";
   const me = layer.querySelector(".me");
@@ -147,8 +148,8 @@ function installMap() {
   });
   const stop=()=>{drag=null;$("mapArea").classList.remove("dragging");};
   $("mapArea").addEventListener("pointerup",stop); $("mapArea").addEventListener("pointercancel",stop);
-  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(1.3,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
-  $("centerMap").onclick=()=>{mapView={scale:2.6,x:0,y:0};renderMap();};
+  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(DealMap.zoom,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
+  $("centerMap").onclick=()=>{mapView={scale:DealMap.zoom,x:0,y:0};renderMap();};
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
   $("sortEnd").onclick=()=>{sort="end";$("sortEnd").classList.add("selected");$("sortNear").classList.remove("selected");renderMap();};

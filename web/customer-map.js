@@ -32,14 +32,14 @@ function point(p) {
 function drawMap(rows=[]) {
   const area=$("map"), width=area.clientWidth;
   if(!width)return;
-  const scale=width*2.6/2200, p=point(place);
+  const scale=width*DealMap.zoom/2200, p=point(place);
   const world=$("mapWorld");
-  world.style.width=width*2.6+"px";
-  world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(area.clientHeight*.6-p.y*scale+pan.y)+"px)";
+  world.style.width=width*DealMap.zoom+"px";
+  world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(DealMap.centerY(area)-p.y*scale+pan.y)+"px)";
   const circle=$("mapRadius"), me=$("currentMarker");
   circle.style.left=me.style.left=p.x*scale+"px";
   circle.style.top=me.style.top=p.y*scale+"px";
-  circle.style.width=800*radius*scale+"px";
+  circle.style.width=2000*radius*scale+"px";
   const markers=$("mapMarkers");markers.replaceChildren();
   if(!rows.length)return;
   const shops=new Map();

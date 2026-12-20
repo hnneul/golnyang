@@ -7,6 +7,8 @@ function dealHours(d) {
 }
 // 손님·사장님 메인 지도가 함께 쓰는 핀과 할인 카드 (모양은 deal-map.css)
 const DealMap = (() => {
+  const zoom=1.05; // 처음 배율. 지도 그림(2200m)이 화면 폭의 1.05배라 반경 1km 원이 화면에 다 들어옴
+  const centerY=area=>(area.clientHeight-24)/2; // 아래 24px은 목록 시트가 덮음
   const icons={빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"};
   const paw='<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="8" rx="2.5" ry="3.5"/><ellipse cx="10" cy="5" rx="2.5" ry="3.5"/><ellipse cx="15" cy="5" rx="2.5" ry="3.5"/><ellipse cx="20" cy="9" rx="2.5" ry="3.5"/><path d="M6 17c0-4 4-7 7-7s6 4 6 7c0 5-4 3-7 2-3 1-6 3-6-2Z"/></svg>';
   const clock='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 3"/></svg>';
@@ -49,5 +51,5 @@ const DealMap = (() => {
     if(!b)return;
     b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
-  return {best,pin,card,reveal};
+  return {zoom,centerY,best,pin,card,reveal};
 })();
