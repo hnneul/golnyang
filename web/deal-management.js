@@ -35,8 +35,8 @@ function ensureStyles() {
   l.href=asset("./deal-management.css?v=4"); l.dataset.dealManagement=""; document.head.append(l);
 }
 function categoryFile(category) {
-  return ({"빵집":"bread","카페":"cup","정육점":"meat","과일가게":"apple","마트":"cart",
-    "레스토랑":"bowl","중국집":"bowl","분식집":"pan","옷가게":"shirt","소품샵":"gift","타로":"tarot"})[category] || "bread";
+  return ({"빵집":"bread","과일가게":"apple","정육점":"meat","마트":"cart","카페":"cup","옷가게":"shirt",
+    "타로가게":"tarot","소품가게":"gift","레스토랑":"pan","중국집":"bowl","분식집":"pot"})[category] || "gift";
 }
 function hours(d) {
   if(d.hours && typeof d.hours==="object" && d.hours.start && d.hours.end)return [d.hours.start,d.hours.end];

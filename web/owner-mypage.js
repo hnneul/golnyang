@@ -33,7 +33,8 @@ if (document.getElementById("profileName")) {
     const hours = store.hours;
     set("profileHours", hours.open + " ~ " + hours.close + (hours.closed_days.length ? " · " + hours.closed_days.join(", ") + " 휴무" : ""));
     const img = document.createElement("img");
-    img.src = "img/ui/icon_" + store.icon + ".png";
+    // stores.json의 icon 값(fruit, coffee 등)은 이미지 파일 이름과 달라서 다른 화면처럼 업종으로 고름
+    img.src = "img/ui/icon_" + ({빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"}[store.category] || "gift") + ".png";
     img.alt = "";
     img.onerror = () => img.remove();
     document.getElementById("profileAvatar").append(img);
