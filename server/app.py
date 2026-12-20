@@ -15,8 +15,7 @@ from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
@@ -38,26 +37,6 @@ MODEL = "claude-opus-5-5"
 client = anthropic.Anthropic()
 app = FastAPI(title="골냥이")
 app.include_router(owner.router)  # 내 가게 홈, 손님용 가게 상세 (#50)
-
-
-@app.middleware("http")
-async def site_password(request: Request, call_next):
-    """배포한 주소를 아무나 열어 Claude 요금이 나가지 않게 사이트 전체에 공용 비밀번호를 건다.
-    SITE_PASSWORD가 없으면 로컬에서는 그냥 열리고, Vercel에서는 실수로 열리지 않게 막는다. 아이디는 아무거나 됨"""
-    expected = os.getenv("SITE_PASSWORD")
-    if not expected:
-        if os.getenv("VERCEL"):
-            return PlainTextResponse("SITE_PASSWORD를 설정해 주세요", 503)
-        return await call_next(request)
-    scheme, _, token = request.headers.get("authorization", "").partition(" ")
-    try:
-        given = base64.b64decode(token, validate=True).partition(b":")[2] if scheme.lower() == "basic" else b""
-    except ValueError:
-        given = b""
-    if not secrets.compare_digest(given, expected.encode()):
-        return PlainTextResponse("비밀번호가 필요해요", 401,
-                                 headers={"WWW-Authenticate": 'Basic realm="golnyang", charset="UTF-8"'})
-    return await call_next(request)
 
 
 class ChatRequest(BaseModel):
