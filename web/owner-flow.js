@@ -326,12 +326,12 @@ function saveLocal() {
 const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
-    const {openDealEditor}=await import("./deal-management.js?v=5");
+    const {openDealEditor}=await import("./deal-management.js?v=6");
     openDealEditor(d,{store:store(),now:dateNow(),ended:dealStatus(d)==="ended",recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
       if(demo) {Object.assign(d,changed);saveLocal();}
       else {
         await api("/api/deals/"+encodeURIComponent(d.id),{method:"PATCH",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at,copy:changed.copy})});
+          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at,copy:changed.copy,price:changed.price,sale_price:changed.sale_price})});
         ({stores,deals}=await loadBoard());
       }
       renderOwnDeals();
@@ -340,7 +340,7 @@ async function editDeal(d) {
 }
 async function downDeal(d) {
   try {
-    const {confirmRemoval}=await import("./deal-management.js?v=5");
+    const {confirmRemoval}=await import("./deal-management.js?v=6");
     const ended=dealStatus(d)==="ended";
     confirmRemoval(async()=>{
       try {

@@ -412,8 +412,9 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
     return deal
 
 
-def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str, copy: str | None = None) -> dict:
-    """기존 할인의 공개·마감 시각과 홍보글을 저장한다. copy가 None이면 홍보글은 그대로 둔다."""
+def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str, copy: str | None = None,
+                price: int | None = None, sale_price: int | None = None) -> dict:
+    """기존 할인의 공개·마감 시각, 홍보글, 가격을 저장한다. 홍보글과 가격은 None이면 그대로 둔다."""
     s = find_store(store)
     try:
         a, b, p = (datetime.strptime(x, "%Y-%m-%dT%H:%M") for x in (start, end, publish_at))
@@ -425,8 +426,12 @@ def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str,
         deal = next((d for d in deals if d["id"] == deal_id and d["store_id"] == s["id"]), None)
         if deal is None:
             raise ToolError("수정할 할인을 찾지 못했어요.")
+        price = deal["price"] if price is None else price
+        sale_price = deal["sale_price"] if sale_price is None else sale_price
+        if not 0 < sale_price < price:
+            raise ToolError("할인 가격은 0원보다 크고 원래 가격보다 낮아야 해요.")
         deal.update(start=a.isoformat(timespec="minutes"), end=b.isoformat(timespec="minutes"),
-                    publish_at=p.isoformat(timespec="minutes"))
+                    publish_at=p.isoformat(timespec="minutes"), price=price, sale_price=sale_price)
         if "hours" in deal:
             deal["hours"] = f"{a:%H:%M}-{b:%H:%M}"
         if copy is not None:

@@ -32,7 +32,7 @@ function button(text, cls, fn) {
 function ensureStyles() {
   if (document.querySelector("link[data-deal-management]")) return;
   const l=document.createElement("link"); l.rel="stylesheet";
-  l.href=asset("./deal-management.css?v=2"); l.dataset.dealManagement=""; document.head.append(l);
+  l.href=asset("./deal-management.css?v=3"); l.dataset.dealManagement=""; document.head.append(l);
 }
 function categoryFile(category) {
   return ({"빵집":"bread","카페":"cup","정육점":"meat","과일가게":"apple","마트":"cart",
@@ -95,8 +95,8 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
   const miniEnd=make("span","","오늘 "+finish+"까지");meta.append(miniEnd);
   info.append(shop,make("h3","",deal.item),meta);
   const price=make("div","gm-price");
-  price.append(make("span","gm-discount",Math.round((1-deal.sale_price/deal.price)*100)+"%"),
-    make("strong","",money(deal.sale_price)),make("del","",money(deal.price)));
+  const pricePct=make("span","gm-discount"), priceSale=make("strong"), priceFull=make("del");
+  price.append(pricePct,priceSale,priceFull);
   preview.append(avatar,info,price);page.append(preview);
   const ad=make("section","gm-ad");
   const adHead=make("div","gm-ad-head");
@@ -133,18 +133,31 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
   pubSelect.onchange=()=>{publish=pubSelect.value;update();};
   endSelect.onchange=()=>{finish=endSelect.value;update();};
   page.append(fields);
+  page.append(make("h2","gm-section","가격 바꾸기"));
+  const priceFields=make("div","gm-fields gm-prices");
+  function priceField(labelText,value) {
+    const label=make("label","gm-field"), wrap=make("div","gm-select-wrap"), input=make("input","");
+    input.type="number";input.min="1";input.step="1";input.inputMode="numeric";input.value=value;
+    input.onchange=()=>update();
+    wrap.append(input,make("span","","원"));label.append(make("span","",labelText),wrap);priceFields.append(label);return input;
+  }
+  const fullInput=priceField("원래 가격",deal.price), saleInput=priceField("할인 가격",deal.sale_price);
+  const prices=()=>({price:Number(fullInput.value),sale_price:Number(saleInput.value)});
+  const validPrices=({price:a,sale_price:b})=>Number.isInteger(a) && Number.isInteger(b) && b>0 && b<a;
+  page.append(priceFields);
   const copyField=make("label","gm-field gm-copy"), copyInput=make("textarea","");
   copyInput.rows=5;copyInput.value=deal.copy||"";copyInput.placeholder="손님에게 보여 줄 홍보글을 적어 주세요";
   copyInput.onchange=()=>update(); // 미리보기에 반영
-  copyField.append(make("span","","홍보글 · 날짜와 시간이 맞는지 확인해 주세요"),copyInput);page.append(copyField);
+  copyField.append(make("span","","홍보글 · 날짜와 시간, 가격이 맞는지 확인해 주세요"),copyInput);page.append(copyField);
   const hint=make("div","gm-hint");
-  hint.append(image("./img/recommend/paw-dark.svg","gm-paw"),make("span","","바꾼 시간은 손님 화면과 예약 시간에 함께 반영돼요"));
+  hint.append(image("./img/recommend/paw-dark.svg","gm-paw"),make("span","","바꾼 시간과 가격은 손님 화면에 함께 반영돼요"));
   page.append(hint);
   const error=make("p","gm-error");error.setAttribute("role","alert");error.hidden=true;page.append(error);
   const save=button("수정 완료","gm-save",async()=>{
     if(publish>=finish) {error.textContent="마감 시각은 공개 시각보다 늦어야 해요.";error.hidden=false;return;}
     if(endDay===todayDate && finish<=timeOf(now)) {error.textContent="마감 시각은 지금보다 늦어야 해요.";error.hidden=false;return;}
-    const changed={...deal,start:startDay+"T"+publish,end:endDay+"T"+finish,publish_at:day+"T"+publish,hours:publish+"-"+finish,copy:copyInput.value.trim()};
+    if(!validPrices(prices())) {error.textContent="할인 가격은 0원보다 크고 원래 가격보다 낮아야 해요.";error.hidden=false;return;}
+    const changed={...deal,...prices(),start:startDay+"T"+publish,end:endDay+"T"+finish,publish_at:day+"T"+publish,hours:publish+"-"+finish,copy:copyInput.value.trim()};
     save.disabled=true;
     try {await onSave(changed);dialog.close();}
     catch(err) {error.textContent=err.message || "수정 내용을 저장하지 못했어요.";error.hidden=false;}
@@ -160,7 +173,10 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
     }
     setSelect(pubSelect,publish);setSelect(endSelect,finish);
     miniEnd.textContent="오늘 "+finish+"까지";
-    renderDealPromo(flyer,store,{...deal,copy:copyInput.value.trim()},new Date((day<todayDate?todayDate:day)+"T00:00"),[publish,finish]);
+    const shown=validPrices(prices()) ? prices() : {price:deal.price,sale_price:deal.sale_price}; // 잘못 적는 중이면 원래 가격으로 미리보기
+    pricePct.textContent=Math.round((1-shown.sale_price/shown.price)*100)+"%";
+    priceSale.textContent=money(shown.sale_price);priceFull.textContent=money(shown.price);
+    renderDealPromo(flyer,store,{...deal,...shown,copy:copyInput.value.trim()},new Date((day<todayDate?todayDate:day)+"T00:00"),[publish,finish]);
     statusText.textContent=(today?"오늘 ":day+" ")+publish+"에 손님 화면에 올라가요";
     timeline.replaceChildren(make("i","gm-dot gm-first"),make("i","gm-dot gm-middle"),make("i","gm-dot gm-last"));
     labels.replaceChildren(make("span","","예약됨 · 지금"),make("span","","공개 · "+publish),make("span","","마감 · "+finish));
