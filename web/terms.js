@@ -6,7 +6,7 @@ document.body.insertAdjacentHTML("beforeend", `
     <div class="docs" tabindex="0">
       <article id="service" data-tab="이용약관">
         <h2>서비스 이용약관</h2>
-        <p>골냥이의 이용 방법과 서비스 범위를 안내해요.</p>
+        <p>골냥이 서비스의 이용 조건과 절차를 규정합니다.</p>
         <h3>제1조 (목적)</h3>
         <p>본 약관은 '골냥이'(이하 "서비스")의 이용 조건과 절차, 이용자와 서비스 간의 권리·의무에 관한 사항을 규정함을 목적으로 합니다.</p>
         <h3>제2조 (이용자의 구분)</h3>
@@ -20,7 +20,7 @@ document.body.insertAdjacentHTML("beforeend", `
       </article>
       <article id="service-customer" data-tab="이용약관">
         <h2>서비스 이용약관</h2>
-        <p>골냥이의 이용 방법과 서비스 범위를 안내해요.</p>
+        <p>골냥이 서비스의 이용 조건과 절차를 규정합니다.</p>
         <h3>제1조 (목적)</h3>
         <p>본 약관은 '골냥이'(이하 "서비스")의 이용 조건과 절차, 이용자와 서비스 간의 권리·의무에 관한 사항을 규정함을 목적으로 합니다.</p>
         <h3>제2조 (이용자의 구분)</h3>
@@ -34,7 +34,7 @@ document.body.insertAdjacentHTML("beforeend", `
       </article>
       <article id="privacy" data-tab="개인정보">
         <h2>개인정보 수집·이용 동의</h2>
-        <p>어떤 정보가 어떤 목적으로 쓰이는지 확인해요.</p>
+        <p>수집하는 개인정보의 항목과 이용 목적을 안내합니다.</p>
         <h3>제1조 (수집 항목)</h3>
         <p>사장님 회원가입 시 대표자 성명, 휴대전화 번호, 이메일 주소, 비밀번호를 수집합니다.</p>
         <h3>제2조 (이용 목적)</h3>
@@ -45,8 +45,8 @@ document.body.insertAdjacentHTML("beforeend", `
         <p>실제 수집 여부, 보유 기간 및 파기 방법은 운영 정책에 따라 확정하며, 시연 과정에서는 실제 개인정보를 입력하지 않습니다.</p>
       </article>
       <article id="business" data-tab="사업자 정보">
-        <h2>사업자 정보 확인·보관</h2>
-        <p>가게 등록 신청을 위해 확인하는 정보를 안내해요.</p>
+        <h2>사업자 정보 확인·보관 안내</h2>
+        <p>가게 등록 신청을 위해 확인하는 사업자 정보를 안내합니다.</p>
         <h3>제1조 (확인 정보)</h3>
         <p>가게 등록 신청을 위하여 사업자등록번호 및 사업자등록증에 기재된 상호·대표자·주소를 확인합니다.</p>
         <h3>제2조 (이용 목적)</h3>
@@ -57,8 +57,8 @@ document.body.insertAdjacentHTML("beforeend", `
         <p>보관 기간, 접근 권한 및 파기 방법은 실제 운영 정책에 따라 확정합니다.</p>
       </article>
       <article id="location-terms" data-tab="위치기반">
-        <h2>위치기반 서비스 이용약관</h2>
-        <p>위치를 이용해 가까운 할인을 찾는 방법을 안내해요.</p>
+        <h2>위치기반서비스 이용약관</h2>
+        <p>위치정보를 이용해 가까운 할인을 찾는 방법을 안내합니다.</p>
         <h3>제1조 (위치정보의 이용 목적)</h3>
         <p>서비스는 이용자의 현재 위치를 기준으로 반경 1km 이내의 할인 가게를 검색하기 위하여 위치정보를 이용합니다.</p>
         <h3>제2조 (동의 및 선택)</h3>
@@ -70,7 +70,7 @@ document.body.insertAdjacentHTML("beforeend", `
       </article>
       <article id="policy">
         <h2>개인정보처리방침</h2>
-        <p>서비스의 개인정보 처리 내용을 살펴보는 공개 문서예요.</p>
+        <p>서비스의 개인정보 처리 내용을 안내하는 공개 문서입니다.</p>
         <h3>제1조 (계정 및 가게 정보의 처리)</h3>
         <p>사장님 계정 정보 및 가게 등록 정보의 처리 범위를 안내합니다.</p>
         <h3>제2조 (손님 둘러보기)</h3>
@@ -92,7 +92,7 @@ function openTerms(ids, current) {
   nav.replaceChildren(...ids.map((id) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = document.getElementById(id).dataset.tab;
+    b.textContent = docs.children[id].dataset.tab;
     if (id === current) b.ariaCurrent = "true";
     b.onclick = () => { openTerms(ids, id); nav.querySelector("[aria-current]").focus(); };
     return b;
