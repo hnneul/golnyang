@@ -76,19 +76,8 @@ function showStoreMap(store) {
   $("storeMap").hidden=false;
 }
 function show(d,s) {
-  const [start,end]=hours(d), n=now(), pct=Math.round((1-d.sale_price/d.price)*100);
-  $("pCat").textContent=s.category;$("pStore").textContent=s.name;
-  $("pHead").replaceChildren("오늘만 "+d.item,document.createElement("br"),pct===50?"반값!":pct+"% 할인!");
-  $("pBody").textContent=(d.copy||d.note||s.intro||"").replace(/\s*\([^)]*시연용[^)]*\)/g,"");
-  $("pPct").textContent=pct+"%";$("pItem").textContent=d.item;
-  $("pWas").textContent=money(d.price);$("pNow").textContent=money(d.sale_price);
-  $("pTime").textContent=(n.getMonth()+1)+"/"+n.getDate()+"("+"일월화수목금토"[n.getDay()]+") "+start+"~"+end;
-  $("pAddr").textContent=s.address.replace("제주시 ","").replace(" (가상)","");
-  $("pTags").textContent="#아라동 #"+d.item.replace(/\s/g,"")+" #마감할인";
-  const shot=$("pPhoto").closest(".shot");
-  if(d.photo){$("pPhoto").src=d.photo;$("pPhoto").alt=d.item;}
-  else {shot.classList.add("placeholder");$("pPhoto").hidden=true;}
-  $("promo").hidden=false;$("noDeal").hidden=true;
+  $("promo").hidden=false;$("noDeal").hidden=true; // 카드가 가로폭을 재므로 먼저 보이게 함
+  renderDealPromo($("promo"),s,d,now(),hours(d));
 }
 (async()=>{
   try{

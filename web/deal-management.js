@@ -99,18 +99,9 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
   preview.append(avatar,info,price);page.append(preview);
   const ad=make("section","gm-ad");
   const adHead=make("div","gm-ad-head");
-  const adLabel=make("div","");adLabel.append(make("h2","","광고 게시 미리보기"),make("p","","게시하면 손님에게 이런 형식으로 보여요."));
-  adHead.append(adLabel,make("span","gm-example","예시 홍보물"));ad.append(adHead);
+  const adLabel=make("div","");adLabel.append(make("h2","","광고 게시 미리보기"),make("p","","게시하면 손님에게 이렇게 보여요."));
+  adHead.append(adLabel);ad.append(adHead);
   const flyer=make("div","gm-flyer");
-  if(deal.item==="소금빵" && deal.price===3000 && deal.sale_price===1500 && store.id==="s01") {
-    flyer.append(image("./img/manage/salt-bread-preview.svg","","소금빵 반값 홍보물 예시"));
-  } else {
-    const poster=make("div","gm-poster");
-    poster.append(make("small","",store.name||"골냥이"),make("h3","","오늘만 "+deal.item+" 할인!"),
-      make("span","gm-poster-badge",Math.round((1-deal.sale_price/deal.price)*100)+"%"),
-      make("strong","",money(deal.sale_price)),make("p","","오늘 "+start+"~"+finish));
-    flyer.append(poster);
-  }
   ad.append(flyer);page.append(ad);
   const statusTitle=make("h2","gm-section","지금 상태");page.append(statusTitle);
   const status=make("section","gm-status");
@@ -163,11 +154,12 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
     }
     setSelect(pubSelect,publish);setSelect(endSelect,finish);
     miniEnd.textContent="오늘 "+finish+"까지";
+    renderDealPromo(flyer,store,deal,new Date((day<todayDate?todayDate:day)+"T00:00"),[publish,finish]);
     statusText.textContent=(today?"오늘 ":day+" ")+publish+"에 손님 화면에 올라가요";
     timeline.replaceChildren(make("i","gm-dot gm-first"),make("i","gm-dot gm-middle"),make("i","gm-dot gm-last"));
     labels.replaceChildren(make("span","","예약됨 · 지금"),make("span","","공개 · "+publish),make("span","","마감 · "+finish));
   }
-  update();
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   document.body.append(dialog);dialog.showModal();
+  update(); // 홍보 카드가 가로폭을 재므로 화면을 연 뒤에 그림
 }

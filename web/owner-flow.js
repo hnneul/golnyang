@@ -333,7 +333,7 @@ function saveLocal() {
 const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
-    const {openDealEditor}=await import("./deal-management.js?v=2");
+    const {openDealEditor}=await import("./deal-management.js?v=3");
     openDealEditor(d,{store:store(),now:dateNow(),recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
       if(demo) {Object.assign(d,changed);saveLocal();}
       else {
