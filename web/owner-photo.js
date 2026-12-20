@@ -97,7 +97,15 @@ function confirm() {
   else {$("preview").src="img/ui/icon_bread.png";$("copyImage").src="img/ui/icon_bread.png";}
   const now=new Date(), next=String(Math.min(23,now.getHours()+1)).padStart(2,"0")+":00";
   const s=store(), start=q.get("start")||next;
-  $("start").value=start;$("end").value=q.get("end")||s.hours.close;
+  const toMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  const toClock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  let limit=Math.min(toMinutes(start)+120,toMinutes(s.hours.close));
+  const pause=s.hours.break;
+  if(pause && start<pause.start)limit=Math.min(limit,toMinutes(pause.start));
+  $("start").value=start;$("end").value=q.get("end")||(limit>toMinutes(start)?toClock(limit):s.hours.close);
+  $("timeHint").textContent=q.get("start") && q.get("end")
+    ? "◷　AI 추천 "+start+"~"+q.get("end")+" · 시작·마감 시간을 직접 바꿀 수 있어요."
+    : "◷　시작·마감 시간을 직접 바꿀 수 있어요.";
   if($("end").value<=start)$("end").value="23:59";
   $("toneText").textContent=s.name+" 말투로 홍보글을 써요";
 }

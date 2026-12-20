@@ -246,7 +246,14 @@ function demoRecommendation() {
   if(h.closed_days.includes(dayNames[selectedDate.getDay()]) || !slots.length) return {best_time:null,message:"오늘은 올릴 시간이 없어요"};
   const best=slots.includes("17:00")?"17:00":slots[0];
   const close=nearby(target).find(d=>d.shop.id==="s09" && dealHours(d)[0]==="18:00") || nearby(target).find(d=>["레스토랑","중국집","분식집"].includes(d.shop.category));
-  return {best_time:best,reason:{spending:"저녁에는 18시에 음식점 결제가 가장 많아요",weather:"오늘은 맑아서 평소처럼 저녁에 손님이 많아요",
+  const limit=t=>{
+    const m=minutes(t), br=h.break;
+    return Math.min(m+120,minutes(h.close),br && m<minutes(br.start)?minutes(br.start):1440);
+  };
+  const extra=close && dealHours(close)[0];
+  const end=extra && slots.includes(extra) && minutes(extra)>=minutes(best) && minutes(extra)<limit(best)
+    ? Math.max(limit(best),limit(extra)) : limit(best);
+  return {best_time:best,end_time:hhmm(end),reason:{spending:"저녁에는 18시에 음식점 결제가 가장 많아요",weather:"오늘은 맑아서 평소처럼 저녁에 손님이 많아요",
     nearby:close?"옆 "+close.shop.name+"가 "+Number(dealHours(close)[0].slice(0,2))+"시에 저녁 할인을 시작해요":"근처에 함께 진행할 할인이 없어요"},
     hourly:Array.from({length:24},(_,hour)=>({hour,score:[0,0,0,0,0,0,1,2,3,4,5,6,9,7,5,5,6,8,12,10,8,5,2,1][hour]}))};
 }
@@ -278,8 +285,9 @@ async function requestRecommendation() {
   }
 }
 function rangeEnd(start) {
+  if(result && result.best_time===start && result.end_time)return result.end_time;
   const h=store().hours, m=minutes(start), br=h.break;
-  let end=Math.min(m+180,minutes(h.close),1439);
+  let end=Math.min(m+120,minutes(h.close),1439);
   if(br && m<minutes(br.start))end=Math.min(end,minutes(br.start));
   return hhmm(end);
 }

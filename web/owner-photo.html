@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>골냥이 · 사진 한 장으로 할인 올리기</title>
 <link rel="stylesheet" href="owner-photo.css?v=2"><script src="board.js?v=1" defer></script>
-<script src="owner-photo.js?v=3" defer></script>
+<script src="owner-photo.js?v=4" defer></script>
 </head>
 <body>
 <main class="photo-app">
@@ -47,7 +47,7 @@
   <button class="secondary add" id="addItem">＋ 상품 직접 추가</button>
   <div class="panel"><h2>할인 기간</h2><div class="time-fields">
     <label>시작<input id="start" type="time" required></label><label>마감<input id="end" type="time" required></label>
-  </div><p class="hint">◷　AI가 추천한 시간이 있으면 시작 시간에 들어가요</p></div>
+  </div><p class="hint" id="timeHint">◷　추천 시간을 확인하고 시작·마감 시간을 직접 바꿀 수 있어요.</p></div>
   <div class="tone"><span>다정하고 따뜻한</span><p id="toneText"></p></div>
   <p id="confirmError" class="error" role="alert" hidden></p>
   <footer><button class="primary" id="makeCopy">홍보글 만들기</button></footer>

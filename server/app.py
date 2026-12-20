@@ -24,7 +24,7 @@ from server import agent, owner
 from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spending_pattern, get_view_stats,
                                minutes, register_deal, read_deals, update_deal, PLACES)
 
-from server.recommend_times import publication_slots
+from server.recommend_times import publication_slots, recommendation_window
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -286,6 +286,7 @@ RECOMMEND_SCHEMA = {
     "type": "object",
     "properties": {
         "best_time": {"type": "string"},  # 요청마다 고를 수 있는 시각 목록(enum)으로 바꿔 넣음
+        "additional_times": {"type": "array", "items": {"type": "string"}},
         "reason": {  # 추천 화면(#22)의 근거 세 칸
             "type": "object",
             "properties": {
@@ -297,7 +298,7 @@ RECOMMEND_SCHEMA = {
             "additionalProperties": False,
         },
     },
-    "required": ["best_time", "reason"],
+    "required": ["best_time", "additional_times", "reason"],
     "additionalProperties": False,
 }
 RECOMMEND_TOOLS = {"get_spending_pattern", "get_weather", "find_nearby_deals", "get_view_stats"}
@@ -316,6 +317,8 @@ RECOMMEND_PROMPT = """오늘은 {today}({today_wd})입니다. 사장님 가게�
   3. 2에서 정해지지 않으면 남은 후보 중 결제 비율이 가장 높은 시간대를 고르세요.
   4. 손님은 결제 1시간 전에 할인을 찾아보니, best_time은 고른 시간대의 1시간 전으로 하세요.
      1시간 전이 이미 지났으면 고를 수 있는 가장 빠른 시각으로 하세요.
+- 별도로 추천할 만한 시각이 있으면 additional_times에 넣으세요. 근거가 있는 시각만 고르고 없으면 빈 배열로 주세요.
+  각 시각은 2시간 할인 구간의 시작입니다. 겹치는 구간은 서버가 합쳐서 보여 줍니다.
 - get_view_stats는 시연용 가짜 조회 기록이니 참고로만 쓰세요.
 - 고를 수 있는 시각: {slots}
 - reason은 칸마다 40자 안팎 한 문장으로, 사장님이 읽기 쉬운 "~요" 말투로 쓰세요.
@@ -385,7 +388,8 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
         slots=", ".join(slots))
     # 목록 밖의 시각은 답할 수 없게 enum으로 묶는다
     schema = {**RECOMMEND_SCHEMA, "properties": {**RECOMMEND_SCHEMA["properties"],
-                                                 "best_time": {"type": "string", "enum": slots}}}
+                                                 "best_time": {"type": "string", "enum": slots},
+                                                 "additional_times": {"type": "array", "items": {"type": "string", "enum": slots}}}}
     try:
         res = await agent.ask(f"{d} {s['name']} 할인, 몇 시에 올릴까요?", system=system,
                               schema=schema, demo_weather=weather, only=RECOMMEND_TOOLS)
@@ -394,8 +398,8 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
     if res["stop_reason"] != "end_turn":
         raise HTTPException(502, f"추천을 끝내지 못했어요 ({res['stop_reason']})")
     out = json.loads(res["reply"])
-    return {**out, "store": s["name"],
-            "end_time": hhmm(min(minutes(out["best_time"]) + 120, minutes(h["close"]))),  # 화면에는 2시간으로 보여 줌
+    start, end = recommendation_window(out["best_time"], [t for t in out.get("additional_times", []) if t in slots], h)
+    return {**out, "best_time": start, "store": s["name"], "end_time": end,
             "views": get_view_stats(s["id"], str(d - timedelta(days=1)))["hourly"],  # 어제 조회 (시연용 가짜 기록)
             "alley": alley_deals(s["id"], d),
             "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}

@@ -16,3 +16,37 @@ def publication_slots(hours, day, now):
             continue
         slots.append(time)
     return slots
+
+
+def recommendation_window(best, additional, hours):
+    """추천 시각마다 2시간을 붙이고 대표 시각과 겹치는 구간을 합친다."""
+    def minutes(t):
+        h, m = map(int, t.split(":"))
+        return h * 60 + m
+
+    def clock(m):
+        return f"{m // 60:02d}:{m % 60:02d}"
+
+    close = minutes(hours["close"])
+    pause = hours.get("break")
+    intervals = []
+    for t in sorted(set([best, *additional])):
+        start = minutes(t)
+        end = min(start + 120, close)
+        if pause:
+            a, b = minutes(pause["start"]), minutes(pause["end"])
+            if a <= start < b:
+                continue
+            if start < a:
+                end = min(end, a)
+        if start >= end:
+            continue
+        if intervals and start < intervals[-1][1]:
+            intervals[-1][1] = max(intervals[-1][1], end)
+        else:
+            intervals.append([start, end])
+    anchor = minutes(best)
+    for start, end in intervals:
+        if start <= anchor < end:
+            return clock(start), clock(end)
+    return best, clock(min(anchor + 120, close))
