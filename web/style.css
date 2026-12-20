@@ -2,7 +2,6 @@
    골냥이 공통 스타일 (#38)
    - 색은 가게 화면 시안(design/screens/04, 05)에서 그대로 뽑음
    - 화면을 만들 때는 아래 클래스만 가져다 쓰면 시안과 같은 모양이 됨
-   - 예시는 web/style-guide.html 에서 브라우저로 확인
    ========================================================= */
 
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
