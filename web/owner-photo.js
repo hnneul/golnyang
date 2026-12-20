@@ -1,8 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search), demo=q.get("demo")==="1";
-let stores=[], selected=q.get("store")||"s01", file=null, image="", stage=1, sequence=0, items=[];
-const panels=["uploadPage","readingPage","failedPage","confirmPage","copyPage"];
+let stores=[], selected=q.get("store")||"s01", file=null, image="", stage=1, sequence=0, items=[], publishedCount=0;
+const panels=["uploadPage","readingPage","failedPage","confirmPage","copyPage","reservedPage","reserveFailedPage"];
 const store=()=>stores.find(s=>s.id===selected)||stores[0];
 const money=n=>Number(n).toLocaleString("ko-KR")+"원";
 function show(id,n) {
@@ -11,13 +11,17 @@ function show(id,n) {
   document.querySelectorAll(".steps i").forEach((s,i)=>s.classList.toggle("done",i+1<n));
   window.scrollTo(0,0);
 }
-function home(afterPublish=false) {
+function home(afterPublish=false, deals=false) {
   const p=new URLSearchParams(q);p.set("store",selected);
-  ["start","end","from"].forEach(k=>p.delete(k));
+  ["start","end","from","section"].forEach(k=>p.delete(k));
+  if(deals)p.set("section","deals");
   location.href="owner-map.html?"+p+"#"+(!afterPublish && q.get("from")==="detail"?"detail":"home");
 }
 $("back").onclick=()=>{
+  if(!$("reservedPage").hidden){home(true);return;}
+  if(!$("reserveFailedPage").hidden){show("copyPage",3);return;}
   if(!$("readingPage").hidden){sequence++;show("uploadPage",1);return;}
+  if(publishedCount && !$("copyPage").hidden){show("copyPage",3);return;}
   if(stage===3){show("confirmPage",2);return;}
   if(stage===2 || !$("failedPage").hidden){show("uploadPage",1);return;}
   home();
@@ -27,7 +31,7 @@ function choose(f) {
   if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024) {
     file=null;$("fileLabel").textContent="jpg, png, webp 사진을 5MB 이하로 골라 주세요";$("readPhoto").disabled=true;return;
   }
-  file=f;$("fileLabel").textContent=f.name;$("readPhoto").disabled=false;$("readPhoto").textContent="사진을 읽고 다음으로";
+  publishedCount=0;file=f;$("fileLabel").textContent=f.name;$("readPhoto").disabled=false;$("readPhoto").textContent="사진을 읽고 다음으로";
 }
 $("file").onchange=()=>choose($("file").files[0]);
 ["dragenter","dragover"].forEach(k=>$("drop").addEventListener(k,e=>{e.preventDefault();$("drop").classList.add("over");}));
@@ -53,7 +57,7 @@ $("readPhoto").onclick=async()=>{
 };
 $("cancelRead").onclick=()=>{sequence++;show("uploadPage",1);};
 $("retryPhoto").onclick=()=>{show("uploadPage",1);$("file").click();};
-$("manual").onclick=()=>{items=[{name:"",original_price:"",sale_price:""}];confirm();};
+$("manual").onclick=()=>{publishedCount=0;items=[{name:"",original_price:"",sale_price:""}];confirm();};
 $("reshoot").onclick=()=>{show("uploadPage",1);$("file").click();};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function field(parent,label,key,type,item) {
@@ -107,22 +111,46 @@ $("makeCopy").onclick=async()=>{
   show("copyPage",3);$("makeCopy").disabled=false;
 };
 $("copyButton").onclick=async()=>{try{await navigator.clipboard.writeText($("copyText").value);$("copyButton").textContent="복사했어요";}catch{$("copyText").focus();$("copyText").select();}};
+let publishing=false;
+function showReservation(start,end) {
+  $("resultStore").textContent=store().name;
+  $("resultItems").textContent=items.map(i=>i.name).join(", ");
+  $("resultStart").textContent="오늘 "+start;
+  $("resultEnd").textContent="오늘 "+end;
+  show("reservedPage",3);
+}
+$("viewReservations").onclick=()=>home(true,true);
+$("newReservation").onclick=()=>{
+  sequence++;publishedCount=0;file=null;image="";items=[];
+  $("file").value="";$("fileLabel").textContent="상품 사진 올리기";
+  $("readPhoto").disabled=true;$("readPhoto").textContent="사진을 올리면 다음 단계로 넘어가요";
+  $("copyError").hidden=true;show("uploadPage",1);
+};
+$("retryReservation").onclick=()=>$("publish").click();
+$("reviewReservation").onclick=()=>show("copyPage",3);
 $("publish").onclick=async()=>{
+  if(publishing)return;
   const start=$("start").value,end=$("end").value,copy=$("copyText").value;
   if(!copy.trim()){$("copyError").textContent="홍보 문구를 입력해 주세요.";$("copyError").hidden=false;return;}
-  $("publish").disabled=true;
+  publishing=true;$("publish").disabled=true;
   try{
     const data=await (await fetch("owner-demo.json")).json();
     let all=data.deals;try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))all=local;}catch{}
     const day=new Date(q.get("at")|| (demo?"2026-12-23T15:00:00":Date.now())).toISOString().slice(0,10);
-    for(const item of items){
+    for(const item of items.slice(publishedCount)){
       const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,copy};
       const d=demo?{...payload,id:"local-"+Date.now()+"-"+all.length,start:day+"T"+start,end:day+"T"+end,publish_at:day+"T"+start}:await api("/api/deals",payload);
-      all.push(d);try{sessionStorage.setItem("owner-local-deals",JSON.stringify(all));}catch{}
+      all.push(d);
+      if(demo)sessionStorage.setItem("owner-local-deals",JSON.stringify(all));
+      else try{sessionStorage.setItem("owner-local-deals",JSON.stringify(all));}catch{}
+      publishedCount++;
     }
-    home(true);
-  }catch(err){$("copyError").textContent=err.message||"예약하지 못했어요.";$("copyError").hidden=false;}
-  finally{$("publish").disabled=false;}
+    showReservation(start,end);
+  }catch(err){
+    const partial=publishedCount ? "일부 상품은 예약됐어요. 남은 상품을 다시 예약해 주세요. " : "";
+    $("reserveFailureMessage").textContent=partial+(err instanceof TypeError ? "예약을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." : err.message||"잠시 후 다시 시도해 주세요.");
+    show("reserveFailedPage",3);
+  }finally{publishing=false;$("publish").disabled=false;}
 };
 (async()=>{
   try{
@@ -130,6 +158,6 @@ $("publish").onclick=async()=>{
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     stores.forEach(s=>{const o=node("option","",s.name);o.value=s.id;$("storeSelect").append(o);});
     $("storeSelect").value=selected;
-    $("storeSelect").onchange=()=>{selected=$("storeSelect").value;items=[];file=null;image="";$("file").value="";$("fileLabel").textContent="상품 사진 올리기";$("readPhoto").disabled=true;show("uploadPage",1);};
+    $("storeSelect").onchange=()=>{publishedCount=0;selected=$("storeSelect").value;items=[];file=null;image="";$("file").value="";$("fileLabel").textContent="상품 사진 올리기";$("readPhoto").disabled=true;show("uploadPage",1);};
   }catch{$("fileLabel").textContent="가게 정보를 불러오지 못했어요";$("readPhoto").disabled=true;}
 })();
