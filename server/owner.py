@@ -107,7 +107,22 @@ def board(at: str = ""):
     ponytail: 예약된 할인도 함께 나감. 실제 서비스라면 손님용과 사장님용을 나눠야 함"""
     now, deals = get_now(at).isoformat(timespec="minutes"), m.load_deals()
     live = {d["id"] for d in m.nearby_in(deals, radius_m=100_000, at=now)["deals"]}
-    return {"stores": m.STORES, "deals": [{**d, "live": d["id"] in live} for d in deals]}
+    messages = m.load_messages()
+    stores = [{**s, "owner_message": messages.get(s["id"], "")} for s in m.STORES]
+    return {"stores": stores, "deals": [{**d, "live": d["id"] in live} for d in deals]}
+
+
+class OwnerMessage(BaseModel):
+    text: str = Field(max_length=120)
+
+
+@router.put("/api/owner/{store_id}/message")
+def put_message(store_id: str, req: OwnerMessage, request: Request):
+    """마이페이지의 '사장님 한마디' 저장. 손님용 가게 화면에 그대로 나온다"""
+    check_owner(request, store_id)
+    text = req.text.strip()
+    m.save_message(store_id, text)
+    return {"text": text}
 
 
 @router.get("/api/owner/{store_id}")

@@ -99,6 +99,34 @@ def edit_deals():
     DEALS_FILE.write_text(f"[\n{lines}\n]\n" if deals else "[]\n", encoding="utf-8")
 
 
+MESSAGES_FILE = DATA / "messages.json"  # 사장님 한마디 {가게 id: 글}. DATABASE_URL이 있으면 DB에 저장
+
+
+def load_messages() -> dict[str, str]:
+    if not os.environ.get("DATABASE_URL"):
+        return json.loads(MESSAGES_FILE.read_text(encoding="utf-8")) if MESSAGES_FILE.exists() else {}
+    with deals_db() as conn:
+        row = conn.execute("SELECT body FROM public.golnyang_deals WHERE id = 2").fetchone()
+    return json.loads(row[0]) if row else {}
+
+
+def save_message(store_id: str, text: str):
+    """사장님 한마디 저장. 비우면 손님 화면은 가게 소개로 만든 기본 문구를 보여 준다.
+    ponytail: 표를 새로 만들지 않고 할인 표의 id=2 줄에 JSON으로 담음"""
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:
+            conn.execute("INSERT INTO public.golnyang_deals VALUES (2, '{}') ON CONFLICT DO NOTHING")
+            messages = json.loads(conn.execute(
+                "SELECT body FROM public.golnyang_deals WHERE id = 2 FOR UPDATE").fetchone()[0])
+            messages[store_id] = text
+            conn.execute("UPDATE public.golnyang_deals SET body = %s WHERE id = 2",
+                         (json.dumps(messages, ensure_ascii=False),))
+        return
+    messages = load_messages()
+    messages[store_id] = text
+    MESSAGES_FILE.write_text(json.dumps(messages, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def save_photo(name: str, raw: bytes):
     # ponytail: 할인을 내려도 사진은 남음. 사진이 많이 쌓이면 안 쓰는 것을 지우기
     if os.environ.get("DATABASE_URL"):

@@ -8,9 +8,9 @@
   <title>사장님 마이페이지 · 골냥이</title>
   <link rel="stylesheet" href="owner-flow.css?v=8">
   <link rel="stylesheet" href="terms.css">
-  <link rel="stylesheet" href="owner-mypage.css?v=4">
+  <link rel="stylesheet" href="owner-mypage.css?v=5">
   <script src="board.js" defer></script>
-  <script src="owner-mypage.js?v=2" defer></script>
+  <script src="owner-mypage.js?v=3" defer></script>
 <link rel="stylesheet" href="press-feedback.css?v=1">
 <script src="press-feedback.js?v=1" defer></script>
 </head>
@@ -31,6 +31,12 @@
         <div><dt>영업시간</dt><dd id="profileHours"></dd></div>
       </dl>
     </section>
+    <form class="profile-card owner-word" id="ownerWordForm">
+      <label for="ownerWord">사장님 한마디</label>
+      <p>손님용 가게 화면에 나와요. 비우면 가게 소개로 기본 문구를 보여 줘요.</p>
+      <textarea id="ownerWord" maxlength="120" rows="3" placeholder="예) 매일 아침 갓 구운 빵 냄새로 골목을 깨워요. 편하게 들러 주세요!"></textarea>
+      <div class="owner-word-foot"><span id="ownerWordCount" role="status">0/120</span><button type="submit" class="dark">저장</button></div>
+    </form>
     <section class="mypage-menu" aria-label="가게 관리">
       <h2>가게 관리</h2>
       <a id="myStoreLink" href="owner-map.html#home"><span>내 가게 보기</span><span aria-hidden="true">›</span></a>

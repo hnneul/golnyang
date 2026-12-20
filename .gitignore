@@ -5,3 +5,4 @@
 __pycache__/
 web/uploads/
 data/views.csv
+data/messages.json
