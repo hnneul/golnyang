@@ -1,0 +1,145 @@
+"""가게 화면 API (#50): 내 가게 홈(정보, 올린 할인, 시간 바꾸기, 내리기)과 손님용 가게 상세.
+
+web/store_owner.html과 web/store.html이 부른다. app.py에서 app.include_router(owner.router)로 붙인다.
+한계: 로그인 상태를 남기지 않는 시연판이라 store_id만 맞으면 바꿀 수 있음. 실제 서비스라면 세션 확인이 필요
+"""
+import json
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, HTTPException
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import BaseModel, Field
+
+from server import mcp_server as m
+
+router = APIRouter()
+TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+def load_deals() -> list[dict]:
+    return json.loads(m.DEALS_FILE.read_text(encoding="utf-8")) if m.DEALS_FILE.exists() else []
+
+
+def save_deals(deals: list[dict]) -> None:
+    """한 줄에 할인 하나씩 (register_deal이 저장하는 모양과 같게)"""
+    body = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals)
+    m.DEALS_FILE.write_text(f"[\n{body}\n]\n" if deals else "[]\n", encoding="utf-8")
+
+
+def is_daily(deal: dict) -> bool:
+    """매일 정해진 시간에 하는 할인인지 (여러 날에 걸친 할인)"""
+    return "hours" in deal or deal["start"][:10] != deal["end"][:10]
+
+
+def day_hours(deal: dict) -> tuple[str, str]:
+    """그날 손님에게 보이는 시작·마감 시각(HH:MM)"""
+    if "hours" in deal:  # "15:00-18:00"
+        start, end = deal["hours"].split("-")
+        return start, end
+    return deal.get("publish_at", deal["start"])[11:16], deal["end"][11:16]
+
+
+def status_of(deal: dict, now: datetime) -> str:
+    """예약됨(reserved) / 진행 중(live) / 마감(ended)"""
+    if now > datetime.fromisoformat(deal["end"]):
+        return "ended"
+    if now < datetime.fromisoformat(deal.get("publish_at", deal["start"])):
+        return "reserved"
+    if is_daily(deal):
+        start, end = day_hours(deal)
+        if f"{now:%H:%M}" < start:
+            return "reserved"
+        if f"{now:%H:%M}" > end:
+            return "ended"
+    return "live"
+
+
+def view(deal: dict, now: datetime) -> dict:
+    """홈의 '올린 할인' 한 줄에 필요한 값만"""
+    start, end = day_hours(deal)
+    return {"id": deal["id"], "item": deal["item"], "price": deal["price"], "sale_price": deal["sale_price"],
+            "status": status_of(deal, now), "start": start, "end": end}
+
+
+def get_store(store_id: str) -> dict:
+    store = next((s for s in m.STORES if s["id"] == store_id), None)
+    if not store:
+        raise HTTPException(404, f"'{store_id}' 가게가 없어요")
+    return store
+
+
+def get_now(at: str) -> datetime:
+    try:
+        return m.parse_time(at)
+    except ToolError as e:
+        raise HTTPException(400, str(e))
+
+
+def find_mine(deals: list[dict], store_id: str, deal_id: str) -> dict:
+    """내 가게 할인만 바꿀 수 있게 가게와 할인 번호를 함께 확인"""
+    deal = next((d for d in deals if d["id"] == deal_id and d["store_id"] == store_id), None)
+    if not deal:
+        raise HTTPException(404, "이미 내렸거나 없는 할인이에요")
+    return deal
+
+
+@router.get("/api/owner/{store_id}")
+def owner_home(store_id: str, at: str = ""):
+    """홈 화면에 필요한 것을 한 번에. at은 시연용 현재 시각(2026-12-23T15:00), 비우면 지금"""
+    store, now = get_store(store_id), get_now(at)
+    order = {"reserved": 0, "live": 1, "ended": 2}
+    deals = [view(d, now) for d in load_deals() if d["store_id"] == store_id]
+    deals.sort(key=lambda d: (order[d["status"]], d["start"]))
+    return {
+        "store": {k: store[k] for k in ("id", "name", "category", "hours", "map")},
+        "now": now.isoformat(timespec="minutes"),
+        "deals": deals,
+        "views": m.get_view_stats(store_id, str(now.date() - timedelta(days=1)))["hourly"],  # 어제 조회 (시연용 가짜 기록)
+    }
+
+
+class TimeChange(BaseModel):
+    start: str = Field(pattern=TIME)  # 손님 화면에 올라갈 시각
+    end: str = Field(pattern=TIME)
+
+
+@router.patch("/api/owner/{store_id}/deals/{deal_id}")
+def change_time(store_id: str, deal_id: str, req: TimeChange, at: str = ""):
+    """'수정': 올라갈 시각과 마감 시각만 바꾼다"""
+    if req.start >= req.end:
+        raise HTTPException(400, "마감 시각이 올라갈 시각보다 늦어야 해요")
+    now, deals = get_now(at), load_deals()
+    deal = find_mine(deals, store_id, deal_id)
+    if is_daily(deal):  # 여러 날 하는 할인은 기간은 두고 매일 시간만 바꾼다
+        deal["hours"] = f"{req.start}-{req.end}"
+    else:
+        day = deal["end"][:10]
+        deal["start"] = deal["publish_at"] = f"{day}T{req.start}"
+        deal["end"] = f"{day}T{req.end}"
+    save_deals(deals)
+    return view(deal, now)
+
+
+@router.delete("/api/owner/{store_id}/deals/{deal_id}")
+def take_down(store_id: str, deal_id: str):
+    """'내리기': 손님 화면과 목록에서 바로 사라진다"""
+    deals = load_deals()
+    deal = find_mine(deals, store_id, deal_id)
+    save_deals([d for d in deals if d is not deal])
+    return {"id": deal_id}
+
+
+@router.get("/api/store/{store_id}")
+def store_detail(store_id: str, place: str = "아라동 중앙로 사거리", at: str = ""):
+    """손님용 가게 상세: 가게 정보와 지금 손님에게 보이는 할인 (목록 화면과 같은 기준)"""
+    store, now = get_store(store_id), get_now(at)
+    if place not in m.PLACES:
+        raise HTTPException(400, f"'{place}'는 모르는 위치예요")
+    shown = m.find_nearby_deals(place, 100_000, now.isoformat(timespec="minutes"))["deals"]
+    return {
+        "store": {k: store[k] for k in ("id", "name", "category", "intro", "address", "hours", "photo")},
+        "distance_m": round(m.distance_m(m.PLACES[place], (store["lat"], store["lng"]))),
+        "deals": [{**{k: d.get(k, "") for k in ("id", "item", "price", "sale_price", "discount", "note", "copy")},
+                   "start": day_hours(d)[0], "end": min(day_hours(d)[1], store["hours"]["close"])}
+                  for d in shown if d["store_id"] == store_id],
+    }

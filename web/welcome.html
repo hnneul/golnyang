@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gaegu:wght@700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 피그마 '첫 방문 · 골냥이 환영'(383:16), 390x844 기준 */
+    .welcome {
+      display: grid; justify-items: center; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: 0 24px; background: #faf8f4;
+      grid-template-rows: 60fr auto 73fr auto 18fr auto 51fr auto 38fr auto 80fr; /* 화면 높이가 달라도 피그마의 여백 비율을 유지 */
+    }
+    .logo { grid-row: 2; }
+    .speech { grid-row: 4; position: relative; width: 100%; max-width: 300px; padding-bottom: 18px; font: 700 26px/32px Gaegu, var(--font); text-align: center; }
+    .speech p { padding: 17px 16px; border: 1.5px solid var(--ink); border-radius: 22px; background: #fff; font: inherit; }
+    .speech img { position: absolute; bottom: 0; left: calc(50% - 18px); }
+    .cat { grid-row: 6; }
+    .about { grid-row: 8; color: #746e76; font-size: 15px; line-height: 22px; text-align: center; }
+    .welcome .start { grid-row: 10; min-height: 58px; border-radius: 14px; font-size: 19px; text-decoration: none; }
+  </style>
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <main class="phone welcome">
+    <h1 class="logo"><img src="img/login/logo.png" width="129" height="92" alt="골냥이" /></h1>
+    <div class="speech">
+      <p>우리 동네 할인 소식<br />내가 찾아줄게냥!</p>
+      <img src="img/welcome/tail.svg" width="26" height="22" alt="" />
+    </div>
+    <img class="cat" src="img/welcome/cat.png" width="184" height="232" alt="" />
+    <p class="about">가까운 가게의 오늘 할인을 지도에서 확인해요</p>
+    <a class="main-btn start" href="index.html" onclick="localStorage.setItem('welcomed', '1')">시작하기</a>
+  </main>
+</body>
+</html>

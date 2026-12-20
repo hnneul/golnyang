@@ -32,6 +32,11 @@
       border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
     }
 
+    /* 지도 오른쪽 아래 버튼 (내 가게는 사장님으로 로그인했을 때만) */
+    .map-btns { position: absolute; right: 14px; bottom: 76px; z-index: 5; display: flex; gap: 8px; }
+    .map-btns button { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .map-btns .mine { background: var(--ink); color: #fff; }
+
     .layout { display: grid; grid-template-columns: 1fr; }
     @media (min-width: 900px) {
       .layout { grid-template-columns: 1fr 440px; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 24px 16px; align-items: start; }
@@ -157,6 +162,10 @@
         <button type="button" id="zoomIn" aria-label="지도 확대">+</button>
         <button type="button" id="zoomOut" aria-label="지도 축소">−</button>
       </div>
+      <div class="map-btns">
+        <button type="button" class="mine" id="myStore" hidden>내 가게</button>
+        <button type="button" id="toMe">내 위치로 보기</button>
+      </div>
       <div class="credit">© OpenStreetMap contributors</div>
     </section>
 
@@ -197,6 +206,8 @@
     // 시연할 때 주소 끝에 ?at=2026-12-23T15:30 을 붙이면 그 시각 기준으로 보여 줌
     const params = new URLSearchParams(location.search);
     const AT = params.get("at") || "";
+    const OWNER = params.get("owner") || ""; // 사장님으로 로그인하면 customer.html?owner=s01
+    let focus = params.get("focus") || "";   // 가게 상세의 '가게 위치 보기'에서 온 가게
     let radius = Number(params.get("radius")) || 1000;
     let places = [], deals = [], sortBy = "distance", selected = null;
 
@@ -229,6 +240,8 @@
         deals = data.deals;
         // 처음엔 가장 가까운 곳을 크게 보여 줌 (시안의 반짝이는 핀)
         selected = deals.length ? deals.reduce((a, b) => (a.distance_m <= b.distance_m ? a : b)).id : null;
+        const aimed = focus && deals.find((d) => d.store_id === focus);
+        if (aimed) { selected = aimed.id; focus = ""; moveTo(aimed.map); }
         $("count").textContent = data.count;
         $("far").textContent = `반경 ${radiusText()} 안` +
           (data.far_count ? ` · 반경 밖 할인 ${data.far_count}개는 숨겼어요` : "");
@@ -281,7 +294,7 @@
           <span>
             <span class="tags">
               <span class="tag">${d.category}</span>
-              ${d.distance_m === nearest ? `<span class="tag tag-ink">${PAW}여기다냥!</span>` : ""}
+              ${d.store_id === OWNER ? `<span class="tag tag-ink">${PAW}내 가게</span>` : d.distance_m === nearest ? `<span class="tag tag-ink">${PAW}여기다냥!</span>` : ""}
             </span>
             <span class="store">${d.store}</span>
             <span class="name">${d.item}</span>
@@ -295,14 +308,26 @@
         </button>`).join("");
     }
 
-    // 핀 ↔ 카드: 하나를 누르면 둘 다 표시
-    function select(id, from) {
+    // 핀을 누르면 아래 카드도 표시, 카드를 누르면 가게 상세로
+    function select(id) {
       selected = id;
       render();
-      if (from === "pin") document.querySelector(`.item[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      document.querySelector(`.item[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
-    $("pins").onclick = (e) => { const b = e.target.closest(".pin"); if (b) select(b.dataset.id, "pin"); };
-    $("list").onclick = (e) => { const b = e.target.closest(".item"); if (b) select(b.dataset.id, "card"); };
+    $("pins").onclick = (e) => { const b = e.target.closest(".pin"); if (b) select(b.dataset.id); };
+    $("list").onclick = (e) => {
+      const b = e.target.closest(".item");
+      if (b) location.href = link("store.html", { store: deals.find((d) => d.id === b.dataset.id).store_id, deal: b.dataset.id, place: $("place").value });
+    };
+    // 다른 화면으로 갈 때 사장님인지, 시연용 시각·날씨를 그대로 넘김
+    function link(page, more) {
+      const p = new URLSearchParams(more);
+      ["owner", "at", "weather", "day"].forEach((k) => params.get(k) && p.set(k, params.get(k)));
+      return page + "?" + p;
+    }
+    $("myStore").hidden = !OWNER;
+    $("myStore").onclick = () => { location.href = link("store_owner.html", { store: OWNER }); };
+    $("toMe").onclick = () => centerOn($("place").value);
 
     document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
       document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
@@ -331,7 +356,11 @@
       apply();
     }
     function centerOn(name) {
-      const p = places.find((x) => x.name === name), m = toMap(p.lat, p.lng), w = map.clientWidth, h = map.clientHeight;
+      const p = places.find((x) => x.name === name);
+      moveTo(toMap(p.lat, p.lng));
+    }
+    function moveTo(m) {
+      const w = map.clientWidth, h = map.clientHeight;
       view.x = w / 2 - ((m.x + MAP_SIZE / 2) / MAP_SIZE) * w * view.s;
       view.y = h / 2 - ((m.y + MAP_SIZE / 2) / MAP_SIZE) * w * view.s;
       apply();
@@ -365,7 +394,8 @@
       $("place").innerHTML = places.map((p) => `<option>${p.name}</option>`).join("");
       $("place").onchange = () => { centerOn($("place").value); load(); };
       if (map.clientWidth > 600) view.s = 1.7;
-      centerOn(places[0].name);
+      if (places.some((p) => p.name === params.get("place"))) $("place").value = params.get("place");
+      centerOn($("place").value);
       load();
     })();
   </script>
