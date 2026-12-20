@@ -100,6 +100,88 @@ img { display: block; }
 .walk-pose-b img { position: absolute; left: -0.942383px; top: -0.942871px; }
 /* Start both tracks together only after both source poses have decoded. */
 .welcome:not(.is-ready) .walk-pose { animation-play-state: paused; visibility: hidden; }
+@media (max-width: 700px) {
+  /* The backdrop fills the browser; only the content has a maximum width. */
+  .welcome {
+    min-height: 100svh;
+    background: #f7f5f1;
+  }
+  .welcome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("img/login/food-mobile.svg") center / cover no-repeat;
+    opacity: .65;
+  }
+  .welcome-frame {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: auto;
+  }
+  .welcome-canvas {
+    position: relative;
+    width: min(100%, 438px);
+    height: auto;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "logo" "speech" "cat" "about" "start";
+    grid-template-rows: auto auto minmax(128px, 1fr) auto auto;
+    justify-items: center;
+    row-gap: clamp(20px, 4svh, 36px);
+    transform: none;
+  }
+  .welcome-background { display: none; }
+  .welcome-logo {
+    grid-area: logo;
+    position: static;
+  }
+  .welcome-logo img { width: clamp(100px, 16svh, 122px); height: auto; }
+  .welcome-scene {
+    grid-area: speech;
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+  .welcome-speech {
+    position: static;
+    width: min(100%, 342px);
+    height: auto;
+    min-height: 100px;
+    margin-inline: auto;
+    padding: 12px;
+    font-size: clamp(25px, 7.5vw, 31px);
+    line-height: 1.26;
+  }
+  .welcome-speech p { width: auto; }
+  .welcome-walk {
+    grid-area: cat;
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 390px;
+    max-width: none;
+    height: 112px;
+    align-self: end;
+    /* Keep the original walk coordinates centered inside the fluid layout. */
+    transform: translateX(-153.154297px);
+  }
+  .welcome-about {
+    grid-area: about;
+    position: static;
+    width: 100%;
+    text-wrap: balance;
+  }
+  .welcome-start {
+    grid-area: start;
+    position: static;
+    width: 100%;
+  }
+}
 @media (min-width: 701px) {
   /* Share the full browser backdrop and central clear area with login.css. */
   .welcome { background: #f7f5f1; }

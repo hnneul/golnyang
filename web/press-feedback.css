@@ -1,0 +1,23 @@
+/* Shared press feedback, including controls added after the page loads.
+   Individual transforms preserve map pins' existing positioning transforms. */
+:is(button, [role="button"], a[href], label.drop) {
+  transition: scale 120ms ease-out, translate 120ms ease-out,
+    background-color 200ms ease-out, opacity 120ms ease-out;
+}
+
+:is(button, [role="button"], a[href], label.drop):not(:disabled, [aria-disabled="true"], [inert] *):is(:active, [data-pressing]) {
+  scale: .97;
+  translate: 0 2px;
+  opacity: .85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, [role="button"], a[href], label.drop) {
+    transition: none;
+  }
+
+  :is(button, [role="button"], a[href], label.drop):not(:disabled, [aria-disabled="true"], [inert] *):is(:active, [data-pressing]) {
+    scale: none;
+    translate: none;
+  }
+}
