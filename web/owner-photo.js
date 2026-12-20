@@ -33,7 +33,13 @@ $("file").onchange=()=>choose($("file").files[0]);
 ["dragenter","dragover"].forEach(k=>$("drop").addEventListener(k,e=>{e.preventDefault();$("drop").classList.add("over");}));
 ["dragleave","drop"].forEach(k=>$("drop").addEventListener(k,e=>{e.preventDefault();$("drop").classList.remove("over");}));
 $("drop").addEventListener("drop",e=>choose(e.dataTransfer.files[0]));
-const readFile=f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});
+// Vercel은 요청이 4.5MB까지라 긴 변을 1600px로 줄여 보낸다
+async function readFile(f) {
+  const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.85);
+}
 async function api(url,body) {
   const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await r.json().catch(()=>({}));

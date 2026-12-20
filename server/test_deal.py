@@ -1,4 +1,5 @@
 """register_deal, POST /api/deals 확인: python -m server.test_deal (data/deals.json은 건드리지 않음)"""
+import os
 import shutil
 import tempfile
 from datetime import date, datetime, timedelta
@@ -6,6 +7,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+os.environ["DATABASE_URL"] = ""  # .env에 배포 DB가 있어도 건드리지 않게
 import server.mcp_server as m
 
 tmp = Path(tempfile.mkdtemp()) / "deals.json"

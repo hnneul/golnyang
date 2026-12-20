@@ -50,6 +50,8 @@ uvicorn server.app:app --reload
 | `DEMO_PASSWORD` | 사장님 로그인 | 시연용 비밀번호. 직접 정해서 넣기 |
 | `DEMO_WEATHER` | 시연할 때만 | `clear`(맑음), `rain`(저녁 6시부터 비). 비우면 실제 예보 |
 | `JEJU_HUB_KEY` | 유동인구 데이터를 다시 받을 때만 | 제주데이터허브 API 키 |
+| `DATABASE_URL` | 배포할 때만 | Postgres 주소. 비우면 `data/deals.json`에 저장 |
+| `SITE_PASSWORD` | 배포할 때만 | 사이트 전체 공용 비밀번호. 비우면 로컬에서는 묻지 않음 |
 
 ### 사장님으로 로그인
 - 이메일: `s01@golnyang.example` ~ `s11@golnyang.example` (가게 번호는 `data/stores_table.csv` 순서, `s01`은 골냥스 베이크샵)
@@ -61,6 +63,14 @@ uvicorn server.app:app --reload
 - 사장님(골냥스 베이크샵): http://localhost:8000/owner-map.html?store=s01&at=2026-12-23T15:30
 
 할인을 올리거나 바꾸면 `data/deals.json`이 바뀝니다. 처음 상태로 되돌리려면 `git restore data/deals.json`을 실행합니다.
+
+### 배포 (Vercel + Supabase)
+로컬 실행에는 필요 없습니다.
+1. Supabase에서 프로젝트를 만들고 Connect 창의 **Transaction pooler** 주소(6543 포트)를 복사합니다.
+2. Vercel에서 이 저장소를 가져오고 환경 변수에 `ANTHROPIC_API_KEY`, `DEMO_PASSWORD`, `DATABASE_URL`, `SITE_PASSWORD`를 넣습니다.
+3. 처음 열 때 DB에 `golnyang_deals` 표가 생기고 `data/deals.json` 내용이 들어갑니다. 처음 상태로 되돌리려면 이 표를 지웁니다.
+
+사이트를 열면 공용 비밀번호를 묻습니다(아이디는 아무거나). `SITE_PASSWORD`가 없으면 배포한 사이트는 열리지 않습니다.
 
 ### 테스트
 ```bash

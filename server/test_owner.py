@@ -1,9 +1,11 @@
 """내 가게 홈·가게 상세 API 확인: python -m server.test_owner (data/deals.json은 건드리지 않음, Claude도 부르지 않음)"""
+import os
 import shutil
 import tempfile
 from datetime import date
 from pathlib import Path
 
+os.environ["DATABASE_URL"] = ""  # .env에 배포 DB가 있어도 건드리지 않게
 import server.mcp_server as m
 
 tmp = Path(tempfile.mkdtemp()) / "deals.json"
@@ -30,7 +32,7 @@ assert [status(t, "d01") for t in ("14:00", "15:30", "18:30")] == ["reserved", "
 # 수정: 손님에게 보이는 시각도 같이 바뀜
 r = c.patch(f"/api/owner/s01/deals/{new}?at={today}T15:00", json={"start": "15:00", "end": "19:00"})
 assert r.status_code == 200 and (r.json()["status"], r.json()["end"]) == ("live", "19:00"), r.text
-saved = next(d for d in owner.load_deals() if d["id"] == new)
+saved = next(d for d in m.load_deals() if d["id"] == new)
 assert saved["publish_at"] == f"{today}T15:00" and saved["end"] == f"{today}T19:00"
 assert c.patch("/api/owner/s01/deals/d01", json={"start": "16:00", "end": "18:00"}).json()["start"] == "16:00"
 
@@ -41,9 +43,9 @@ assert c.delete("/api/owner/s01/deals/d02").status_code == 404
 assert c.get("/api/owner/s99").status_code == 404
 
 # 내리기: 목록에서 사라지고 다른 할인은 그대로
-before = len(owner.load_deals())
+before = len(m.load_deals())
 assert c.delete(f"/api/owner/s01/deals/{new}").status_code == 200
-assert status("15:00", new) is None and len(owner.load_deals()) == before - 1
+assert status("15:00", new) is None and len(m.load_deals()) == before - 1
 assert c.delete(f"/api/owner/s01/deals/{new}").status_code == 404
 
 # 손님용 가게 상세: 지금 보이는 할인만, 거리와 함께

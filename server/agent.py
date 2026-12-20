@@ -30,7 +30,11 @@ async def ask(message: str, system: str = "", schema: dict | None = None, demo_w
     """Claude에게 묻고 {답, 부른 도구 기록}을 돌려준다.
     schema를 주면 마지막 답이 그 JSON 모양으로 온다. demo_weather(clear/rain)는 get_weather를 그 날씨로 고정한다.
     only를 주면 그 이름의 도구만 Claude에게 보인다 (추천하다가 할인을 저장하지 않도록)."""
-    env = {**os.environ, "DEMO_WEATHER": demo_weather} if demo_weather else None
+    # 자식 프로세스에는 환경 변수가 일부만 넘어가서 DATABASE_URL 등을 직접 넘긴다.
+    # PYTHONPATH: Vercel은 패키지를 따로 두므로 자식도 같은 곳에서 찾게 한다
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    if demo_weather:
+        env["DEMO_WEATHER"] = demo_weather
     server = StdioServerParameters(command=sys.executable, args=[MCP_SCRIPT], env=env)
     extra = {"system": system} if system else {}
     output_config = {"effort": "low"}
