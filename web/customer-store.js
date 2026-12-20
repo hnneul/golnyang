@@ -1,0 +1,79 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const now=()=>{
+  const d=new Date(q.get("at") || (q.get("demo")==="1"?"2026-12-23T15:00:00":Date.now()));
+  return Number.isNaN(d.getTime())?new Date():d;
+};
+const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const money=n=>Number(n).toLocaleString("ko-KR")+"원";
+const icons={빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"};
+function hours(d) {
+  const m=(d.hours||"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
+  return m?[m[1],m[2]]:[(d.start||"").slice(11,16),(d.end||"").slice(11,16)];
+}
+function live(d) {
+  const n=now(), today=day(n), time=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  const [a,b]=hours(d);
+  return (d.start||"").slice(0,10)<=today && (d.end||"").slice(0,10)>=today &&
+    (!d.publish_at || d.publish_at.slice(0,16)<=today+"T"+time) && a<=time && time<b;
+}
+function back(focus=false) {
+  const p=new URLSearchParams(q), id=p.get("store");
+  p.set("store",p.get("owner")||"s01");
+  ["owner","deal","focus"].forEach(k=>p.delete(k));
+  if(focus)p.set("focus",id);
+  location.href="owner-map.html?"+p+"#map";
+}
+$("back").onclick=()=>back();$("locBtn").onclick=()=>back(true);
+function add(parent,tag,cls,text) {
+  const n=document.createElement(tag);n.className=cls||"";if(text!=null)n.textContent=text;parent.append(n);return n;
+}
+function imageIcon(s) {
+  const img=document.createElement("img");img.src="img/ui/icon_"+(icons[s.category]||"gift")+".png";img.alt="";return img;
+}
+function show(d,s) {
+  const [start,end]=hours(d), n=now(), pct=Math.round((1-d.sale_price/d.price)*100);
+  $("pCat").textContent=s.category;$("pStore").textContent=s.name;
+  $("pHead").replaceChildren("오늘만 "+d.item,document.createElement("br"),pct===50?"반값!":pct+"% 할인!");
+  $("pBody").textContent=(d.copy||d.note||s.intro||"").replace(/\s*\([^)]*시연용[^)]*\)/g,"");
+  $("pPct").textContent=pct+"%";$("pItem").textContent=d.item;
+  $("pWas").textContent=money(d.price);$("pNow").textContent=money(d.sale_price);
+  $("pTime").textContent=(n.getMonth()+1)+"/"+n.getDate()+"("+"일월화수목금토"[n.getDay()]+") "+start+"~"+end;
+  $("pAddr").textContent=s.address.replace("제주시 ","").replace(" (가상)","");
+  $("pTags").textContent="#아라동 #"+d.item.replace(/\s/g,"")+" #마감할인";
+  const shot=$("pPhoto").closest(".shot");
+  if(d.photo){$("pPhoto").src=d.photo;$("pPhoto").alt=d.item;}
+  else {shot.classList.add("placeholder");$("pPhoto").hidden=true;}
+  $("promo").hidden=false;$("noDeal").hidden=true;
+}
+(async()=>{
+  try{
+    const r=await fetch("owner-demo.json");if(!r.ok)throw new Error();
+    const data=await r.json(), s=data.stores.find(x=>x.id===q.get("store"));
+    if(!s)throw new Error();
+    let deals=data.deals;
+    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))deals=local;}catch{}
+    const current=deals.filter(d=>d.store_id===s.id && live(d));
+    const main=current.find(d=>d.id===q.get("deal"))||current[0];
+    $("storeName").textContent=$("mapName").textContent=s.name;$("storeCat").textContent=s.category;
+    $("walk").textContent="도보 "+Math.max(1,Number(q.get("walk"))||1)+"분";
+    $("addr").textContent=s.address;
+    $("hours").textContent=s.hours.open+" ~ "+s.hours.close+(s.hours.closed_days.length?" · "+s.hours.closed_days.join(", ")+"요일 휴무":"");
+    $("mapIcon").src="img/ui/icon_"+(icons[s.category]||"gift")+".png";
+    document.querySelector(".avatar").replaceChildren(imageIcon(s));
+    $("ownerWord").textContent=(main && main.copy)||s.intro;
+    $("noDeal").hidden=!!main;$("promo").hidden=!main;
+    if(main)show(main,s);
+    const others=current.filter(d=>d!==main);$("othersHead").hidden=!others.length;
+    others.forEach(d=>{
+      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(s));
+      add(box,"div","d-name",d.item);
+      const price=add(box,"div","d-price");add(price,"span","pct",Math.round((1-d.sale_price/d.price)*100)+"%");
+      add(price,"span","now",money(d.sale_price));
+      const till=add(box,"div","till");add(till,"span","was",money(d.price));till.append(" · "+hours(d)[1]+"까지");
+      box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>location.href="customer-store.html?"+new URLSearchParams([...q].filter(([k])=>k!=="deal").concat([["deal",d.id]]));
+      box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};
+    });
+  }catch{$("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}
+})();
