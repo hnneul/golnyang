@@ -58,15 +58,23 @@ function show(d,s) {
     const r=await fetch("owner-demo.json");if(!r.ok)throw new Error();
     const data=await r.json(), s=data.stores.find(x=>x.id===q.get("store"));
     if(!s)throw new Error();
-    let deals=data.deals;
-    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))deals=local;}catch{}
+    let deals=data.deals, localDeals=false;
+    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local)){deals=local;localDeals=true;}}catch{}
     const current=deals.filter(d=>d.store_id===s.id && live(d));
-    if(q.get("demo")==="1" && s.id==="s01"){
-      const extras=[
-        {id:"preview-croissant",item:"버터 크루아상",price:4000,sale_price:3000,start:"2026-12-23T15:00",end:"2026-12-23T19:00"},
-        {id:"preview-milk",item:"우유 식빵",price:5000,sale_price:4000,start:"2026-12-23T15:00",end:"2026-12-23T20:00"}
-      ];
-      extras.filter(d=>live(d)&&!current.some(x=>x.item===d.item)).forEach(d=>current.push({...d,store_id:s.id}));
+    if(q.get("demo")==="1" || !localDeals){
+      // 시연용 할인은 각 가게의 메뉴에서 만들고 같은 상품은 중복하지 않습니다.
+      const date=day(now());
+      const candidates=s.id==="s01"
+        ? [{name:"버터 크루아상",price:4000},{name:"우유 식빵",price:5000},...(s.menu||[])]
+        : (s.menu||[]);
+      candidates.forEach((m,i)=>{
+        if(current.length>=3 || !m.name || !Number.isFinite(Number(m.price)) ||
+          Number(m.price)<=0 || current.some(d=>d.item===m.name))return;
+        const price=Number(m.price);
+        const sale_price=Math.max(1,Math.round(price*(i%2===0?0.75:0.8)/100)*100);
+        current.push({id:"preview-"+s.id+"-"+i,store_id:s.id,item:m.name,price,sale_price,
+          start:date+"T00:00",end:date+"T23:59"});
+      });
     }
     const main=current.find(d=>d.id===q.get("deal"))||current[0];
     $("storeName").textContent=$("mapName").textContent=s.name;$("storeCat").textContent=s.category;
@@ -75,12 +83,17 @@ function show(d,s) {
     $("hours").textContent=s.hours.open+" ~ "+s.hours.close+(s.hours.closed_days.length?" · "+s.hours.closed_days.join(", ")+"요일 휴무":"");
     $("mapIcon").src="img/ui/icon_"+(icons[s.category]||"gift")+".png";
     document.querySelector(".avatar").replaceChildren(imageIcon(s));
-    $("ownerWord").textContent=s.owner_message || (q.get("demo")==="1" && s.id==="s01" ? "오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따뜻하게 기다릴게요!" : s.intro || (main && main.copy) || "");
+    $("ownerWord").textContent=s.owner_message || (q.get("demo")==="1" && s.id==="s01"
+      ? "오늘 구운 소금빵이 조금 남았어요. 저녁 8시까지 반값으로 데려가 주세요. 따뜻하게 기다릴게요!"
+      : s.intro ? s.intro.replace(/[.!?。]+$/,"")+". 편하게 들러 주세요!"
+      : (main && main.copy) || "아직 등록된 한마디가 없어요.");
     $("noDeal").hidden=!!main;$("promo").hidden=!main;
     if(main)show(main,s);
-    const others=current.filter(d=>d!==main);$("othersHead").hidden=!others.length;
+    const others=current.filter(d=>d!==main);
+    $("othersHead").hidden=false;
+    if(!others.length)add($("deals2"),"p","none other-empty","다른 할인은 아직 없어요.");
     others.forEach(d=>{
-      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(s));
+      const box=add($("deals2"),"div","deal2");add(box,"div","thumb").append(imageIcon(d.item==="우유 식빵" ? {category:"카페"} : s));
       add(box,"div","d-name",d.item);
       const price=add(box,"div","d-price");add(price,"span","pct",Math.round((1-d.sale_price/d.price)*100)+"%");
       add(price,"span","now",money(d.sale_price));
@@ -88,5 +101,5 @@ function show(d,s) {
       box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>location.href="customer-store.html?"+new URLSearchParams([...q].filter(([k])=>k!=="deal").concat([["deal",d.id]]));
       box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};
     });
-  }catch{$("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}
+  }catch{$("ownerWord").textContent="가게 정보를 불러오지 못했어요."; $("storeName").textContent="가게 정보를 불러오지 못했어요";$("promo").hidden=true;$("othersHead").hidden=true;}
 })();
