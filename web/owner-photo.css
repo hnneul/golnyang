@@ -39,3 +39,13 @@ footer{margin-top:auto;padding-top:30px;display:grid;gap:12px}
 .failed-art .art-camera,.failed-art .paws{display:none}.paw svg{width:16px;height:16px;stroke:none}
 
 .tip-paw{width:17px;height:17px;fill:currentColor;vertical-align:-3px}
+/* 예약 결과 */
+.result-page{padding-top:8px}
+.result-title{text-align:center}
+.result-visual{margin:28px auto 20px;width:108px;height:108px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--ink);color:white;box-shadow:0 4px 0 var(--ink)}
+.result-visual svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.result-cat{display:block;width:150px;height:160px;object-fit:contain;margin:12px auto 18px}
+.reservation-summary p{display:flex;gap:12px;padding:9px 0;font-size:15px;line-height:1.4}
+.reservation-summary p+p{border-top:1px dashed var(--line)}
+.reservation-summary p span{min-width:38px;color:var(--sub)}
+.reservation-summary strong{font-weight:400;overflow-wrap:anywhere}
