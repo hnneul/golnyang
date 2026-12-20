@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>골냥이 · 사진 한 장으로 할인 올리기</title>
-<link rel="stylesheet" href="owner-photo.css"><script src="board.js" defer></script>
-<script src="owner-photo.js" defer></script>
+<link rel="stylesheet" href="owner-photo.css?v=2"><script src="board.js?v=1" defer></script>
+<script src="owner-photo.js?v=5" defer></script>
 </head>
 <body>
 <main class="photo-app">
@@ -47,7 +47,7 @@
   <button class="secondary add" id="addItem">＋ 상품 직접 추가</button>
   <div class="panel"><h2>할인 기간</h2><div class="time-fields">
     <label>시작<input id="start" type="time" required></label><label>마감<input id="end" type="time" required></label>
-  </div><p class="hint">◷　AI가 추천한 시간이 있으면 시작 시간에 들어가요</p></div>
+  </div><p class="hint" id="timeHint">◷　추천 시간을 확인하고 시작·마감 시간을 직접 바꿀 수 있어요.</p></div>
   <div class="tone"><span>다정하고 따뜻한</span><p id="toneText"></p></div>
   <p id="confirmError" class="error" role="alert" hidden></p>
   <footer><button class="primary" id="makeCopy">홍보글 만들기</button></footer>
@@ -59,6 +59,29 @@
   <div class="panel"><h2>AI가 쓴 홍보 문구</h2><textarea id="copyText" rows="4" aria-label="홍보 문구"></textarea><button class="secondary" id="copyButton">문구 복사</button></div>
   <p id="copyError" class="error" role="alert" hidden></p>
   <footer><p id="publishHint" class="hint"></p><button class="primary" id="publish">예약하기</button></footer>
+</section>
+<section id="reservedPage" class="stage result-page" hidden>
+  <div class="result-visual" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></div>
+  <h1 class="result-title">할인 예약이 완료됐어요!</h1>
+  <p class="lead result-title">예약한 할인 정보를 확인해 주세요.</p>
+  <div class="panel reservation-summary">
+    <h2>예약 정보</h2>
+    <p><span>가게</span><strong id="resultStore"></strong></p>
+    <p><span>상품</span><strong id="resultItems"></strong></p>
+    <p><span>시작</span><strong id="resultStart"></strong></p>
+    <p><span>마감</span><strong id="resultEnd"></strong></p>
+  </div>
+  <footer><button class="primary" id="viewReservations">예약 내역 보기</button>
+    <button class="secondary" id="newReservation">새 할인 올리기</button></footer>
+</section>
+<section id="reserveFailedPage" class="stage result-page" hidden>
+  <img class="result-cat" src="img/photo-flow/reservation-failed.png" alt="고개를 갸웃하는 골냥이">
+  <h1 class="result-title">할인을 예약하지 못했어요</h1>
+  <p class="lead result-title" id="reserveFailureMessage" role="alert"></p>
+  <div class="panel reservation-summary"><h2>예약 정보는 그대로 남아 있어요</h2>
+    <p>다시 예약하거나 홍보글을 확인해 주세요.</p></div>
+  <footer><button class="primary" id="retryReservation">다시 예약하기</button>
+    <button class="secondary" id="reviewReservation">홍보글 확인하기</button></footer>
 </section>
 </main>
 </body></html>

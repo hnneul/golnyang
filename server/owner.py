@@ -113,7 +113,7 @@ def owner_home(store_id: str, at: str = ""):
         "store": {k: store[k] for k in ("id", "name", "category", "hours", "map")},
         "now": now.isoformat(timespec="minutes"),
         "deals": deals,
-        "views": m.get_view_stats(store_id, str(now.date() - timedelta(days=1)))["hourly"],  # 어제 조회 (시연용 가짜 기록)
+        "views": m.get_view_stats(store_id, str(now.date() - timedelta(days=1)))["hourly"],  # 어제 조회 (실제 기록 + 시연용 가짜 기록)
     }
 
 
@@ -147,6 +147,12 @@ def take_down(store_id: str, deal_id: str, request: Request):
     with m.edit_deals() as deals:
         deals.remove(find_mine(deals, store_id, deal_id))
     return {"id": deal_id}
+
+
+@router.post("/api/store/{store_id}/view", status_code=204)
+def add_view(store_id: str):
+    """손님이 지도나 목록에서 가게를 눌러 볼 때마다 한 번 (#25)"""
+    m.log_view(get_store(store_id)["id"])
 
 
 @router.get("/api/store/{store_id}")

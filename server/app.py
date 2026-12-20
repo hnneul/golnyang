@@ -7,6 +7,7 @@
 """
 import base64
 import binascii
+import hashlib
 import json
 import os
 import secrets
@@ -16,16 +17,15 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Path as PathParam
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from server import agent, owner
 from server.mcp_server import (STORES, find_nearby_deals, find_store, get_spending_pattern, get_view_stats,
-                               load_deals, minutes, nearby_in, register_deal)
-
-from server.mcp_server import PLACES, find_nearby_deals
-from server.recommend_times import publication_slots
+                               load_deals, load_photo, minutes, nearby_in, register_deal, save_photo, update_deal, PLACES)
+from server.recommend_times import publication_slots, recommendation_window
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -170,18 +170,43 @@ class PhotoRequest(BaseModel):
     image: str  # data URL: "data:image/jpeg;base64,...."
 
 
-@app.post("/api/photo")
-def photo(req: PhotoRequest):
-    head, _, data = req.image.partition(",")
+def decode_photo(image: str):
+    head, _, data = image.partition(",")
     media_type = head.removeprefix("data:").removesuffix(";base64")
     if media_type not in IMAGE_TYPES or not head.endswith(";base64"):
         raise HTTPException(400, "jpg, png, webp 사진만 올릴 수 있어요")
     try:
-        size = len(base64.b64decode(data, validate=True))
+        raw = base64.b64decode(data, validate=True)
     except binascii.Error:
         raise HTTPException(400, "사진 파일을 읽을 수 없어요")
-    if size > MAX_IMAGE_BYTES:
+    if len(raw) > MAX_IMAGE_BYTES:
         raise HTTPException(400, "사진은 5MB까지만 올릴 수 있어요")
+    return media_type, data, raw
+
+
+def save_deal_photo(image: str) -> str:
+    if not image:
+        return ""
+    media_type, _, raw = decode_photo(image)
+    extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[media_type]
+    name = hashlib.sha256(raw).hexdigest() + "." + extension
+    save_photo(name, raw)
+    return "/uploads/" + name
+
+
+@app.get("/uploads/{name}")
+def deal_photo(name: str = PathParam(pattern=r"^[0-9a-f]{64}\.(jpg|png|webp)$")):
+    raw = load_photo(name)
+    if raw is None:
+        raise HTTPException(404, "사진이 없어요")
+    kind = name.rpartition(".")[2].replace("jpg", "jpeg")
+    # 이름이 사진 내용으로 정해져서 오래 저장해 둬도 됨
+    return Response(raw, media_type="image/" + kind, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@app.post("/api/photo")
+def photo(req: PhotoRequest):
+    media_type, data, _ = decode_photo(req.image)
 
     res = ask(
         [
@@ -256,8 +281,10 @@ class DealRequest(BaseModel):
     price: int
     sale_price: int
     hours: DealHours
+    day: str = ""
     publish_at: str = ""  # "17:30"이면 그때 손님 화면에 올라감(예약), 비우면 바로
     copy_text: str = Field("", alias="copy")  # 혜린 #70 형식은 "copy". BaseModel.copy와 이름이 겹쳐서 바꿔 받음
+    photo: str = ""
 
 
 @app.post("/api/deals")
@@ -266,7 +293,28 @@ def post_deal(req: DealRequest, request: Request):
     owner.check_owner(request, req.store_id)
     try:
         return register_deal(req.store_id, req.item, req.price, req.sale_price, req.hours.start, req.hours.end,
-                             publish_at=req.publish_at, copy=req.copy_text)
+                             publish_at=req.publish_at, day=req.day, copy=req.copy_text, photo=save_deal_photo(req.photo))
+    except ToolError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/deals")
+def list_deals():
+    return {"deals": load_deals()}
+
+
+class DealUpdate(BaseModel):
+    store_id: str
+    start: str
+    end: str
+    publish_at: str
+
+
+@app.patch("/api/deals/{deal_id}")
+def patch_deal(deal_id: str, req: DealUpdate, request: Request):
+    owner.check_owner(request, req.store_id)
+    try:
+        return update_deal(deal_id, req.store_id, req.start, req.end, req.publish_at)
     except ToolError as e:
         raise HTTPException(400, str(e))
 
@@ -275,6 +323,7 @@ RECOMMEND_SCHEMA = {
     "type": "object",
     "properties": {
         "best_time": {"type": "string"},  # 요청마다 고를 수 있는 시각 목록(enum)으로 바꿔 넣음
+        "additional_times": {"type": "array", "items": {"type": "string"}},
         "reason": {  # 추천 화면(#22)의 근거 세 칸
             "type": "object",
             "properties": {
@@ -286,7 +335,7 @@ RECOMMEND_SCHEMA = {
             "additionalProperties": False,
         },
     },
-    "required": ["best_time", "reason"],
+    "required": ["best_time", "additional_times", "reason"],
     "additionalProperties": False,
 }
 RECOMMEND_TOOLS = {"get_spending_pattern", "get_weather", "find_nearby_deals", "get_view_stats"}
@@ -305,6 +354,8 @@ RECOMMEND_PROMPT = """오늘은 {today}({today_wd})입니다. 사장님 가게�
   3. 2에서 정해지지 않으면 남은 후보 중 결제 비율이 가장 높은 시간대를 고르세요.
   4. 손님은 결제 1시간 전에 할인을 찾아보니, best_time은 고른 시간대의 1시간 전으로 하세요.
      1시간 전이 이미 지났으면 고를 수 있는 가장 빠른 시각으로 하세요.
+- 별도로 추천할 만한 시각이 있으면 additional_times에 넣으세요. 근거가 있는 시각만 고르고 없으면 빈 배열로 주세요.
+  각 시각은 2시간 할인 구간의 시작입니다. 겹치는 구간은 서버가 합쳐서 보여 줍니다.
 - get_view_stats는 시연용 가짜 조회 기록이니 참고로만 쓰세요.
 - 고를 수 있는 시각: {slots}
 - reason은 칸마다 40자 안팎 한 문장으로, 사장님이 읽기 쉬운 "~요" 말투로 쓰세요.
@@ -374,7 +425,8 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
         slots=", ".join(slots))
     # 목록 밖의 시각은 답할 수 없게 enum으로 묶는다
     schema = {**RECOMMEND_SCHEMA, "properties": {**RECOMMEND_SCHEMA["properties"],
-                                                 "best_time": {"type": "string", "enum": slots}}}
+                                                 "best_time": {"type": "string", "enum": slots},
+                                                 "additional_times": {"type": "array", "items": {"type": "string", "enum": slots}}}}
     try:
         res = await agent.ask(f"{d} {s['name']} 할인, 몇 시에 올릴까요?", system=system,
                               schema=schema, demo_weather=weather, only=RECOMMEND_TOOLS)
@@ -383,9 +435,9 @@ async def recommend(store: str, day: str = "", weather: str = "", at: str = ""):
     if res["stop_reason"] != "end_turn":
         raise HTTPException(502, f"추천을 끝내지 못했어요 ({res['stop_reason']})")
     out = json.loads(res["reply"])
-    return {**out, "store": s["name"],
-            "end_time": hhmm(min(minutes(out["best_time"]) + 120, minutes(h["close"]))),  # 화면에는 2시간으로 보여 줌
-            "views": get_view_stats(s["id"], str(d - timedelta(days=1)))["hourly"],  # 어제 조회 (시연용 가짜 기록)
+    start, end = recommendation_window(out["best_time"], [t for t in out.get("additional_times", []) if t in slots], h)
+    return {**out, "best_time": start, "store": s["name"], "end_time": end,
+            "views": get_view_stats(s["id"], str(d - timedelta(days=1)))["hourly"],  # 어제 조회 (실제 기록 + 시연용 가짜 기록)
             "alley": alley_deals(s["id"], d),
             "hourly": hourly, "baseline": baseline, "tools": res["tool_calls"]}
 

@@ -31,6 +31,8 @@ DATA = Path(__file__).parent.parent / "data"
 STORES = json.loads((DATA / "stores.json").read_text(encoding="utf-8"))
 WEEKDAY = json.loads((DATA / "ara_weekday.json").read_text(encoding="utf-8"))  # data/make_weekday.py로 만듦
 DEALS_FILE = DATA / "deals.json"  # 할인 목록. DATABASE_URL이 있으면 DB를 쓰고, 이 파일은 DB의 처음 상태가 된다
+VIEWS_FILE = DEALS_FILE.with_name("views.csv")  # 손님이 가게를 눌러 본 기록 (#25). 이것도 DATABASE_URL이 있으면 DB에 쌓임
+UPLOAD_DIR = DATA.parent / "web" / "uploads"  # 할인 사진. DATABASE_URL이 있으면 DB에 저장
 
 mcp = MCPServer("golnyang")
 
@@ -52,17 +54,21 @@ def read_deals_file() -> list[dict]:
 
 @contextmanager
 def deals_db():
-    """할인 목록을 담은 DB 연결. 표가 없으면 만들고 deals.json 내용으로 채운다.
+    """할인 목록, 사진, 조회 기록을 담은 DB 연결. 표가 없으면 만들고 할인은 deals.json 내용으로 채운다.
     ponytail: 목록 전체를 한 줄(JSON)에 담음. 할인이 수천 개가 되면 할인마다 한 줄로 나누기"""
     import psycopg  # DB를 쓸 때만 필요
 
     # prepare_threshold=None: Supabase 풀러(6543 포트)는 prepared statement를 지원하지 않음
     with psycopg.connect(os.environ["DATABASE_URL"], prepare_threshold=None, connect_timeout=10) as conn:
-        if conn.execute("SELECT to_regclass('public.golnyang_deals')").fetchone()[0] is None:
+        if conn.execute("SELECT to_regclass('public.golnyang_views')").fetchone()[0] is None:
             conn.execute("SELECT pg_advisory_xact_lock(4545)")  # 동시에 처음 열려도 한 번만 만들기
             conn.execute("CREATE TABLE IF NOT EXISTS public.golnyang_deals (id int PRIMARY KEY, body text NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS public.golnyang_photos (name text PRIMARY KEY, body bytea NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS public.golnyang_views "
+                         "(store_id text, hour timestamp, n int NOT NULL, PRIMARY KEY (store_id, hour))")
             # Supabase는 public 표를 API로도 열어 두므로 막는다. 이 서버는 표 주인이라 그대로 쓸 수 있음
-            conn.execute("ALTER TABLE public.golnyang_deals ENABLE ROW LEVEL SECURITY")
+            for table in ("deals", "photos", "views"):
+                conn.execute(f"ALTER TABLE public.golnyang_{table} ENABLE ROW LEVEL SECURITY")
             conn.execute("INSERT INTO public.golnyang_deals VALUES (1, %s) ON CONFLICT DO NOTHING",
                          (json.dumps(read_deals_file(), ensure_ascii=False),))
         yield conn
@@ -92,6 +98,54 @@ def edit_deals():
     # 한 줄에 할인 하나씩 (data/deals.json 모양 유지, git diff 보기 쉽게)
     lines = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in deals)
     DEALS_FILE.write_text(f"[\n{lines}\n]\n" if deals else "[]\n", encoding="utf-8")
+
+
+def save_photo(name: str, raw: bytes):
+    # ponytail: 할인을 내려도 사진은 남음. 사진이 많이 쌓이면 안 쓰는 것을 지우기
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:
+            conn.execute("INSERT INTO public.golnyang_photos VALUES (%s, %s) ON CONFLICT DO NOTHING", (name, raw))
+        return
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    (UPLOAD_DIR / name).write_bytes(raw)
+
+
+def load_photo(name: str) -> bytes | None:
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:
+            row = conn.execute("SELECT body FROM public.golnyang_photos WHERE name = %s", (name,)).fetchone()
+        return row and bytes(row[0])
+    path = UPLOAD_DIR / name
+    return path.read_bytes() if path.is_file() else None
+
+
+def log_view(store_id: str):
+    """손님이 가게를 눌러 볼 때마다 한 번씩 센다 (#25)"""
+    now = datetime.now()
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:
+            conn.execute("INSERT INTO public.golnyang_views VALUES (%s, %s, 1) "
+                         "ON CONFLICT (store_id, hour) DO UPDATE SET n = golnyang_views.n + 1",
+                         (store_id, now.replace(minute=0, second=0, microsecond=0)))
+        return
+    with VIEWS_FILE.open("a", encoding="utf-8") as f:
+        f.write(f"{store_id},{now:%Y-%m-%dT%H:%M}\n")
+
+
+def real_views(store_id: str, d: date) -> list[int]:
+    """그날 0~23시에 손님이 실제로 눌러 본 횟수"""
+    views = [0] * 24
+    if os.environ.get("DATABASE_URL"):
+        with deals_db() as conn:
+            for at, n in conn.execute("SELECT hour, n FROM public.golnyang_views "
+                                      "WHERE store_id = %s AND hour::date = %s", (store_id, d)).fetchall():
+                views[at.hour] = n
+    elif VIEWS_FILE.exists():
+        for line in VIEWS_FILE.read_text(encoding="utf-8").splitlines():
+            sid, at = line.split(",")
+            if sid == store_id and at[:10] == str(d):
+                views[int(at[11:13])] += 1
+    return views
 
 
 def find_store(name: str) -> dict:
@@ -295,8 +349,9 @@ APP_USAGE = [1, 0.5, 0.3, 0.2, 0.2, 0.4, 1, 2.5, 4, 3.5, 3.5, 5, 7.5, 6, 4, 4, 4
 
 @mcp.tool()
 def get_view_stats(store: str, day: str = "") -> dict:
-    """가게 할인 글이 시간대별로 몇 번 조회됐는지 돌려준다 (시연용 가짜 기록, #25에서 진짜 기록으로 바꿈).
-    규칙: 앱 사용이 많은 시간 × 그 업종 손님이 결제하기 1시간 전 시간대가 많이 보이고,
+    """가게 할인 글이 시간대별로 몇 번 조회됐는지 돌려준다.
+    손님이 실제로 눌러 본 기록(#25, 합계는 real)에 시연용 가짜 기록을 더한 값이다.
+    가짜 기록 규칙: 앱 사용이 많은 시간 × 그 업종 손님이 결제하기 1시간 전 시간대가 많이 보이고,
     중심에서 먼 가게일수록, 사람이 적은 요일일수록 조회가 줄어든다. day는 YYYY-MM-DD, 비우면 오늘."""
     s = find_store(store)
     try:
@@ -310,9 +365,10 @@ def get_view_stats(store: str, day: str = "") -> dict:
     dist = distance_m(PLACES["아라동 중앙로 사거리"], (s["lat"], s["lng"]))
     day_total = 300 * max(0.2, 1 - dist / 1500) * WEEKDAY["factor"]["월화수목금토일"[d.weekday()]]
     rng = random.Random(hashlib.md5(f"{s['id']}{d}".encode()).hexdigest())  # 같은 가게·날짜면 늘 같은 값
-    views = [round(day_total * w * rng.uniform(0.85, 1.15)) for w in weight]
+    real = real_views(s["id"], d)
+    views = [round(day_total * w * rng.uniform(0.85, 1.15)) + n for w, n in zip(weight, real)]
     return {
-        "store": s["name"], "date": str(d), "fake": True,
+        "store": s["name"], "date": str(d), "fake": True, "real": sum(real),
         "hourly": [{"hour": h, "views": v} for h, v in enumerate(views)],
         "total": sum(views), "peak_hours": sorted(range(24), key=lambda h: -views[h])[:3],
     }
@@ -327,7 +383,7 @@ def at_time(d: date, hhmm: str, what: str) -> datetime:
 
 @mcp.tool()
 def register_deal(store: str, item: str, price: int, sale_price: int, start: str, end: str,
-                  publish_at: str = "", day: str = "", note: str = "", copy: str = "") -> dict:
+                  publish_at: str = "", day: str = "", note: str = "", copy: str = "", photo: str = "") -> dict:
     """사장님 할인을 저장한다. 저장하면 find_nearby_deals로 손님 목록에 보인다.
     start·end는 그날 할인 시간(HH:MM), day는 YYYY-MM-DD(비우면 오늘).
     publish_at(HH:MM)은 손님 화면에 올라가는 시각(예약)이고, 비우면 바로 올라간다.
@@ -351,7 +407,29 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
                 "item": item, "price": price, "sale_price": sale_price,
                 "start": t0.isoformat(timespec="minutes"), "end": t1.isoformat(timespec="minutes"),
                 "publish_at": pub.isoformat(timespec="minutes"), "note": note, "copy": copy}
+        if photo:
+            deal["photo"] = photo
         deals.append(deal)
+    return deal
+
+
+def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str) -> dict:
+    """기존 할인의 공개·마감 시각을 저장한다."""
+    s = find_store(store)
+    try:
+        a, b, p = (datetime.strptime(x, "%Y-%m-%dT%H:%M") for x in (start, end, publish_at))
+    except ValueError:
+        raise ToolError("날짜와 시각을 확인해 주세요.")
+    if not a < b or not p < b:
+        raise ToolError("공개 시각과 시작 시각은 마감보다 빨라야 해요.")
+    with edit_deals() as deals:
+        deal = next((d for d in deals if d["id"] == deal_id and d["store_id"] == s["id"]), None)
+        if deal is None:
+            raise ToolError("수정할 할인을 찾지 못했어요.")
+        deal.update(start=a.isoformat(timespec="minutes"), end=b.isoformat(timespec="minutes"),
+                    publish_at=p.isoformat(timespec="minutes"))
+        if "hours" in deal:
+            deal["hours"] = f"{a:%H:%M}-{b:%H:%M}"
     return deal
 
 

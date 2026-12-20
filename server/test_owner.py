@@ -12,6 +12,7 @@ import server.mcp_server as m
 tmp = Path(tempfile.mkdtemp()) / "deals.json"
 shutil.copy(m.DEALS_FILE, tmp)
 m.DEALS_FILE = tmp  # 진짜 파일 대신 복사본에 쓴다
+m.VIEWS_FILE = tmp.with_name("views.csv")
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -66,6 +67,14 @@ assert r["store"]["name"] == "비스트로 골목 아라" and [d["item"] for d i
 assert 200 < r["distance_m"] < 350 and r["deals"][0]["end"] == "21:00"
 assert c.get("/api/store/s09?at=2026-12-23T17:30").json()["deals"] == []
 assert c.get("/api/store/s99").status_code == 404 and c.get("/api/store/s01?place=없는곳").status_code == 400
+
+# 조회 기록 (#25): 누른 만큼 그 가게만 늘어남
+assert m.get_view_stats("s01")["real"] == 0
+for _ in range(2):
+    assert c.post("/api/store/s01/view").status_code == 204
+assert [m.get_view_stats(x)["real"] for x in ("s01", "s02")] == [2, 0]
+assert m.get_view_stats("s01", "2026-01-01")["real"] == 0
+assert c.post("/api/store/s99/view").status_code == 404
 
 # 지도 화면: 손님에게 보이는 할인만 live (영업시간·휴무일도 서버 기준)
 live = lambda at: {d["id"] for d in c.get(f"/api/board?at={at}").json()["deals"] if d["live"]}

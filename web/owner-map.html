@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>골냥이 · 사장님</title>
-  <script src="owner-flow.js" defer></script>
+  <script src="deal-source.js?v=1" defer></script>
+  <script src="owner-flow.js?v=12" defer></script>
   <link rel="stylesheet" href="owner-flow.css?v=9">
   <script src="board.js"></script>
   <script src="owner-mypage.js" defer></script>
@@ -46,7 +47,7 @@
     </div>
     <div class="sheet">
       <div class="handle"><span></span><svg class="fill-icon"><use href="#i-paw"/></svg><span></span></div>
-      <h1>지금 내 근처 할인 <b id="dealCount">0</b> 곳</h1>
+      <h1>지금 내 근처 할인 <b id="dealCount">—</b> 곳</h1>
       <div class="sort"><button id="sortNear" class="selected">가까운 순</button><button id="sortEnd">마감 임박 순</button></div>
       <div id="mapDeals" class="map-deals"></div>
     </div>
@@ -70,8 +71,8 @@
         <svg class="map-decoration"><use href="#i-map"/></svg>
         <span class="ai-pill"><svg class="fill-icon"><use href="#i-paw"/></svg>AI 추천</span>
         <div id="aiReady" hidden>
-          <p class="ai-question">오늘 언제 올릴까요?</p>
-          <div class="ai-time">오늘 <strong id="bestTime"></strong> <small>추천합니다.</small></div>
+          <p class="ai-question">언제 올릴까요?</p>
+          <div class="ai-time"><span id="recommendDayLabel">오늘</span> <strong id="bestTime"></strong> <small>추천합니다.</small></div>
           <ul class="reasons">
             <li><span><svg class="icon"><use href="#i-card"/></svg></span><p id="homeSpending"></p></li>
             <li><span><svg class="icon"><use href="#i-sun"/></svg></span><p id="homeWeather"></p></li>
@@ -90,7 +91,7 @@
         <button class="ai-go" id="aiGo" hidden>추천 이유 보고 올리기</button>
       </section>
       <section class="views-section">
-        <h2 class="section-title">시간대별 조회 수 <span class="soft-pill">예시 기록</span></h2>
+        <h2 class="section-title">시간대별 조회 수 <span class="soft-pill">예시 기록 포함</span></h2>
         <div class="chart-box"><div class="view-bars" id="viewBars"></div><p id="viewCaption"></p></div>
       </section>
       <section class="deals-section">
@@ -115,7 +116,7 @@
     <section class="why-card">
       <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-card"/></svg></span><div><h3>카드 소비</h3><p id="detailSpending"></p></div></div>
       <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-sun"/></svg></span><div><h3>날씨</h3><p id="detailWeather"></p></div></div>
-      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-eye"/></svg></span><div><h3>조회수 <span class="soft-pill">예시 기록</span></h3><p id="detailViews"></p></div></div>
+      <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-eye"/></svg></span><div><h3>조회수 <span class="soft-pill">예시 기록 포함</span></h3><p id="detailViews"></p></div></div>
       <div class="why-row"><span class="why-icon"><svg class="icon"><use href="#i-alley"/></svg></span><div><h3>골목 상황</h3><p id="detailNearby"></p></div></div>
     </section>
     <h2 class="detail-title">골목 할인 시간</h2>

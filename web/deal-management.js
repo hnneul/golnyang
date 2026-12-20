@@ -39,7 +39,8 @@ function categoryFile(category) {
     "레스토랑":"bowl","중국집":"bowl","분식집":"pan","옷가게":"shirt","소품샵":"gift","타로":"tarot"})[category] || "bread";
 }
 function hours(d) {
-  const m=(d.hours || "").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
+  if(d.hours && typeof d.hours==="object" && d.hours.start && d.hours.end)return [d.hours.start,d.hours.end];
+  const m=(typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
   return m ? [m[1],m[2]] : [(d.start||"").slice(11,16)||"17:00",(d.end||"").slice(11,16)||"20:00"];
 }
 function modal() {
@@ -144,10 +145,13 @@ export function openDealEditor(deal, {store={}, now=new Date(), recommendedTime=
   hint.append(image("./img/recommend/paw-dark.svg","gm-paw"),make("span","","바꾼 시간은 손님 화면과 예약 시간에 함께 반영돼요"));
   page.append(hint);
   const error=make("p","gm-error");error.setAttribute("role","alert");error.hidden=true;page.append(error);
-  const save=button("수정 완료","gm-save",()=>{
+  const save=button("수정 완료","gm-save",async()=>{
     if(publish>=finish) {error.textContent="마감 시각은 공개 시각보다 늦어야 해요.";error.hidden=false;return;}
     const changed={...deal,start:startDay+"T"+publish,end:endDay+"T"+finish,publish_at:day+"T"+publish,hours:publish+"-"+finish};
-    onSave(changed);dialog.close();
+    save.disabled=true;
+    try {await onSave(changed);dialog.close();}
+    catch(err) {error.textContent=err.message || "수정 내용을 저장하지 못했어요.";error.hidden=false;}
+    finally {save.disabled=false;}
   });
   page.append(save);dialog.append(page);
   function update() {
