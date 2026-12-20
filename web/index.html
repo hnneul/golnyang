@@ -4,46 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>로그인 · 골냥이</title>
-  <link rel="stylesheet" href="login.css">
-  <script src="login.js" defer></script>
+  <script>
+    // 첫 방문이면 환영 화면부터 (가입 화면에서 #owner로 돌아올 때는 제외)
+    if (!location.hash && !localStorage.getItem("welcomed")) location.replace("welcome.html");
+  </script>
+  <link rel="stylesheet" href="login.css?v=10">
+  <script src="terms.js" defer></script>
+  <script src="login.js?v=4" defer></script>
 </head>
 <body>
   <main class="login-page">
     <div class="login-art" aria-hidden="true"></div>
     <section class="login-content" aria-label="골냥이 로그인">
       <header class="login-brand">
-        <img src="img/login/logo.png" alt="골냥이" width="190" height="64">
-        <p>우리 동네 오늘의 할인,<br><strong>골냥이가 물어다 줄게냥</strong></p>
+        <h1><img src="img/login/logo-stacked.png" alt="골냥이" width="174" height="125"></h1>
+        <p>우리 동네 오늘의 할인</p>
       </header>
       <div class="role-picker" role="group" aria-label="이용자 유형">
         <button type="button" class="role" data-role="customer" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-2 13H5L3 8Zm5 0V6a4 4 0 0 1 8 0v2"/></svg>
-          <span><strong>손님</strong><small>근처 할인 찾기</small></span>
+          <img src="img/login/shopping-bag.svg" width="16" height="16" alt="">
+          <span>손님<small>근처 할인 찾기</small></span>
         </button>
         <button type="button" class="role" data-role="owner" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2-6H5L3 9Zm2 1v11h14V10M9 21v-7h6v7"/></svg>
-          <span><strong>사장님</strong><small>우리 가게 할인 올리기</small></span>
+          <img src="img/login/store.svg" width="16" height="16" alt="">
+          <span>사장님<small>우리 가게 할인 올리기</small></span>
         </button>
       </div>
-      <form class="login-form">
-        <label for="email">이메일</label>
-        <input id="email" type="email" autocomplete="email" placeholder="이메일 주소를 입력해 주세요" required>
-        <label for="password">비밀번호</label>
-        <div class="password-field">
-          <input id="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required>
-          <button type="button" class="visibility" aria-label="비밀번호 표시" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m4 3 16 18"/></svg>
-          </button>
+      <section class="browse">
+        <img src="img/login/map-browse.svg" width="86.5" height="85.2" alt="">
+        <div>
+          <h2>오늘은 어디 들러볼까?</h2>
+          <p>내 주변 1km 안의 할인 가게를 찾아봐요.</p>
         </div>
-        <button class="submit" type="submit">손님으로 로그인</button>
+        <button type="button" class="main-btn" id="browse">둘러보기</button>
+      </section>
+      <form class="login-form" novalidate hidden>
+        <div class="field"><label for="email">이메일</label>
+          <span class="input">
+            <img src="img/login/mail.svg" width="14.6" height="14.6" alt="">
+            <span><input id="email" type="email" autocomplete="username" placeholder="이메일을 입력해 주세요" required></span>
+          </span>
+        </div>
+        <div class="field"><label for="password">비밀번호</label>
+          <span class="input">
+            <img class="lock" src="img/login/lock.svg" alt="">
+            <span><input id="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력해 주세요" required></span>
+            <button type="button" class="visibility" aria-label="비밀번호 표시"><img src="img/login/eye-off.svg" width="17.3" height="17.3" alt=""></button>
+          </span>
+        </div>
+        <p class="error" role="alert"></p>
+        <button class="main-btn" type="submit" disabled>사장님으로 로그인</button>
+        <div class="links">
+          <button type="button" data-find>이메일 찾기</button>
+          <span aria-hidden="true">|</span>
+          <button type="button" class="strong" data-find>비밀번호 재설정하기</button>
+        </div>
       </form>
-      <div class="login-links">
-        <button type="button" data-message="비밀번호 찾기 화면은 아직 연결되지 않았어요.">비밀번호를 잊으셨나요?</button>
-        <p>골냥이가 처음이신가요? <button type="button" data-message="회원가입 화면은 아직 연결되지 않았어요."><strong>회원가입</strong></button></p>
-        <small>이용약관 · 개인정보처리방침</small>
+      <p class="join" id="join" hidden>골냥이가 처음이신가요? <a href="signup.html">회원가입</a></p>
+      <div class="links terms-links">
+        <button type="button" id="openTerms">이용약관</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" id="openPolicy">개인정보처리방침</button>
       </div>
-      <p class="notice" role="status" aria-live="polite"></p>
     </section>
   </main>
+
+  <dialog class="notice" id="findNotice" aria-labelledby="findTitle">
+    <h2 id="findTitle">계정 찾기 안내</h2>
+    <p>시연에서는 이메일 찾기와<br>비밀번호 재설정을 지원하지 않아요.<br>준비된 가게 계정으로 로그인해 주세요.</p>
+    <form method="dialog"><button class="main-btn">확인</button></form>
+  </dialog>
+
+  <dialog class="consent" id="consent" aria-labelledby="consentTitle">
+    <h2 id="consentTitle">내 위치로 근처 할인을 찾을까요?</h2>
+    <p>지금 위치에서 1km 안 할인을 찾는 데만 쓰고,<br>위치는 저장하지 않아요.</p>
+    <div class="agree">
+      <label><input class="check" type="checkbox" id="agree" autocomplete="off"> [필수] 위치기반 서비스 이용약관</label>
+      <button type="button" id="openLocation" aria-label="위치기반 서비스 이용약관 보기">보기</button>
+    </div>
+    <button type="button" class="main-btn" id="agreeGo" disabled>동의하고 내 위치 보기</button>
+    <a class="later" href="customer-map.html">다음에 할게요</a>
+  </dialog>
 </body>
 </html>

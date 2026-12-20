@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이 · 내 근처 할인</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 손님 메인 화면 (#24). 디자인: 혜린 「가게 목록」 시안 (390×844)
+       그림 에셋(로고, 핀, 고양이, 손글씨 제목)은 시안 SVG에서 뽑아 web/img/ui/에 둠 */
+    body { background: #faf8f5; }
+
+    /* 위쪽 머리글 */
+    .top {
+      position: sticky; top: 0; z-index: 10; height: 60px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #faf8f5; border-bottom: 2px solid var(--ink);
+    }
+    .top .logo { height: 40px; }
+    .place {
+      position: relative; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px;
+      background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink);
+      font-weight: 800; font-size: 14px; color: var(--ink);
+    }
+    .place img { width: 12px; }
+    .place select {
+      appearance: none; border: 0; background: transparent; font: inherit; color: inherit;
+      padding-right: 16px; cursor: pointer; outline: none;
+    }
+    .place::after { /* 아래 화살표 */
+      content: ""; position: absolute; right: 13px; top: 15px; width: 6px; height: 6px;
+      border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
+    }
+
+    /* 지도 오른쪽 아래 버튼 (내 가게는 사장님으로 로그인했을 때만) */
+    .map-btns { position: absolute; right: 14px; bottom: 76px; z-index: 5; display: flex; gap: 8px; }
+    .map-btns button { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .map-btns .mine { background: var(--ink); color: #fff; }
+
+    .layout { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 900px) {
+      .layout { grid-template-columns: 1fr 440px; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 24px 16px; align-items: start; }
+      .map { border: 2px solid var(--ink); border-radius: 24px; position: sticky; top: 84px; }
+      .sheet { margin-top: 56px !important; border-radius: 28px !important; border: 2px solid var(--ink) !important; }
+    }
+
+    /* 지도: SVG 1칸 = 1m, 2200×2200, (1100,1100) = 아라동 중앙로 사거리 */
+    .map {
+      position: relative; aspect-ratio: 1 / 1; max-height: 70vh; width: 100%;
+      overflow: hidden; touch-action: none; background: #f7f5f1; cursor: grab;
+    }
+    .map.dragging { cursor: grabbing; }
+    .map-inner { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1 / 1; transform-origin: 0 0; }
+    .map-inner > img.base { width: 100%; height: 100%; display: block; user-select: none; pointer-events: none; }
+    .radius {
+      position: absolute; aspect-ratio: 1 / 1; border-radius: 50%; pointer-events: none;
+      border: 2px dashed rgba(52, 48, 58, .45); background: rgba(52, 48, 58, .03); transform: translate(-50%, -50%);
+    }
+    /* 확대해도 핀 크기가 그대로이게 --s(배율)로 되돌림 */
+    .me, .pin { position: absolute; transform-origin: 50% 100%; }
+    .me { width: 74px; transform: translate(-50%, -52%) scale(calc(1 / var(--s, 1))); transform-origin: 50% 52%; z-index: 1; pointer-events: none; }
+    .me img { width: 100%; display: block; }
+    .pin {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      transform: translate(-50%, -100%) scale(calc(1 / var(--s, 1)));
+      background: none; border: 0; padding: 0; cursor: pointer; z-index: 2;
+    }
+    .pin .pct {
+      position: relative; z-index: 1; margin-bottom: -6px; padding: 1px 7px; border-radius: 999px;
+      background: #fff; border: 1.5px solid var(--ink); font-size: 11px; font-weight: 800; color: var(--ink); line-height: 1.25;
+    }
+    .pin .body { position: relative; width: 40px; height: 49px; }
+    .pin .body > img { width: 100%; height: 100%; display: block; }
+    .pin .body .icon { position: absolute; left: 8px; top: 15px; width: 24px; height: 22px; object-fit: contain; }
+    .pin.on { z-index: 4; }
+    .pin.on .sparkle { width: 58px; margin-bottom: 2px; }
+    .pin.on .pct {
+      margin-bottom: -8px; padding: 3px 12px; border-radius: 12px; background: var(--ink); color: #fff;
+      font-size: 15px; font-weight: 900; border: 0;
+    }
+    .pin.on .body { width: 52px; height: 65px; }
+    .pin.on .body .icon { left: 11px; top: 20px; width: 30px; height: 28px; }
+    .zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+    .zoom button {
+      width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 10px; background: #fff;
+      box-shadow: 0 2px 0 var(--ink); font-size: 18px; font-weight: 800; color: var(--ink); cursor: pointer;
+    }
+    .credit { position: absolute; left: 10px; top: 10px; font-size: 10px; color: var(--sub); pointer-events: none; z-index: 5; }
+
+    /* 아래 목록 시트 */
+    .sheet {
+      position: relative; z-index: 6; margin-top: -28px; padding: 10px 16px 32px;
+      background: #faf8f5; border-top: 2px solid var(--ink); border-radius: 28px 28px 0 0;
+    }
+    .sheet .cat { position: absolute; right: 28px; top: -48px; width: 56px; pointer-events: none; }
+    .sheet .handle { display: block; width: 88px; margin: 0 auto 10px; }
+    .sheet h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+    .sheet h2 .t1 { height: 30px; }
+    .sheet h2 .t2 { height: 21px; }
+    .count {
+      min-width: 40px; padding: 2px 12px; border-radius: 10px; background: var(--ink); color: #fff;
+      font-size: 22px; font-weight: 900; text-align: center; transform: rotate(-2deg);
+    }
+    .far { margin: 2px 0 12px; font-size: 12px; color: var(--sub); }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; margin-bottom: 16px;
+      border: 2px solid var(--ink); border-radius: 14px; background: #fff;
+    }
+    .tabs button {
+      min-height: 36px; border: 0; border-radius: 10px; background: transparent;
+      font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer;
+    }
+    .tabs button.on { background: var(--ink); color: #fff; }
+    .list { display: grid; gap: 14px; }
+    .item {
+      display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center;
+      padding: 14px 14px 14px 12px; border: 2px solid var(--ink); border-radius: 22px; background: #fff;
+      box-shadow: 0 5px 0 var(--ink); cursor: pointer; text-align: left; font: inherit; color: inherit;
+    }
+    .thumb { position: relative; width: 56px; height: 63px; }
+    .thumb > img { width: 100%; height: 100%; display: block; }
+    .thumb .icon { position: absolute; left: 13px; top: 25px; width: 30px; height: 28px; object-fit: contain; }
+    .item .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 3px; }
+    .item .tag { font-size: 11px; padding: 1px 8px; border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 700; background: #fff; }
+    .item .tag-ink { background: var(--ink); color: #fff; }
+    .item .tag-ink svg { width: 10px; height: 10px; vertical-align: -1px; margin-right: 2px; }
+    .item .store { font-size: 13px; color: var(--sub); }
+    .item .name { display: block; font-size: 17px; font-weight: 800; margin: 1px 0 4px; line-height: 1.3; }
+    .item .meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--sub); }
+    .item .meta svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 2px; }
+    .item .price { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .item .pct-badge {
+      padding: 2px 10px; border-radius: 10px; background: var(--ink); color: #fff;
+      font-size: 16px; font-weight: 900; transform: rotate(-5deg); margin-bottom: 4px;
+    }
+    .item .price b { font-size: 19px; font-weight: 900; }
+    .item .price .strike { font-size: 12px; color: var(--sub); text-decoration: line-through; }
+    .empty { text-align: center; padding: 20px 8px; }
+    .empty h3 { margin: 10px 0 4px; font-size: 18px; }
+    .empty .thumb { margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="img/ui/logo.png" alt="골냥이" />
+    <label class="place">
+      <img src="img/ui/loc_pin.png" alt="" />
+      <span class="sr-only">내 위치</span>
+      <select id="place"></select>
+    </label>
+  </header>
+
+  <div class="layout">
+    <section class="map" id="map" aria-label="아라동 지도">
+      <div class="map-inner" id="mapInner">
+        <img class="base" src="map/aradong_map.svg" alt="" draggable="false" />
+        <div class="radius" id="radius"></div>
+        <div class="me" id="me"><img src="img/ui/me.png" alt="내 위치" /></div>
+        <div id="pins"></div>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zoomIn" aria-label="지도 확대">+</button>
+        <button type="button" id="zoomOut" aria-label="지도 축소">−</button>
+      </div>
+      <div class="map-btns">
+        <button type="button" class="mine" id="myStore" hidden>내 가게</button>
+        <button type="button" id="toMe">내 위치로 보기</button>
+      </div>
+      <div class="credit">© OpenStreetMap contributors</div>
+    </section>
+
+    <section class="sheet">
+      <img class="cat" src="img/ui/walking_cat.png" alt="" />
+      <img class="handle" src="img/ui/handle.png" alt="" />
+      <h2>
+        <img class="t1" src="img/ui/title.png" alt="지금 내 근처 할인" />
+        <span class="count" id="count">0</span>
+        <img class="t2" src="img/ui/title_end.png" alt="곳" />
+      </h2>
+      <p class="far" id="far"></p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-sort="distance">가까운 순</button>
+        <button type="button" data-sort="ends">마감 임박 순</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+
+  <script>
+    // 지도 좌표: 위도·경도 → 중심(아라동 중앙로 사거리) 기준 미터 → SVG(2200칸) 안 % 위치
+    const CENTER = { lat: 33.47445, lng: 126.5456578 };
+    const MAP_SIZE = 2200;
+    const toMap = (lat, lng) => ({
+      x: (lng - CENTER.lng) * Math.cos(CENTER.lat * Math.PI / 180) * 111320,
+      y: -(lat - CENTER.lat) * 110574,
+    });
+    const pct = (m) => ((m + MAP_SIZE / 2) / MAP_SIZE) * 100 + "%";
+
+    // 업종 → 시안의 아이콘
+    const ICON = {
+      "빵집": "bread", "과일가게": "apple", "카페": "cup", "중국집": "bowl", "분식집": "pot",
+      "레스토랑": "pan", "정육점": "meat", "마트": "cart", "옷가게": "shirt", "타로가게": "tarot", "소품가게": "gift",
+    };
+    const icon = (c) => `img/ui/icon_${ICON[c] || "gift"}.png`;
+
+    // 시연할 때 주소 끝에 ?at=2026-12-23T15:30 을 붙이면 그 시각 기준으로 보여 줌
+    const params = new URLSearchParams(location.search);
+    const AT = params.get("at") || "";
+    const OWNER = params.get("owner") || ""; // 사장님으로 로그인하면 customer.html?owner=s01
+    let focus = params.get("focus") || "";   // 가게 상세의 '가게 위치 보기'에서 온 가게
+    let radius = Number(params.get("radius")) || 1000;
+    let places = [], deals = [], sortBy = "distance", selected = null;
+
+    const $ = (id) => document.getElementById(id);
+    const won = (n) => n.toLocaleString("ko-KR") + "원";
+    const walkMin = (m) => Math.max(1, Math.round(m / 67)); // 걸음 약 4km/h
+    const radiusText = () => (radius >= 1000 ? radius / 1000 + "km" : radius + "m");
+    const PAW = `<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18" cy="9" rx="2.2" ry="2.8"/><path d="M12 11c3.5 0 6 3.5 6 6 0 2-1.6 3-3 3-1.3 0-2-.7-3-.7s-1.7.7-3 .7c-1.4 0-3-1-3-3 0-2.5 2.5-6 6-6z"/></svg>`;
+    const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+
+    // 오늘 몇 시까지 할인인지: 매일 시간이 정해진 할인은 그 끝 시각,
+    // 아니면 가게 마감 시각 (할인 기간이 오늘 끝나면 둘 중 이른 시각)
+    function endsAt(d) {
+      if (d.hours) return d.hours.split("-")[1];
+      const now = AT ? new Date(AT) : new Date();
+      const close = d.store_close || "23:59";
+      const endToday = new Date(d.end).toDateString() === now.toDateString() ? d.end.slice(11, 16) : "23:59";
+      return close < endToday ? close : endToday;
+    }
+
+    async function load() {
+      const place = $("place").value;
+      const q = new URLSearchParams({ place, radius_m: radius });
+      if (AT) q.set("at", AT);
+      $("list").innerHTML = `<p class="far">불러오는 중...</p>`;
+      try {
+        const res = await fetch("/api/nearby?" + q);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail);
+        deals = data.deals;
+        // 처음엔 가장 가까운 곳을 크게 보여 줌 (시안의 반짝이는 핀)
+        selected = deals.length ? deals.reduce((a, b) => (a.distance_m <= b.distance_m ? a : b)).id : null;
+        const aimed = focus && deals.find((d) => d.store_id === focus);
+        if (aimed) { selected = aimed.id; focus = ""; moveTo(aimed.map); }
+        $("count").textContent = data.count;
+        $("far").textContent = `반경 ${radiusText()} 안` +
+          (data.far_count ? ` · 반경 밖 할인 ${data.far_count}개는 숨겼어요` : "");
+        drawMe(place);
+        render();
+      } catch (e) {
+        $("list").innerHTML = `<p class="far">할인을 불러오지 못했어요: ${e.message}</p>`;
+      }
+    }
+
+    function drawMe(name) {
+      const p = places.find((x) => x.name === name), m = toMap(p.lat, p.lng);
+      Object.assign($("me").style, { left: pct(m.x), top: pct(m.y) });
+      Object.assign($("radius").style, { left: pct(m.x), top: pct(m.y), width: (radius * 2 / MAP_SIZE) * 100 + "%" });
+    }
+
+    function render() {
+      const list = [...deals].sort((a, b) =>
+        sortBy === "distance" ? a.distance_m - b.distance_m : endsAt(a).localeCompare(endsAt(b)));
+
+      $("pins").innerHTML = list.map((d) => {
+        const on = d.id === selected;
+        return `
+        <button type="button" class="pin ${on ? "on" : ""}" data-id="${d.id}"
+          style="left:${pct(d.map.x)};top:${pct(d.map.y)}" aria-label="${d.store} ${d.discount}% 할인">
+          ${on ? `<img class="sparkle" src="img/ui/sparkle.png" alt="" />` : ""}
+          <span class="pct">${d.discount}%</span>
+          <span class="body"><img src="img/ui/${on ? "pin_big" : "pin"}.png" alt="" /><img class="icon" src="${icon(d.category)}" alt="" /></span>
+        </button>`;
+      }).join("");
+
+      if (!list.length) {
+        $("list").innerHTML = `
+          <div class="empty">
+            <div class="thumb"><img src="img/ui/thumb_light.png" alt="" /></div>
+            <h3>근처에 지금 할인이 없다냥</h3>
+            <p class="far">반경 ${radiusText()} 안에 아직 올라온 할인이 없어요.</p>
+            <button type="button" class="btn btn-outline" id="wider">🐾 반경 넓혀 보기</button>
+          </div>`;
+        $("wider").onclick = () => { radius += 500; load(); };
+        return;
+      }
+      const nearest = Math.min(...list.map((d) => d.distance_m));
+      $("list").innerHTML = list.map((d) => `
+        <button type="button" class="item" data-id="${d.id}">
+          <span class="thumb">
+            <img src="img/ui/${d.id === selected ? "thumb" : "thumb_light"}.png" alt="" />
+            <img class="icon" src="${icon(d.category)}" alt="" />
+          </span>
+          <span>
+            <span class="tags">
+              <span class="tag">${d.category}</span>
+              ${d.store_id === OWNER ? `<span class="tag tag-ink">${PAW}내 가게</span>` : d.distance_m === nearest ? `<span class="tag tag-ink">${PAW}여기다냥!</span>` : ""}
+            </span>
+            <span class="store">${d.store}</span>
+            <span class="name">${d.item}</span>
+            <span class="meta"><span>${PAW}도보 ${walkMin(d.distance_m)}분</span><span>${CLOCK}오늘 ${endsAt(d)}까지</span></span>
+          </span>
+          <span class="price">
+            <span class="pct-badge">${d.discount}%</span>
+            <b>${won(d.sale_price)}</b>
+            <span class="strike">${won(d.price)}</span>
+          </span>
+        </button>`).join("");
+    }
+
+    // 핀을 누르면 아래 카드도 표시, 카드를 누르면 가게 상세로
+    function select(id) {
+      selected = id;
+      render();
+      document.querySelector(`.item[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    $("pins").onclick = (e) => { const b = e.target.closest(".pin"); if (b) select(b.dataset.id); };
+    $("list").onclick = (e) => {
+      const b = e.target.closest(".item");
+      if (b) location.href = link("store.html", { store: deals.find((d) => d.id === b.dataset.id).store_id, deal: b.dataset.id, place: $("place").value });
+    };
+    // 다른 화면으로 갈 때 사장님인지, 시연용 시각·날씨를 그대로 넘김
+    function link(page, more) {
+      const p = new URLSearchParams(more);
+      ["owner", "at", "weather", "day"].forEach((k) => params.get(k) && p.set(k, params.get(k)));
+      return page + "?" + p;
+    }
+    $("myStore").hidden = !OWNER;
+    $("myStore").onclick = () => { location.href = link("store_owner.html", { store: OWNER }); };
+    $("toMe").onclick = () => centerOn($("place").value);
+
+    document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+      document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+      sortBy = b.dataset.sort;
+      render();
+    });
+
+    // 확대·축소, 끌어서 옮기기
+    const map = $("map"), inner = $("mapInner");
+    let view = { s: 2.6, x: 0, y: 0 }; // 처음 배율 (넓은 화면은 아래에서 1.7로)
+    function clamp() {
+      const w = map.clientWidth, h = map.clientHeight;
+      view.s = Math.min(5, Math.max(Math.max(1, h / w), view.s));
+      view.x = Math.min(0, Math.max(w - w * view.s, view.x));
+      view.y = Math.min(0, Math.max(h - w * view.s, view.y));
+    }
+    function apply() {
+      clamp();
+      inner.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+      inner.style.setProperty("--s", view.s);
+    }
+    function zoomAt(f, cx, cy) {
+      view.x = cx - (cx - view.x) * f;
+      view.y = cy - (cy - view.y) * f;
+      view.s *= f;
+      apply();
+    }
+    function centerOn(name) {
+      const p = places.find((x) => x.name === name);
+      moveTo(toMap(p.lat, p.lng));
+    }
+    function moveTo(m) {
+      const w = map.clientWidth, h = map.clientHeight;
+      view.x = w / 2 - ((m.x + MAP_SIZE / 2) / MAP_SIZE) * w * view.s;
+      view.y = h / 2 - ((m.y + MAP_SIZE / 2) / MAP_SIZE) * w * view.s;
+      apply();
+    }
+    const mid = () => [map.clientWidth / 2, map.clientHeight / 2];
+    $("zoomIn").onclick = () => zoomAt(1.3, ...mid());
+    $("zoomOut").onclick = () => zoomAt(1 / 1.3, ...mid());
+    map.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const r = map.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    let drag = null;
+    map.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      drag = { x: e.clientX - view.x, y: e.clientY - view.y };
+      map.classList.add("dragging");
+      map.setPointerCapture(e.pointerId);
+    });
+    map.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      view.x = e.clientX - drag.x;
+      view.y = e.clientY - drag.y;
+      apply();
+    });
+    map.addEventListener("pointerup", () => { drag = null; map.classList.remove("dragging"); });
+    window.addEventListener("resize", apply);
+
+    (async () => {
+      places = await (await fetch("/api/places")).json();
+      $("place").innerHTML = places.map((p) => `<option>${p.name}</option>`).join("");
+      $("place").onchange = () => { centerOn($("place").value); load(); };
+      if (map.clientWidth > 600) view.s = 1.7;
+      if (places.some((p) => p.name === params.get("place"))) $("place").value = params.get("place");
+      centerOn($("place").value);
+      load();
+    })();
+  </script>
+</body>
+</html>

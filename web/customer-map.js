@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const places = [
   {name:"아라동 사거리", lat:33.47445, lng:126.5456578},
-  {name:"아라동주민센터", lat:33.4759, lng:126.5427}
+  {name:"아라동주민센터", lat:33.4762712, lng:126.5449451}
 ];
 let placeIndex = query.get("place")==="1" ? 1 : 0;
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
@@ -19,6 +19,7 @@ function localStamp(d) {
   return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
 }
 function live(d) {
+  if(d.live!=null)return d.live; // 서버가 영업시간·휴무일까지 보고 정한 값
   const stamp=localStamp(now()), day=stamp.slice(0,10), time=stamp.slice(11);
   const hours=(typeof d.hours==="string"?d.hours:"").match(/^(\d\d:\d\d)-(\d\d:\d\d)$/);
   const start=hours ? hours[1] : (d.hours?.start || (d.start||"").slice(11,16));
@@ -111,10 +112,7 @@ async function load() {
   if(loading)return;
   loading=true;
   try {
-    const response=await fetch("owner-demo.json",{cache:"no-store",signal:AbortSignal.timeout(10000)});
-    if(!response.ok)throw new Error("load");
-    const data=await response.json();
-    stores=data.stores;deals=await loadDeals(data.deals);
+    ({stores,deals}=await loadBoard());
     render();
   } catch {showState("error");}
   finally {loading=false;}

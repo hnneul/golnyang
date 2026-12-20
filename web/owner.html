@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>골냥이 · 사장님 홍보 올리기</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* 사장님 흐름 (#14 사진 올리기·수정 → #17 홍보글 결과).
+       디자인: 혜린 「사장님 홍보」 시안 (golnyangi_owner_promo_all) 그대로 */
+    :root { --ink: #34303a; --sub: #6b6770; --bg: #faf8f5; --surface: #fff; --muted: #e7e3dd; --line: #cfcac3; --line2: #b9b3ab; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .shell { max-width: 430px; margin: 0 auto; min-height: 100vh; padding: 18px 20px 28px; }
+
+    /* 머리글 */
+    .top { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .top .logo { height: 34px; margin-right: auto; }
+    .badge-owner { padding: 5px 13px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .store-pick { position: relative; display: flex; align-items: center; height: 34px; padding: 0 30px 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 800; }
+    .store-pick select { appearance: none; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; outline: none; }
+    .store-pick svg { position: absolute; right: 12px; width: 11px; pointer-events: none; }
+
+    /* 단계 표시 */
+    .steps { display: flex; align-items: center; margin-bottom: 22px; }
+    .steps .s { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: var(--line2); white-space: nowrap; }
+    .steps .s .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line2); font-size: 12px; }
+    .steps .s.on { color: var(--ink); } .steps .s.on .n { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .steps .s.done { color: var(--ink); } .steps .s.done .n { border-color: var(--ink); color: var(--ink); }
+    .steps .ln { flex: 1; height: 2px; background: var(--line); margin: 0 8px; }
+    .steps .ln.done { background: var(--ink); }
+
+    h1 { font-size: 23px; font-weight: 800; margin: 6px 0 6px; letter-spacing: -0.6px; }
+    .lead { color: var(--sub); font-size: 14.5px; line-height: 1.5; margin: 0 0 20px; }
+    .hidden { display: none !important; }
+
+    .btn-cta { width: 100%; min-height: 58px; border: 0; border-radius: 18px; background: var(--ink); color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .btn-cta.off { background: var(--muted); color: var(--sub); cursor: default; }
+    .btn-line { width: 100%; min-height: 52px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .ico { width: 17px; height: 17px; flex: none; }
+
+    /* 1단계 */
+    .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; aspect-ratio: 5 / 4; border: 2.5px dashed var(--line2); border-radius: 26px; background: #fff; cursor: pointer; text-align: center; padding: 20px; }
+    .drop:hover, .drop.over { border-color: var(--ink); }
+    .drop .cam { position: relative; width: 92px; height: 92px; }
+    .drop .cam .circ { width: 92px; height: 92px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; }
+    .drop .cam .paw { position: absolute; top: -2px; right: -2px; width: 30px; height: 30px; background: var(--ink); border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--bg); }
+    .drop b { font-size: 18px; } .drop span { font-size: 13.5px; color: var(--sub); line-height: 1.5; }
+    .drop input { display: none; }
+    .tipcard { margin-top: 16px; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 18px; background: #fff; }
+    .tipcard h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 14.5px; font-weight: 800; }
+    .tipcard li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--sub); margin: 7px 0; }
+    .tipcard li svg { width: 15px; color: var(--ink); flex: none; }
+    .foot1 { margin-top: 20px; }
+
+    /* 2단계 */
+    .shotrow { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .shotrow .thumb { width: 54px; height: 54px; border-radius: 15px; border: 2px solid var(--ink); background: var(--muted); object-fit: cover; }
+    .shotrow .meta { flex: 1; } .shotrow .meta .l { font-size: 12.5px; color: var(--sub); }
+    .shotrow .meta .re { font-size: 15px; font-weight: 800; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); }
+    .donepill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 800; background: #fff; }
+    .donepill svg { width: 13px; }
+    .reading { display: flex; align-items: center; gap: 10px; padding: 16px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; margin-bottom: 14px; }
+    .readfail { padding: 15px 16px; background: #fff; border: 2px solid var(--line2); border-radius: 16px; font-size: 13.5px; line-height: 1.55; color: var(--sub); margin-bottom: 14px; }
+    .readfail b { color: var(--ink); }
+    .spin { width: 20px; height: 20px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: sp .8s linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+
+    .card { border: 2px solid var(--ink); border-radius: 22px; background: #fff; padding: 18px; margin-bottom: 14px; }
+    .card > .lbl { font-size: 13px; font-weight: 800; color: var(--sub); margin-bottom: 8px; }
+    .field { position: relative; }
+    .in { width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--line); border-radius: 13px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .in:focus { outline: none; border-color: var(--ink); }
+    .in.suffix { padding-right: 40px; }
+    .field .won { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 14px; font-weight: 700; pointer-events: none; }
+    .prices { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-top: 14px; }
+    .prices .lbl { font-size: 12.5px; font-weight: 800; color: var(--sub); margin-bottom: 7px; }
+    .pct { height: 50px; min-width: 62px; padding: 0 14px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 900; display: grid; place-items: center; }
+    .pct.zero { background: var(--muted); color: var(--sub); }
+    .rm { background: none; border: 0; color: var(--sub); font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 10px; }
+
+    .periodcard h3, .card h3 { font-size: 15.5px; font-weight: 800; margin: 0 0 12px; }
+    .period { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .period .fld { position: relative; display: flex; align-items: center; gap: 9px; height: 52px; padding: 0 14px; border: 2px solid var(--line); border-radius: 13px; cursor: pointer; }
+    .period .fld small { font-size: 12.5px; color: var(--sub); font-weight: 700; white-space: nowrap; }
+    .period .fld .tval { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .period .fld input { position: absolute; inset: 0; opacity: 0; border: 0; cursor: pointer; }
+    .note { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); margin: 11px 0 0; }
+    .note svg { width: 14px; }
+
+    .tone { display: flex; align-items: center; gap: 11px; padding: 15px 16px; border-radius: 16px; background: var(--ink); color: #f1eef2; margin: 18px 0 16px; }
+    .tone .chip { background: #fff; color: var(--ink); padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+    .tone p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+
+    /* 3단계 */
+    .mini-h { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; color: var(--sub); margin: 4px 0 12px; }
+    .mini-h svg { width: 16px; }
+    .preview { display: grid; grid-template-columns: 72px 1fr; gap: 14px; }
+    .preview .pthumb { width: 72px; height: 72px; border-radius: 16px; border: 2px solid var(--ink); background: var(--muted); object-fit: cover; }
+    .preview .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+    .preview .tag { font-size: 11.5px; font-weight: 800; padding: 2px 10px; border: 1.5px solid var(--ink); border-radius: 999px; }
+    .preview .pctb { font-size: 14px; font-weight: 900; padding: 2px 9px; border-radius: 8px; background: var(--ink); color: #fff; }
+    .preview .store { font-size: 12.5px; color: var(--sub); }
+    .preview .name { font-size: 16px; font-weight: 800; margin: 2px 0 6px; }
+    .preview .meta { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--sub); flex-wrap: wrap; }
+    .preview .meta svg { width: 12px; vertical-align: -1px; margin-right: 2px; }
+    .preview .meta .strike { text-decoration: line-through; }
+    .copybox h3 { display: flex; align-items: center; justify-content: space-between; }
+    .copybox .chip { background: var(--muted); color: var(--sub); padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .copybox .body { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin: 0 0 14px; white-space: pre-wrap; }
+    .hint { text-align: center; font-size: 13px; color: var(--sub); margin: 18px 0; }
+
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a id="toHome" href="store_owner.html" style="margin-right:auto"><img class="logo" src="img/ui/logo.png" alt="내 가게 홈으로" style="display:block" /></a>
+      <span class="badge-owner">사장님</span>
+      <span class="store-pick">
+        <select id="store"></select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+      </span>
+    </header>
+
+    <div class="steps" id="steps">
+      <div class="s on" data-step="1"><span class="n">1</span>사진</div>
+      <span class="ln"></span>
+      <div class="s" data-step="2"><span class="n">2</span>확인·수정</div>
+      <span class="ln"></span>
+      <div class="s" data-step="3"><span class="n">3</span>홍보글</div>
+    </div>
+
+    <!-- 1단계 -->
+    <section id="page1">
+      <h1>사진 한 장만 올려 주세요</h1>
+      <p class="lead">AI가 상품과 가격을 읽어서<br />홍보글까지 만들어 드려요.</p>
+      <label class="drop" id="drop">
+        <span class="cam">
+          <span class="circ">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#34303a" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          </span>
+          <span class="paw"><svg width="15" viewBox="0 0 24 24" fill="#fff"><ellipse cx="6" cy="9" rx="2" ry="2.6"/><ellipse cx="10" cy="5.5" rx="2" ry="2.6"/><ellipse cx="14" cy="5.5" rx="2" ry="2.6"/><ellipse cx="18" cy="9" rx="2" ry="2.6"/><path d="M12 11c3.3 0 5.6 3.3 5.6 5.6 0 1.9-1.5 2.8-2.8 2.8-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.3 0-2.8-.9-2.8-2.8C6.4 14.3 8.7 11 12 11z"/></svg></span>
+        </span>
+        <b>상품 사진 올리기</b>
+        <span>마감 할인할 상품을 찍어서 올려 주세요<br />(jpg·png, 5MB까지)</span>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" />
+      </label>
+      <div class="tipcard">
+        <h3><svg width="15" viewBox="0 0 24 24" fill="#34303a"><ellipse cx="6" cy="9" rx="2" ry="2.6"/><ellipse cx="10" cy="5.5" rx="2" ry="2.6"/><ellipse cx="14" cy="5.5" rx="2" ry="2.6"/><ellipse cx="18" cy="9" rx="2" ry="2.6"/><path d="M12 11c3.3 0 5.6 3.3 5.6 5.6 0 1.9-1.5 2.8-2.8 2.8-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.3 0-2.8-.9-2.8-2.8C6.4 14.3 8.7 11 12 11z"/></svg>이렇게 찍으면 잘 읽어요</h3>
+        <ul style="list-style:none;margin:0;padding:0">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg>상품과 가격표가 함께 보이게</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg>너무 어둡지 않게</li>
+        </ul>
+      </div>
+      <div class="foot1"><button class="btn-cta off" disabled>사진을 올리면 다음 단계로 넘어가요</button></div>
+    </section>
+
+    <!-- 2단계 -->
+    <section id="page2" class="hidden">
+      <h1>상품과 할인을 확인해 주세요</h1>
+      <p class="lead">틀린 곳은 고치고, 할인 가격과 기간을 정해 주세요.</p>
+      <div class="shotrow">
+        <img class="thumb" id="shotImg" src="" alt="올린 사진" />
+        <div class="meta"><div class="l">올린 사진</div><button class="re" id="reshoot">다른 사진 올리기</button></div>
+        <span class="donepill" id="donePill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-11"/></svg>읽기 완료</span>
+      </div>
+      <div class="reading hidden" id="reading"><span class="spin"></span>AI가 사진을 읽는 중...</div>
+      <div class="readfail hidden" id="readFail"><b>사진을 잘 못 읽었어요.</b> 상품 이름과 가격을 아래에 직접 입력해 주세요.</div>
+      <div id="items"></div>
+      <button class="btn-line" id="addItem" style="margin-bottom:14px">+ 상품 직접 추가</button>
+
+      <div class="card periodcard">
+        <h3>할인 기간</h3>
+        <div class="period">
+          <label class="fld"><small>시작</small><span class="tval" id="startV">오늘 18:00</span><input type="time" id="startT" value="18:00" /></label>
+          <label class="fld"><small>마감</small><span class="tval" id="endV">오늘 21:00</span><input type="time" id="endT" value="21:00" /></label>
+        </div>
+        <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/></svg>오늘 이 시간에만 손님에게 보여요</p>
+      </div>
+
+      <div class="tone"><span class="chip" id="toneChip">다정하고 따뜻한</span><p id="toneText">골냥스 베이크샵 말투로<br />홍보글을 써요</p></div>
+      <button class="btn-cta" id="toResult">홍보글 만들기</button>
+    </section>
+
+    <!-- 3단계 -->
+    <section id="page3" class="hidden">
+      <h1>이렇게 올라가요</h1>
+      <p class="lead">손님들이 골냥이 앱에서 이렇게 보게 돼요.</p>
+      <div class="mini-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>손님 화면 미리보기</div>
+
+      <!-- 손님에게 보이는 홍보 카드 (4종 템플릿 중 랜덤) -->
+      <div id="promoPreview"></div>
+
+      <div class="card copybox">
+        <h3>AI가 쓴 홍보 문구 <span class="chip" id="cChip">다정하고 따뜻한</span></h3>
+        <p class="body" id="cBody"></p>
+        <button class="btn-line" id="copyBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>문구 복사</button>
+      </div>
+
+      <p class="hint" id="pubHint"></p>
+      <button class="btn-cta" id="publish"></button>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="promo/promo-card.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const won = (n) => (n == null || n === "" ? "" : Number(n).toLocaleString("ko-KR") + "원");
+    let stores = [], store = null, items = [], photoData = "";
+    function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
+
+    function setStep(n) {
+      [1, 2, 3].forEach((i) => $("page" + i).classList.toggle("hidden", i !== n));
+      const ss = [...document.querySelectorAll("#steps .s")], ln = [...document.querySelectorAll("#steps .ln")];
+      ss.forEach((s) => { const i = +s.dataset.step; s.classList.toggle("on", i === n); s.classList.toggle("done", i < n); });
+      ln.forEach((l, i) => l.classList.toggle("done", i + 1 < n));
+      window.scrollTo(0, 0);
+    }
+
+    (async () => {
+      stores = await (await fetch("/api/stores")).json();
+      $("store").innerHTML = stores.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      // 로그인에서 넘어온 가게 (owner.html?store=s01), 없으면 첫 번째
+      const wanted = new URLSearchParams(location.search).get("store");
+      const first = stores.some((s) => s.id === wanted) ? wanted : stores[0].id;
+      $("store").value = first;
+      pickStore(first);
+    })();
+    // 추천 화면에서 넘어온 시간 (owner.html?start=17:00&end=19:00)을 할인 기간에 넣음
+    const params = new URLSearchParams(location.search);
+    [["start", "startT", "startV"], ["end", "endT", "endV"]].forEach(([k, t, v]) => {
+      const time = params.get(k);
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(time || "")) { $(t).value = time; $(v).textContent = "오늘 " + time; }
+    });
+    // 내 가게 홈 주소 (시연용 시각·날씨는 그대로 넘김)
+    function homeUrl() {
+      const p = new URLSearchParams({ store: store?.id || params.get("store") || "s01" });
+      ["day", "weather", "at"].forEach((k) => params.get(k) && p.set(k, params.get(k)));
+      return "store_owner.html?" + p;
+    }
+    $("toHome").onclick = (e) => { e.preventDefault(); location.href = homeUrl(); };
+    function pickStore(id) {
+      store = stores.find((s) => s.id === id);
+      const tone = (store.tone || "다정하고 따뜻한 말투").replace(" 말투", "");
+      $("toneChip").textContent = tone; $("cChip").textContent = tone;
+      $("toneText").innerHTML = `${store.name} 말투로<br />홍보글을 써요`;
+    }
+    $("store").onchange = (e) => pickStore(e.target.value);
+
+    // 할인 기간: 칸을 누르면 시간 고르기, "오늘 HH:MM"으로 보여 줌
+    [["startT", "startV"], ["endT", "endV"]].forEach(([t, v]) => {
+      const inp = $(t);
+      inp.onchange = () => { $(v).textContent = "오늘 " + inp.value; };
+      inp.closest(".fld").onclick = () => inp.showPicker?.();
+    });
+
+    // 1단계: 사진 올리기
+    const drop = $("drop"), file = $("file");
+    ["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("over")));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    file.onchange = () => file.files[0] && handleFile(file.files[0]);
+    $("reshoot").onclick = () => setStep(1);
+    function handleFile(f) {
+      const r = new FileReader();
+      r.onload = () => { photoData = r.result; $("shotImg").src = photoData; setStep(2); readPhoto(); };
+      r.readAsDataURL(f);
+    }
+
+    // 2단계: AI가 상품 읽기 (실제 연결은 하늘 #11 /api/photo)
+    const EMPTY_ITEM = () => ({ name: "", name_guessed: false, original_price: null, sale_price: null });
+    async function readPhoto() {
+      $("reading").classList.remove("hidden"); $("readFail").classList.add("hidden");
+      $("donePill").classList.add("hidden"); $("items").innerHTML = "";
+      try {
+        const res = await fetch("/api/photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: photoData }) });
+        if (!res.ok) throw 0;
+        const data = await res.json();
+        items = data.items && data.items.length ? data.items : [EMPTY_ITEM()];
+        $("reading").classList.add("hidden"); $("donePill").classList.remove("hidden");
+      } catch {
+        // 사진 인식 실패: 예시 상품 대신 안내 + 빈 칸
+        items = [EMPTY_ITEM()];
+        $("reading").classList.add("hidden"); $("readFail").classList.remove("hidden");
+      }
+      renderItems();
+    }
+    function renderItems() {
+      $("items").innerHTML = items.map((it, i) => {
+        const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
+        return `<div class="card">
+          <div class="lbl">상품명</div>
+          <div class="field"><input class="in" data-k="name" data-i="${i}" value="${it.name || ""}" placeholder="상품 이름" /></div>
+          <div class="prices">
+            <div><div class="lbl">원래 가격</div><div class="field"><input class="in suffix" type="number" data-k="original_price" data-i="${i}" value="${it.original_price ?? ""}" placeholder="0" /><span class="won">원</span></div></div>
+            <div><div class="lbl">할인 가격</div><div class="field"><input class="in suffix" type="number" data-k="sale_price" data-i="${i}" value="${it.sale_price ?? ""}" placeholder="0" /><span class="won">원</span></div></div>
+            <div><div class="lbl">할인율</div><div class="pct ${pct ? "" : "zero"}">${pct ? pct + "%" : "—"}</div></div>
+          </div>
+          ${items.length > 1 ? `<button class="rm" data-rm="${i}">이 상품 빼기</button>` : ""}
+        </div>`;
+      }).join("");
+    }
+    // 가격을 한 글자 칠 때마다 목록 전체를 다시 그리면 입력창이 사라져 포커스를 잃는다
+    // (1500이 1만 남던 버그). 그래서 할인율 숫자만 바꿔 준다.
+    function updatePct(i) {
+      const it = items[i], card = $("items").children[i];
+      if (!card) return;
+      const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
+      const el = card.querySelector(".pct");
+      el.textContent = pct ? pct + "%" : "—";
+      el.classList.toggle("zero", !pct);
+    }
+    $("items").addEventListener("input", (e) => {
+      const k = e.target.dataset.k, i = e.target.dataset.i; if (!k) return;
+      items[i][k] = e.target.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value;
+      if (k.includes("price")) updatePct(+i);
+    });
+    $("items").addEventListener("click", (e) => { if (e.target.dataset.rm != null) { items.splice(+e.target.dataset.rm, 1); renderItems(); } });
+    $("addItem").onclick = () => { items.push({ name: "", name_guessed: false, original_price: null, sale_price: null }); renderItems(); };
+
+    // 3단계: 손님 미리보기 + AI 홍보 문구 (하늘 #16 /api/promo + 혜린 #66 SKILL.md)
+    $("toResult").onclick = async () => { await buildResult(); setStep(3); };
+    async function buildResult() {
+      const it = items[0] || {};
+      const pct = it.original_price && it.sale_price ? Math.round((1 - it.sale_price / it.original_price) * 100) : 0;
+      const start = $("startT").value, now = (params.get("at") || new Date().toTimeString()).match(/\d{2}:\d{2}/)[0];
+      const later = start > now;  // 시작 시간이 아직 안 됐으면 예약
+      $("publish").textContent = later ? `오늘 ${start}에 예약하기` : "지금 할인 올리기";
+      $("pubHint").textContent = later ? `${start}이 되면 근처 손님 화면에 보여요` : "올리면 근처 손님들에게 바로 보여요";
+      $("cBody").textContent = "AI가 홍보 문구를 쓰는 중...";
+      // 실제 홍보글은 /api/promo(가게 말투 SKILL)에서. 서버가 안 되면 데모 문구로 대체
+      const copy = await fetchPromo().catch(() => demoCopy());
+      $("cBody").textContent = copy;
+      // 손님에게 보일 홍보 카드(4종 템플릿 중 랜덤, 가게별 고정)를 채워서 보여줌
+      renderPromoCard($("promoPreview"), {
+        store_name: store.name,
+        store_category: store.category,
+        photo: photoData,
+        headline: `오늘만 ${it.name || "이 상품"} ${pct >= 50 ? "반값" : pct ? pct + "% 할인" : "특가"}!`,
+        body: copy,
+        item: it.name || "",
+        price: won(it.original_price),
+        sale_price: won(it.sale_price),
+        discount: pct ? pct + "%" : "",
+        period: `오늘 ${$("startT").value}~${$("endT").value}`,
+        address_short: ((store.address || "").match(/\S*동\s*\S*길/) || ["아라동"])[0],
+        tags: `#아라동 #${it.name || "할인"} #마감할인`
+      }, { seed: store.id + (it.name || "") });
+    }
+    async function fetchPromo() {
+      const valid = items.filter((x) => x.name && x.sale_price);
+      if (!valid.length) throw 0;
+      const res = await fetch("/api/promo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          store_id: store.id,
+          items: valid.map((x) => ({ name: x.name, original_price: x.original_price, sale_price: x.sale_price })),
+          period: { start: $("startT").value, end: $("endT").value },
+        }),
+      });
+      if (!res.ok) throw 0;
+      return (await res.json()).copy;
+    }
+    // 서버 연결이 안 될 때를 위한 데모 문구 (가게 말투 반영)
+    function demoCopy() {
+      const it = items[0] || {}, tone = store.tone || "", name = it.name || "상품", sp = won(it.sale_price), end = $("endT").value;
+      if (tone.includes("구수")) return `오늘 ${name} ${sp}에 줄게. 저녁 ${end}까지니까 한 번 들러 가~`;
+      if (tone.includes("활기") || tone.includes("시원")) return `${name} 오늘 ${sp}! 저녁 ${end}까지예요. 서두르세요!`;
+      return `오늘 아침에 준비한 ${name}이 조금 남았어요. 저녁 ${end}까지 ${sp}로 데려가 주세요. 따뜻하게 기다릴게요!`;
+    }
+    $("copyBtn").onclick = () => { navigator.clipboard?.writeText($("cBody").textContent); toast("홍보 문구를 복사했어요"); };
+    // 할인 올리기: POST /api/deals (하늘 #12). 발행 시각 = 할인 시작 시각(예약)
+    $("publish").onclick = async () => {
+      const valid = items.filter((x) => x.name && x.original_price && x.sale_price);
+      if (!valid.length) { toast("상품 이름과 원래·할인 가격을 확인해 주세요"); return; }
+      const start = $("startT").value, end = $("endT").value, copy = $("cBody").textContent;
+      const button = $("publish"); button.disabled = true;  // 두 번 눌러 똑같은 할인이 올라가지 않게
+      try {
+        for (const it of valid) {
+          const res = await fetch("/api/deals", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              store_id: store.id, item: it.name, price: it.original_price, sale_price: it.sale_price,
+              hours: { start, end }, publish_at: start, copy,
+            }),
+          });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "등록 실패");
+        }
+        toast(valid.length > 1 ? `할인 ${valid.length}개를 올렸어요!` : "할인을 올렸어요!");
+        setTimeout(() => { location.href = homeUrl(); }, 900);  // 올린 할인을 홈에서 확인
+      } catch (e) {
+        button.disabled = false;
+        toast("등록에 실패했어요: " + e.message);
+      }
+    };
+  </script>
+</body>
+</html>

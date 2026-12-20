@@ -14,6 +14,7 @@ function hours(d) {
   return m?[m[1],m[2]]:[(d.start||"").slice(11,16),(d.end||"").slice(11,16)];
 }
 function live(d) {
+  if(d.live!=null)return d.live; // 서버가 영업시간·휴무일까지 보고 정한 값
   const n=now(), today=day(n), time=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
   const [a,b]=hours(d);
   return (d.start||"").slice(0,10)<=today && (d.end||"").slice(0,10)>=today &&
@@ -72,15 +73,12 @@ function show(d,s) {
 }
 (async()=>{
   try{
-    const r=await fetch("owner-demo.json");if(!r.ok)throw new Error();
-    const data=await r.json(), s=data.stores.find(x=>x.id===q.get("store"));
+    const {stores,deals}=await loadBoard(), s=stores.find(x=>x.id===q.get("store"));
     if(!s)throw new Error();
-    let deals=await loadDeals(data.deals), localDeals=false;
-    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))localDeals=true;}catch{}
     const requested=deals.find(d=>d.id===q.get("deal") && d.store_id===s.id);
     const requestedEnded=!!requested && ended(requested);
     const current=deals.filter(d=>d.store_id===s.id && live(d));
-    if(q.get("demo")==="1" || !localDeals){
+    if(q.get("demo")==="1"){
       // 시연용 할인은 각 가게의 메뉴에서 만들고 같은 상품은 중복하지 않습니다.
       const date=day(now());
       const candidates=s.id==="s01"

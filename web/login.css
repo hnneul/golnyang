@@ -1,15 +1,15 @@
-
+/* 안쪽 내용은 피그마 '로그인' 섹션(442:14811), 390px 화면 기준. 초기화·팝업·체크박스는 auth.css를 함께 씀 */
 @import url("./style.css");
+@import url("./auth.css");
+@font-face { font-family: "Do Hyeon"; src: url("./fonts/DoHyeon-Regular.ttf") format("truetype"); font-display: swap; }
 
-body { background: #f7f5f1; }
+body { display: block; place-items: normal; background: #f7f5f1; }
 .login-page {
   position: relative;
   isolation: isolate;
-  display: grid;
-  place-items: center;
   min-height: 100vh;
-  min-height: 100svh;
-  padding: 44px 20px;
+  min-height: 100dvh;
+  padding: calc(54.6px + max(0px, (100dvh - 844px) / 2)) 24px 48px;
   overflow: hidden;
 }
 .login-art {
@@ -17,107 +17,108 @@ body { background: #f7f5f1; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("./img/login/food-desktop.svg") center / 100% 100% no-repeat;
+  background: url("./img/login/food-desktop.svg?v=3") center / cover no-repeat;
 }
-.login-content { width: min(100%, 384px); }
-.login-brand { text-align: center; margin-bottom: 28px; }
-.login-brand img { display: block; width: 190px; height: auto; margin: 0 auto 17px; }
-.login-brand p { margin: 0; color: var(--sub); font-size: 16px; line-height: 1.45; }
-.login-brand strong { color: var(--ink); font-size: 17px; }
-.role-picker {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 28px;
-  border-radius: 22px;
-  background: var(--muted);
+.login-content { display: grid; gap: 18.6px; width: min(100%, 342px); margin: 0 auto; }
+.login-brand { display: grid; justify-items: center; gap: 10.6px; margin-bottom: 32px; color: #5e5a63; font-size: 13.3px; }
+
+/* 손님·사장님 선택 */
+.role-picker { position: relative; display: flex; gap: 5.3px; padding: 5.3px 6.7px 8px 5.3px; border-radius: 19.9px; background: #ece8e2; }
+.role-picker::before { /* 선택한 쪽으로 미끄러지는 흰 칸 */
+  content: ""; position: absolute; top: 5.3px; bottom: 8px; left: 5.3px; width: calc((100% - 17.3px) / 2);
+  border: 1.33px solid var(--ink); border-radius: 16.4px; background: var(--surface); box-shadow: 0 2.66px 0 var(--ink);
 }
+.role-picker:has([data-role="owner"][aria-pressed="true"])::before { transform: translateX(calc(100% + 5.3px)); }
 .role {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 5px;
-  border: 1.5px solid transparent;
-  border-radius: 17px;
-  color: var(--sub);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
+  position: relative; flex: 1; min-width: 0; min-height: 53.2px; display: flex; align-items: center; gap: 13.3px;
+  padding: 8px 10.6px 8px 16px; border: 1.33px solid transparent; border-radius: 16.4px;
+  opacity: .75; text-align: left; font-size: 13.3px;
 }
-.role[aria-pressed="true"] { background: #fafafa; border-color: var(--ink); color: var(--ink); }
-.role svg, .visibility svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
+.role small { display: block; margin-top: 2.7px; color: var(--sub); font-size: 10.6px; }
+.role[aria-pressed="true"] { opacity: 1; }
+
+/* 링크 */
+.links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 13.3px; font-size: 12px; color: #5e5a63; }
+.links button { padding: 12px 4px; margin: -12px -4px; } /* 글씨보다 넓게 눌리도록 */
+.login-form .links span { color: #cfc9c1; }
+.links .strong { color: var(--ink); }
+.links.terms-links { gap: 0 9.3px; font-size: 10.6px; color: #8a8590; }
+.join { padding-top: 18.6px; text-align: center; color: #8a8590; font-size: 13.3px; }
+.join a { padding: 12px 4px; margin: -12px 0; color: var(--ink); font-size: 12px; text-decoration: none; }
+
+/* 사장님 */
+.login-form { position: relative; display: grid; gap: 10.6px; }
+.field { display: grid; gap: 10.6px; margin-bottom: 5.4px; font-size: 12px; }
+.input {
+  display: flex; align-items: center; gap: 14.6px; min-height: 50.6px; padding: 0 18.6px 0 17.3px;
+  border: 1px solid var(--ink); border-radius: 15.4px; background: var(--surface);
 }
-.role strong, .role small { display: block; }
-.role strong { font-size: 16px; }
-.role small { font-size: 12px; white-space: nowrap; }
-.login-form { display: grid; gap: 9px; }
-.login-form label { font-weight: 700; font-size: 16px; }
-.login-form input {
-  width: 100%;
-  min-width: 0;
-  height: 52px;
-  padding: 0 16px;
-  border: 1.5px solid var(--ink);
-  border-radius: 16px;
-  background: #fafafa;
-  color: var(--ink);
-  font: inherit;
+.input:focus-within { outline: 2px solid var(--ink); }
+.input > span { flex: 1; min-width: 0; }
+/* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대해서, 16px로 두고 12px 크기로 줄여 보여줌 */
+.input input {
+  display: block; width: 133.34%; height: 44px; margin-right: -33.34%; padding: 0; border: 0; outline: 0;
+  background: none; font-size: 16px; transform: scale(.75); transform-origin: 0 50%;
 }
-.login-form input::placeholder { color: var(--sub); opacity: 1; }
-.login-form label:not(:first-child) { margin-top: 9px; }
-.password-field { position: relative; }
-.password-field input { padding-right: 52px; }
-.visibility {
-  position: absolute;
-  right: 5px;
-  top: 4px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--sub);
-  cursor: pointer;
-}
-.visibility[aria-pressed="true"] .eye-slash { display: none; }
-.submit {
-  margin-top: 13px;
-  min-height: 55px;
-  border: 0;
-  border-radius: 17px;
-  background: var(--ink);
-  color: white;
-  font: inherit;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.login-links { text-align: center; color: var(--sub); font-size: 14px; }
-.login-links button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.login-links > button { margin-top: 14px; }
-.login-links p { margin: 26px 0 4px; }
-.login-links p button { color: var(--ink); text-decoration: underline; }
-.login-links small { font-size: 12px; }
-.notice { margin: 0; text-align: center; color: var(--sub); font-size: 14px; }
-.notice:not(:empty) { margin-top: 12px; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.input input::placeholder { color: #8a8590; opacity: 1; }
+.input input[type="password"]:not(:placeholder-shown) { font: 28px/20px var(--font); } /* 16px은 점이 너무 작음 */
+.lock { width: 12px; height: 14.6px; margin: -1.33px; }
+.visibility { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -14.7px; border-radius: 12px; }
+.error { position: absolute; top: 179px; color: #d92e38; font-size: 12px; line-height: 18.6px; } /* 입력칸과 버튼 사이 빈자리에 떠서 버튼이 밀리지 않음 */
+.login-form .main-btn { margin: 24.3px 0 5.4px; }
+.login-form .main-btn:disabled { background: #b9b3ab; cursor: default; }
+
+/* 손님 */
+.browse { display: grid; justify-items: center; gap: 18.6px; padding: 21.7px 0 82.6px; text-align: center; }
+.browse h2 { font-size: 24px; line-height: 1.45; }
+.browse p { margin-top: 8px; color: var(--sub); font-size: 13.3px; line-height: 1.45; }
+.browse .main-btn { margin-top: 2.7px; }
+
+/* 위치 동의: 휴대폰은 아래에서 올라오는 창, PC는 가운데 창 */
+.consent { width: 100%; max-width: 440px; height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 28px 24px 24px; border-radius: 24px 24px 0 0; background: var(--surface); }
+.consent::backdrop, .terms::backdrop { background: #34303a61; }
+.consent h2 { font-size: 21px; line-height: 1.5; }
+.consent p { margin-top: 10.6px; color: var(--sub); font-size: 13px; line-height: 1.5; }
+.agree { display: flex; align-items: center; margin: 20px 0; font-size: 12px; }
+.agree label { flex: 1; display: flex; align-items: center; gap: 10.6px; min-height: 44px; cursor: pointer; }
+.agree button { width: 44px; height: 44px; color: var(--sub); }
+.consent .main-btn:disabled { opacity: .35; cursor: default; }
+.later { display: grid; place-items: center; min-height: 44px; margin-top: 16px; color: var(--sub); font-size: 13px; text-decoration: none; }
+
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
 @media (max-width: 700px) {
   .login-art { background-image: url("./img/login/food-mobile.svg"); opacity: .65; }
-  .login-page { padding: 36px 24px; }
+}
+@media (min-width: 701px) { /* 폼 뒤로는 그림이 지나가지 않게 가운데를 비움 */
+  .login-page { padding-top: max(54.6px, (100dvh - 665px) / 2); }
+  .login-art {
+    --fade: linear-gradient(to right, #000 calc(50% - 300px), transparent calc(50% - 205px), transparent calc(50% + 205px), #000 calc(50% + 300px));
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+  .consent { width: 390px; margin: auto; border-radius: 24px; }
 }
 @media (min-width: 701px) and (max-width: 1000px) {
   .login-art { opacity: .75; }
+}
+@media (min-width: 701px) and (min-height: 1000px) { /* 큰 창에서는 조금 크게 (auth.css와 같은 기준) */
+  .login-page { padding-top: calc((100dvh - 765px) / 2); }
+  .login-content { zoom: 1.15; }
+}
+
+/* 움직임: 기기에서 '동작 줄이기'를 켜면 바로 바뀜 */
+@media (prefers-reduced-motion: no-preference) {
+  .role-picker::before { transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
+  .role { transition: opacity .28s; }
+  .login-form .main-btn, .consent .main-btn { transition: background-color .2s, opacity .2s; }
+  .browse, .login-form, .join, .notice[open], .terms[open] { animation: appear .28s ease-out; }
+  .consent[open] { animation: slide-up .4s cubic-bezier(.3, .8, .3, 1); }
+  dialog[open]::backdrop { animation: fade .25s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes slide-up { from { transform: translateY(100%); } }
+  @keyframes fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 701px) { /* PC는 가운데 창이라 짧게 떠오름 */
+  .consent[open] { animation: appear .28s ease-out; }
 }

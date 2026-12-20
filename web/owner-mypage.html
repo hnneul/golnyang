@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>사장님 마이페이지 · 골냥이</title>
   <link rel="stylesheet" href="owner-flow.css?v=8">
+  <link rel="stylesheet" href="terms.css">
   <link rel="stylesheet" href="owner-mypage.css?v=2">
+  <script src="board.js" defer></script>
   <script src="owner-mypage.js?v=2" defer></script>
 </head>
 <body>
   <main class="app mypage">
     <header class="mypage-header">
-      <a class="mypage-back" id="myPageBack" href="owner-map.html?demo=1#home" aria-label="가게 정보로 돌아가기">‹</a>
+      <a class="mypage-back" id="myPageBack" href="owner-map.html#home" aria-label="가게 정보로 돌아가기">‹</a>
       <h1>사장님 마이페이지</h1>
     </header>
     <section class="profile-card" aria-label="가게 정보">
@@ -27,24 +29,20 @@
     </section>
     <section class="mypage-menu" aria-label="가게 관리">
       <h2>가게 관리</h2>
-      <a id="myStoreLink" href="owner-map.html?demo=1#home"><span>내 가게 보기</span><span aria-hidden="true">›</span></a>
-      <a id="myDealsLink" href="owner-map.html?demo=1#home"><span>올린 할인 관리</span><span aria-hidden="true">›</span></a>
+      <a id="myStoreLink" href="owner-map.html#home"><span>내 가게 보기</span><span aria-hidden="true">›</span></a>
+      <a id="myDealsLink" href="owner-map.html#home"><span>올린 할인 관리</span><span aria-hidden="true">›</span></a>
     </section>
     <section class="service-info-section" aria-labelledby="serviceInfoTitle">
       <h2 id="serviceInfoTitle">서비스 안내</h2>
       <div class="service-info-list">
-        <button type="button" data-info="이용약관"><span>이용약관</span><span aria-hidden="true">›</span></button>
-        <button type="button" data-info="개인정보처리방침"><span>개인정보처리방침</span><span aria-hidden="true">›</span></button>
+        <button type="button" data-terms="service privacy business"><span>이용약관</span><span aria-hidden="true">›</span></button>
+        <button type="button" data-terms="policy"><span>개인정보처리방침</span><span aria-hidden="true">›</span></button>
       </div>
     </section>
-    <a class="mypage-logout" href="index.html">로그아웃</a>
+    <a class="mypage-logout" href="index.html#owner">로그아웃</a>
     <footer class="mypage-footer">우리 동네 오늘도 할인. 골냥이</footer>
-    <dialog id="serviceInfoDialog" class="service-info-dialog">
-      <h2 id="serviceInfoHeading"></h2>
-      <p>안내 내용은 아직 준비 중이에요.</p>
-      <button type="button" id="serviceInfoClose">닫기</button>
-    </dialog>
     <p id="myPageStatus" role="status"></p>
   </main>
+  <script src="terms.js"></script>
 </body>
 </html>

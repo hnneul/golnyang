@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>골냥이 피드 D · 사진 강조</title>
+<meta name="viewport" content="width=1080">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:#F7F5F1}
+body{font-family:'Do Hyeon','Pretendard Variable',Pretendard,-apple-system,sans-serif;color:#34303A;
+ -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;padding:60px;
+ display:flex;flex-direction:column;background:#F7F5F1;
+ background-image:radial-gradient(circle,#E7E3DD 2.6px,transparent 3px);background-size:40px 40px;background-position:20px 20px}
+.card{background:#FFFFFF;border:2px solid #34303A;border-radius:24px;box-shadow:0 8px 0 #34303A}
+/* 빈 슬롯 & 빈 그룹 숨김 (사진 img는 제외) */
+[data-slot]:not(img):empty{display:none!important}
+.grp:not(:has([data-slot]:not(img):not(:empty))){display:none!important}
+/* 사진 */
+.photo{position:relative;overflow:hidden;background:#E7E3DD;border-radius:22px}
+.photo::before{content:'PHOTO';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-weight:800;font-size:40px;letter-spacing:.2em;color:#CFCAC3}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.photo img:not([src]),.photo img[src='']{display:none}
+/* 공통 부품 */
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:2px solid #34303A;border-radius:999px;
+ background:#E7E3DD;font-weight:700;font-size:24px;line-height:1;white-space:nowrap;flex:none}
+.store{display:flex;align-items:center;gap:16px;min-width:0}
+[data-slot=store_name]{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+[data-slot=headline]{font-weight:800;letter-spacing:-.035em;line-height:1.16}
+[data-slot=body]{font-weight:500;color:#6B6770;line-height:1.45;letter-spacing:-.01em;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-slot=tags]{font-weight:500;color:#6B6770;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+[data-slot=item]{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ico{display:inline-flex;flex:none}
+.ico svg{width:100%;height:100%;display:block}
+.appmark{display:flex;align-items:center;gap:6px;max-width:140px;height:40px;flex:none}
+.appmark svg{width:30px;height:30px;flex:none}
+.appmark b{font-size:25px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.meta{display:flex;align-items:center;gap:10px;min-width:0}
+.meta>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* D 레이아웃: 상단 가게+로고 / 어두운 제목 배너 / 큰 사진 + 상품 라벨 / 본문 / 날짜·위치 바 / 태그 */
+.d-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px}
+.d-top .store{min-width:0}
+.d-top [data-slot=store_name]{font-size:40px}
+.d-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px;min-height:0;padding:14px 0}
+.banner{padding:22px 36px 28px;text-align:center;background:#34303A;color:#FFFFFF;transform:rotate(-1.8deg);
+ box-shadow:0 8px 0 #CFCAC3;position:relative}
+.banner::before{content:'';position:absolute;inset:8px;border:2px dashed #6B6770;border-radius:16px;pointer-events:none}
+.banner [data-slot=headline]{font-size:88px;line-height:1.08;position:relative}
+.d-photo{position:relative;flex:1;min-height:0;display:flex;justify-content:center}
+.d-photo .card{position:relative;width:760px;max-width:100%;transform:rotate(1deg)}
+.d-photo .photo{position:absolute;inset:0}
+.d-photo .label{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);z-index:2;
+ background:#FFFFFF;border:2px solid #34303A;border-radius:999px;box-shadow:0 6px 0 #34303A;
+ padding:12px 34px;max-width:620px}
+.d-photo .label [data-slot=item]{font-size:40px}
+.d-body{text-align:center;padding:0 40px}
+.d-body [data-slot=body]{font-size:34px;color:#34303A}
+.datebar{flex:none;display:flex;align-items:stretch;height:96px;padding:0;overflow:hidden;position:relative}
+.datebar .meta{padding:0 30px;font-size:36px;font-weight:800}
+.datebar .meta.p{flex:none;max-width:610px;background:#34303A;color:#FFFFFF}
+.datebar .meta.p svg *{stroke:#FFFFFF}
+.datebar .meta.a{flex:1;justify-content:center;border-left:2px solid #34303A;font-size:30px;font-weight:700}
+.datebar .ico{width:38px;height:38px}
+.datebar .meta.p:only-child,.datebar .meta.a:only-child{flex:1;justify-content:center;border-left:0}
+.d-foot{flex:none;margin-top:24px;text-align:center;height:36px;display:flex;justify-content:center}
+.d-foot [data-slot=tags]{font-size:28px}
+</style></head>
+<body>
+<div class="post">
+
+<div class="d-top">
+  <div class="store grp"><span data-slot="store_category" class="chip">빵집</span><span data-slot="store_name">골냥스 베이크샵</span></div>
+  <div data-slot="app_mark" class="appmark"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="21.5" rx="7.2" ry="6" fill="#34303A"/><ellipse cx="7" cy="13.5" rx="2.8" ry="3.4" fill="#34303A"/><ellipse cx="12.5" cy="8" rx="2.9" ry="3.6" fill="#34303A"/><ellipse cx="19.5" cy="8" rx="2.9" ry="3.6" fill="#34303A"/><ellipse cx="25" cy="13.5" rx="2.8" ry="3.4" fill="#34303A"/></svg><b>골냥이</b></div>
+</div>
+
+<div class="d-mid">
+  <div class="card banner grp"><h1 data-slot="headline" data-fit="2" data-min="54">오늘만 소금빵 반값!</h1></div>
+  <div class="d-photo">
+    <div class="card"><div class="photo"><img data-slot="photo" alt=""></div></div>
+    <div class="label grp"><span data-slot="item" data-fitw data-min="28">소금빵</span></div>
+  </div>
+  <div class="d-body grp"><p data-slot="body">오후에 한 번 더 구웠어요. 따끈할 때 오세요!</p></div>
+</div>
+
+<div class="card datebar grp">
+  <div class="meta p grp"><i class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></i><span data-slot="period">12/23(수) 17:00~20:00</span></div>
+  <div class="meta a grp"><i class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span data-slot="address_short">아라동 인다12길</span></div>
+</div>
+<div class="d-foot"><span data-slot="tags">#아라동 #소금빵 #마감할인</span></div>
+
+</div>
+
+<script>
+function fitAll(){
+  document.querySelectorAll('[data-fit],[data-fitw]').forEach(el=>{
+    if(!el.dataset.base) el.dataset.base=parseFloat(getComputedStyle(el).fontSize);
+    let fs=+el.dataset.base, min=+(el.dataset.min||fs*0.6);
+    el.style.fontSize=fs+'px';
+    const over=()=>{
+      if(el.dataset.fitw!==undefined) return el.scrollWidth>el.parentElement.clientWidth-(+el.dataset.pad||0)+0.5;
+      const lh=parseFloat(getComputedStyle(el).lineHeight);
+      return Math.round(el.scrollHeight/lh)>+el.dataset.fit || el.scrollWidth>el.clientWidth+0.5;
+    };
+    let guard=60; while(over()&&fs>min&&guard--){fs-=2;el.style.fontSize=fs+'px';}
+  });
+}
+window.fillSlots=function(d){
+  for(const k in d){
+    const el=document.querySelector('[data-slot="'+k+'"]'); if(!el) continue;
+    if(el.tagName==='IMG'){ if(d[k]) el.src=d[k]; else el.removeAttribute('src'); }
+    else el.textContent=(d[k]||'').trim();
+  }
+  fitAll();
+};
+(document.fonts?document.fonts.ready:Promise.resolve()).then(fitAll);
+window.addEventListener('load',fitAll);
+</script>
+
+</body></html>

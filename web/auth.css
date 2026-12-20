@@ -1,0 +1,45 @@
+/* 로그인(index.html)과 사장님 가입(signup.html)이 함께 쓰는 모양 */
+@import url("terms.css");
+body { background: #faf8f5; font-family: "Do Hyeon", var(--font); line-height: normal; word-break: keep-all; }
+html:has(dialog[open]) { overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+p, h1, h2, h3 { margin: 0; font-weight: 400; line-height: normal; }
+[hidden] { display: none !important; }
+img { display: block; flex: none; }
+
+/* 체크박스 */
+.check {
+  appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid #cfc9c1; border-radius: 5px; background: var(--surface);
+}
+.check:checked { border-color: var(--ink); background: var(--ink) url("img/login/check.svg") center / 10.6px 9.3px no-repeat; }
+
+/* 팝업 공통 */
+dialog { border: 0; padding: 0; color: inherit; }
+dialog::backdrop { background: #34303a61; }
+.notice {
+  width: min(336.8px, 100% - 48px); padding: 32px 26.6px 26.6px;
+  border: 1.33px solid var(--ink); border-radius: 26.6px; text-align: center;
+}
+.notice h2 { font-size: 21.3px; line-height: 1.55; }
+.notice p { margin: 13.3px 0 26.6px; color: var(--sub); font-size: 14.6px; line-height: 1.55; white-space: pre-line; }
+
+/* PC: 피그마 크기(390x844) 그대로 가운데에 띄움. 창이 더 낮으면 창 높이에 맞춤 */
+@media (min-width: 441px) {
+  body { display: grid; place-items: center; min-height: 100dvh; background: #efebe5; }
+  body { /* 양옆에 은은한 발자국 */
+    background-image: url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg"), url("img/login/paw.svg");
+    background-repeat: no-repeat;
+    background-position: 7% 88%, 20% 58%, 82% 36%, 94% 8%;
+    background-size: 200px, 130px, 130px, 200px;
+  }
+  .phone { width: 390px; min-height: min(844px, 100dvh); margin: 0; box-shadow: 0 0 40px #34303a1a; }
+  .consent, .terms { width: 390px; height: min(844px, 100dvh); margin: auto; }
+  .consent::backdrop, .terms::backdrop { background: none; } /* 휴대폰 화면 안쪽만 어둡게 */
+}
+@media (min-width: 441px) and (min-height: 880px) {
+  .phone, .consent, .terms { border-radius: 32px; }
+}
+@media (min-width: 441px) and (min-height: 1000px) { /* 큰 창에서는 조금 크게 */
+  .phone, .consent, .terms, .notice { zoom: 1.15; }
+}

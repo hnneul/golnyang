@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>골냥이 · 내 가게</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#34303A; --sub:#6B6770; --bg:#F7F5F1; --surface:#FFFFFF;
+    --muted:#E7E3DD; --line:#CFCAC3; --line2:#B9B3AB;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--ink);
+    font-family:"Do Hyeon","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif; -webkit-font-smoothing:antialiased}
+  .phone{position:relative; width:100%; max-width:430px; margin:0 auto; min-height:100dvh; background:var(--bg); padding-bottom:96px}
+  @media(min-width:460px){ .phone{width:390px; margin:24px auto; min-height:844px; border-radius:32px; box-shadow:0 10px 40px #34303a1f; overflow:hidden} }
+
+  .top{position:sticky; top:0; z-index:5; display:flex; align-items:center; height:56px; padding:0 16px; background:var(--bg)}
+  .top h1{flex:1; text-align:center; font-size:16px; font-weight:800; margin:0 0 0 40px}
+  .mine{display:flex; align-items:center; gap:6px; padding:6px 13px; border:2px solid var(--ink); border-radius:999px; background:#fff; font-size:12.5px; font-weight:800; white-space:nowrap}
+  .mine svg{width:15px}
+
+  .back{width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:#fff; color:var(--ink); display:grid; place-items:center; cursor:pointer; flex:none}
+  .back svg{width:16px}
+
+  .wrap{padding:4px 18px 0}
+  section{margin-top:26px}
+  .sec-h{display:flex; align-items:baseline; gap:8px; margin:0 0 12px}
+  .sec-h b{font-size:17px; font-weight:800}
+  .sec-h small{font-size:11.5px; color:var(--sub); font-weight:600}
+
+  /* 가게 헤더 */
+  .store-head{display:flex; align-items:center; gap:14px; margin-top:6px}
+  .avatar{position:relative; width:58px; height:58px; flex:none}
+  .avatar img{width:100%; height:100%; display:block}
+  .avatar .face{position:absolute; left:26%; top:38%; width:48%; height:40%; display:grid; place-items:center; background:#fff} /* 그림 속 얼굴에 업종 아이콘 */
+  .avatar .face img{object-fit:contain}
+  .store-head .name{font-size:21px; font-weight:800; letter-spacing:-.02em}
+  .store-head .meta{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--sub)}
+  .chip{display:inline-block; padding:4px 11px; border:1.5px solid var(--ink); border-radius:999px; font-size:12px; font-weight:800; color:var(--ink)}
+  .dot{color:var(--line2)}
+
+  /* 미니 지도 (피그마 실제 에셋) */
+  .minimap{position:relative; margin-top:16px}
+  .minimap > img{display:block; width:100%; border-radius:18px}
+  .minimap .face{position:absolute; left:46.6%; top:31%; width:6.8%; height:16%; display:grid; place-items:center; background:#fff} /* 그림 속 핀 얼굴에 업종 아이콘 */
+  .minimap .face img{width:100%; height:100%; object-fit:contain}
+  .minimap .lbl{position:absolute; right:3.8%; bottom:8%; min-width:22.5%; height:16.5%; padding:0 10px; display:grid; place-items:center; background:#fff; border:1.2px solid var(--ink); border-radius:999px; font-size:11px; white-space:nowrap}
+
+  /* AI 추천 카드 (어두운 배경) */
+  .ai{margin-top:26px; background:var(--ink); color:#fff; border-radius:24px; padding:22px 20px}
+  .ai .pill{display:inline-flex; align-items:center; gap:5px; padding:5px 12px; background:#ffffff26; border-radius:999px; font-size:12px; font-weight:800}
+  .ai .pill svg{width:13px}
+  .ai .q{margin:14px 0 2px; font-size:14px; color:#ffffffcc}
+  .ai .big{font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1.1}
+  .ai .big b{color:#fff}
+  .ai .big .time{font-size:48px}
+  .ai .reasons{display:grid; gap:12px; margin:20px 0 4px}
+  .ai .reasons li{display:flex; align-items:flex-start; gap:11px; font-size:13px; color:#ffffffde; list-style:none; line-height:1.4}
+  .ai .reasons .ic{width:30px; height:30px; border-radius:9px; background:#ffffff1f; display:grid; place-items:center; flex:none}
+  .ai .reasons .ic svg{width:16px}
+  .ai .go{width:100%; min-height:50px; margin-top:16px; border:0; border-radius:15px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:800; cursor:pointer}
+
+  /* 조회수 그래프 */
+  .chart{border:2px solid var(--ink); border-radius:18px; background:#fff; padding:18px 16px 14px}
+  .bars{display:flex; align-items:flex-end; gap:6px; height:150px}
+  .bars .col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end}
+  .bars .bar{width:100%; background:var(--muted); border-radius:6px 6px 0 0}
+  .bars .col.on .bar{background:var(--ink)}
+  .bars .col .n{font-size:11px; font-weight:800; color:var(--ink); opacity:0}
+  .bars .col.on .n{opacity:1}
+  .bars .col .h{font-size:10.5px; color:var(--sub)}
+  .bars .col.on .h{color:var(--ink); font-weight:800}
+  .chart .cap{margin-top:12px; font-size:12px; color:var(--sub)}
+
+  /* 올린 할인 관리 */
+  .deals{display:grid; gap:10px}
+  .deal{display:flex; align-items:center; gap:12px; border:2px solid var(--ink); border-radius:16px; background:#fff; padding:13px 14px}
+  .deal.ended{border-color:var(--line); opacity:.55}
+  .deal .avatar{width:42px; height:42px}
+  .deal .mid{flex:1; min-width:0}
+  .deal .d-name{font-size:14.5px; font-weight:800}
+  .deal .d-sub{display:flex; align-items:center; gap:7px; margin-top:5px; font-size:11.5px; color:var(--sub)}
+  .badge{font-size:11px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .b-wait{border:1.5px solid var(--ink); color:var(--ink)}
+  .b-live{background:var(--ink); color:#fff}
+  .b-end{background:var(--muted); color:var(--sub)}
+  .deal .acts{display:flex; gap:7px; flex:none}
+  .deal .acts button{border:1.5px solid var(--ink); border-radius:11px; background:#fff; color:var(--ink); font:inherit; font-size:12px; font-weight:800; padding:8px 11px; cursor:pointer}
+  .deal .acts .down{background:var(--ink); color:#fff}
+
+  .none{margin:0; padding:26px 16px; border:2px dashed var(--line2); border-radius:16px; text-align:center; font-size:14px; color:var(--sub)}
+  .logout{display:block; width:max-content; margin:22px auto 0; padding:8px; font-size:13px; color:var(--sub)}
+  .ai .wait{margin:18px 0 4px; font-size:19px; line-height:1.45; word-break:keep-all}
+  .ai .wait small{display:block; margin-top:4px; font-size:13px; color:#ffffffb3}
+  .ai .big b:last-child{font-size:18px; letter-spacing:0}
+  .ai .reasons{padding:0}
+  .ai .reasons li{align-items:center; word-break:keep-all}
+  [hidden]{display:none !important}
+
+  /* 수정·내리기 창 */
+  dialog{width:min(330px,calc(100vw - 40px)); padding:26px 20px 20px; border:2px solid var(--ink); border-radius:24px; box-shadow:0 5px 0 var(--ink); background:#fff; color:var(--ink); text-align:center}
+  dialog::backdrop{background:#34303a61}
+  dialog h3{margin:0; font-size:20px}
+  dialog p{margin:6px 0 18px; font-size:13.5px; color:var(--sub); word-break:keep-all}
+  dialog .times{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; text-align:left}
+  dialog label{font-size:12.5px; color:var(--sub)}
+  dialog input{width:100%; height:48px; margin-top:5px; padding:0 12px; border:1.5px solid var(--ink); border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-size:16px}
+  dialog .now{width:100%; min-height:44px; margin-bottom:14px; border:0; border-radius:13px; background:var(--muted); color:var(--ink); font:inherit; font-size:14px; cursor:pointer}
+  dialog .err{margin:0 0 12px; color:var(--ink); font-size:13px; font-weight:800}
+  dialog .acts2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  dialog .acts2 button{min-height:48px; border:2px solid var(--ink); border-radius:15px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:800; cursor:pointer}
+  dialog .acts2 button:last-child{background:var(--ink); color:#fff}
+
+  /* 하단 버튼 */
+  .cta-bar{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); pointer-events:none}
+  @media(min-width:460px){ .cta-bar{position:absolute} }
+  .cta{pointer-events:auto; width:100%; max-width:394px; min-height:58px; border:0; border-radius:18px; background:var(--ink); color:#fff; font:inherit; font-size:17px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px}
+  .cta svg{width:19px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <button class="back" id="back" aria-label="지도로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>가게 정보</h1>
+    <span class="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l2-5 3 3h6l3-3 2 5v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>내 가게</span>
+  </div>
+
+  <div class="wrap">
+    <!-- 가게 헤더 -->
+    <div class="store-head">
+      <div class="avatar"><img src="img/store/cat_avatar.png" alt="" /><span class="face"><img alt="" /></span></div>
+      <div>
+        <div class="name" id="storeName">불러오는 중</div>
+        <div class="meta"><span class="chip" id="storeCat">내 가게</span><span class="dot">·</span><span id="hours"></span></div>
+      </div>
+    </div>
+
+    <!-- 미니 지도 (피그마 실제 에셋) -->
+    <div class="minimap">
+      <img src="img/store/minimap.png" alt="가게 위치 지도" />
+      <span class="face"><img id="mapIcon" alt="" /></span>
+      <span class="lbl" id="mapName"></span>
+    </div>
+
+    <!-- AI 추천 카드 -->
+    <div class="ai">
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 .5-4 3.5 1.5 5-4.5-3-4.5 3 1.5-5-4-3.5 5-.5z"/></svg>AI 추천</span>
+      <p class="wait" id="aiWait" role="status"></p>
+      <div id="aiResult" hidden>
+      <p class="q">오늘 언제 올릴까요?</p>
+      <div class="big">오늘 <b class="time" id="bestTime"></b> <b>추천합니다.</b></div>
+      <ul class="reasons">
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><span id="rSpending"></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></span><span id="rWeather"></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l6-4 6 4v10M9 20v-5h6v5M19 20V7l-4-2.5"/></svg></span><span id="rNearby"></span></li>
+      </ul>
+      </div>
+      <button class="go" id="toRecommend" hidden></button>
+    </div>
+
+    <!-- 시간대별 조회 수 -->
+    <section>
+      <div class="sec-h"><b>시간대별 조회 수</b><small>예시 기록</small></div>
+      <div class="chart">
+        <div class="bars" id="bars"></div>
+        <p class="cap" id="cap"></p>
+      </div>
+    </section>
+
+    <!-- 올린 할인 관리 -->
+    <section>
+      <div class="sec-h"><b>올린 할인</b></div>
+      <div class="deals" id="deals"></div>
+      <a class="logout" href="index.html#owner">로그아웃</a>
+    </section>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta" id="newDeal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진 한 장으로 할인 올리기</button>
+  </div>
+</div>
+
+  <dialog id="editBox" aria-labelledby="editTitle">
+    <form method="dialog" id="editForm">
+      <h3 id="editTitle">올라갈 시간 바꾸기</h3>
+      <p id="editItem"></p>
+      <div class="times">
+        <label>올라갈 시각<input type="time" id="editStart" required /></label>
+        <label>마감 시각<input type="time" id="editEnd" required /></label>
+      </div>
+      <button type="button" class="now" id="editNow">지금 바로 올리기</button>
+      <p class="err" id="editErr" role="alert" hidden></p>
+      <div class="acts2"><button type="button" data-close>취소</button><button type="submit">수정 완료</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="downBox" aria-labelledby="downTitle">
+    <h3 id="downTitle">이 할인을 내릴까요?</h3>
+    <p id="downItem"></p>
+    <p class="err" id="downErr" role="alert" hidden></p>
+    <div class="acts2"><button type="button" data-close>취소</button><button type="button" id="downOk">내리기</button></div>
+  </dialog>
+
+<script>
+  // 주소 예: store_owner.html?store=s01 (시연용: &at=2026-12-23T15:00 &weather=rain)
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search), storeId = q.get("store") || "s01", at = q.get("at") || "";
+  const api = `/api/owner/${encodeURIComponent(storeId)}`, atQuery = at ? "?at=" + encodeURIComponent(at) : "";
+  const STATUS = { reserved: ["예약됨", "b-wait"], live: ["진행 중", "b-live"], ended: ["마감", "b-end"] };
+  const ICON = { 빵집: "bread", 과일가게: "apple", 정육점: "meat", 마트: "cart", 카페: "cup", 옷가게: "shirt", 타로가게: "tarot", 소품가게: "gift", 레스토랑: "pan", 중국집: "bowl", 분식집: "pot" };
+  let nowTime = "", picked = null;
+
+  // 다른 화면으로 갈 때 가게와 시연용 시각·날씨를 그대로 넘김
+  function link(page, more) {
+    const p = new URLSearchParams({ store: storeId });
+    ["at", "weather", "day"].forEach((k) => q.get(k) && p.set(k, q.get(k)));
+    Object.entries(more || {}).forEach(([k, v]) => p.set(k, v));
+    return page + "?" + p;
+  }
+  // 글은 모두 textContent로 넣음 (상품 이름이나 AI 글이 HTML로 읽히지 않게)
+  function add(parent, tag, cls, text) {
+    const e = parent.appendChild(document.createElement(tag));
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  async function call(url, options) {
+    const res = await fetch(url, options), data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "잠시 뒤 다시 해 주세요");
+    return data;
+  }
+  const message = (e) => (e instanceof TypeError ? "서버에 연결할 수 없어요" : e.message);
+
+  /* ---------- 가게 정보, 조회 수, 올린 할인 ---------- */
+  async function load() {
+    const r = await call(api + atQuery), s = r.store, h = s.hours;
+    nowTime = r.now.slice(11, 16);
+    $("storeName").textContent = $("mapName").textContent = s.name;
+    $("storeCat").textContent = s.category;
+    $("mapIcon").src = document.querySelector(".avatar .face img").src = `img/ui/icon_${ICON[s.category] || "gift"}.png`;
+    $("hours").textContent = `영업 ${h.open} ~ ${h.close}` + (h.closed_days.length ? ` · ${h.closed_days.join(", ")} 휴무` : "");
+    drawViews(r.views);
+    drawDeals(r.deals);
+  }
+  // 10~21시 조회 수 (예시 기록)
+  function drawViews(views) {
+    const data = views.filter((v) => v.hour >= 10 && v.hour <= 21), top = data.reduce((m, v) => (v.views > m.views ? v : m));
+    $("bars").innerHTML = data.map((v) =>
+      `<div class="col ${v === top ? "on" : ""}"><span class="n">${v.views}</span><span class="bar" style="height:${top.views ? Math.round(v.views / top.views * 100) : 0}%"></span><span class="h">${v.hour}</span></div>`
+    ).join("");
+    $("cap").textContent = `어제 우리 가게 글을 본 횟수 · ${top.hour}시가 가장 많았어요`;
+  }
+  function drawDeals(deals) {
+    $("deals").replaceChildren();
+    if (!deals.length) add($("deals"), "p", "none", "아직 올린 할인이 없어요");
+    deals.forEach((d) => {
+      const row = add($("deals"), "div", "deal" + (d.status === "ended" ? " ended" : ""));
+      row.append(document.querySelector(".store-head .avatar").cloneNode(true));
+      const mid = add(row, "div", "mid"), [word, cls] = STATUS[d.status];
+      add(mid, "div", "d-name", d.item);
+      const line = add(mid, "div", "d-sub");
+      add(line, "span", "badge " + cls, word);
+      add(line, "span", "", d.status === "reserved" ? `${d.start} 공개` : d.status === "live" ? `${d.end}까지` : `${d.end} 마감`);
+      if (d.status === "ended") return;
+      const acts = add(row, "div", "acts"), edit = add(acts, "button", "", "수정"), down = add(acts, "button", "down", "내리기");
+      edit.setAttribute("aria-label", `${d.item} 시간 수정`); down.setAttribute("aria-label", `${d.item} 내리기`);
+      edit.onclick = () => openEdit(d); down.onclick = () => openDown(d);
+    });
+  }
+
+  /* ---------- AI 추천: 한 번 받은 답을 추천 화면(recommend.html)과 같이 씀 ---------- */
+  function aiSay(text, small, button, href) {
+    $("aiResult").hidden = true; $("aiWait").hidden = false;
+    $("aiWait").textContent = text;
+    if (small) add($("aiWait"), "small", "", small);
+    $("toRecommend").hidden = !button;
+    if (button) { $("toRecommend").textContent = button; $("toRecommend").onclick = () => { location.href = href; }; }
+  }
+  async function recommend() {
+    const p = new URLSearchParams({ store: storeId });
+    ["day", "weather", "at"].forEach((k) => q.get(k) && p.set(k, q.get(k)));
+    const key = p.toString();
+    aiSay("언제 올리면 좋을지 골목을 둘러보고 있어요", "카드 소비, 날씨, 옆 가게 할인을 확인해요");
+    try {
+      let r = null;
+      try { const s = JSON.parse(sessionStorage.getItem("recommend")); if (s.key === key && Date.now() - s.saved < 10 * 60 * 1000) r = s.r; } catch {}
+      if (!r) {
+        r = await call("/api/recommend?" + key);
+        if (r.best_time) try { sessionStorage.setItem("recommend", JSON.stringify({ key, saved: Date.now(), r })); } catch {}
+      }
+      if (!r.best_time) return aiSay(r.message, "시간은 직접 정해서 올릴 수 있어요", "직접 시간 정해서 올리기", link("owner.html"));
+      $("bestTime").textContent = r.best_time;
+      $("rSpending").textContent = r.reason.spending; $("rWeather").textContent = r.reason.weather; $("rNearby").textContent = r.reason.nearby;
+      $("aiWait").hidden = true; $("aiResult").hidden = false;
+      $("toRecommend").hidden = false; $("toRecommend").textContent = "추천 이유 보고 올리기";
+      $("toRecommend").onclick = () => { location.href = link("recommend.html"); };
+      $("newDeal").onclick = () => { location.href = link("owner.html", { start: r.best_time, end: r.end_time }); };
+    } catch (e) {
+      aiSay("추천을 받지 못했어요", message(e), "직접 시간 정해서 올리기", link("owner.html"));
+    }
+  }
+
+  /* ---------- 수정·내리기 ---------- */
+  const showErr = (id, text) => { $(id).textContent = text; $(id).hidden = !text; };
+  document.querySelectorAll("[data-close]").forEach((b) => { b.onclick = () => b.closest("dialog").close(); });
+  function openEdit(d) {
+    picked = d; showErr("editErr", "");
+    $("editItem").textContent = d.item;
+    $("editStart").value = d.start; $("editEnd").value = d.end;
+    $("editNow").hidden = d.status === "live";
+    $("editBox").showModal();
+  }
+  $("editNow").onclick = () => { $("editStart").value = nowTime; $("editForm").requestSubmit(); };
+  $("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await call(`${api}/deals/${picked.id}${atQuery}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ start: $("editStart").value, end: $("editEnd").value }),
+      });
+      await load(); $("editBox").close();
+    } catch (err) { showErr("editErr", message(err)); }
+  };
+  function openDown(d) {
+    picked = d; showErr("downErr", "");
+    $("downItem").textContent = `${d.item} 할인이 손님 화면에서 바로 사라져요.`;
+    $("downBox").showModal();
+  }
+  $("downOk").onclick = async () => {
+    try {
+      await call(`${api}/deals/${picked.id}`, { method: "DELETE" });
+      await load(); $("downBox").close();
+    } catch (err) { showErr("downErr", message(err)); }
+  };
+
+  $("back").onclick = () => {
+    const p = new URLSearchParams({ owner: storeId });
+    ["at", "weather", "day"].forEach((k) => q.get(k) && p.set(k, q.get(k)));
+    location.href = "customer.html?" + p;
+  };
+  $("newDeal").onclick = () => { location.href = link("owner.html"); };
+  load().then(recommend).catch((e) => { $("storeName").textContent = "가게 정보를 불러오지 못했어요"; aiSay("추천을 받지 못했어요", message(e)); });
+</script>
+</body>
+</html>

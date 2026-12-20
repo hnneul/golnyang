@@ -144,15 +144,16 @@ $("publish").onclick=async()=>{
   if(!copy.trim()){$("copyError").textContent="홍보 문구를 입력해 주세요.";$("copyError").hidden=false;return;}
   publishing=true;$("publish").disabled=true;
   try{
-    const data=await (await fetch("owner-demo.json")).json();
-    let all=data.deals;try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))all=local;}catch{}
+    const all=demo?(await loadBoard()).deals:[];
     const day=chosenDay();
     for(const item of items.slice(publishedCount)){
       const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,day,copy};
-      const d=demo?{...payload,id:"local-"+Date.now()+"-"+all.length,start:day+"T"+start,end:day+"T"+end,publish_at:day+"T"+start}:await api("/api/deals",payload);
-      all.push(d);
-      if(demo)sessionStorage.setItem("owner-local-deals",JSON.stringify(all));
-      else try{sessionStorage.setItem("owner-local-deals",JSON.stringify(all));}catch{}
+      if(!demo) await api("/api/deals",payload);
+      else {
+        const d={...payload,id:"local-"+Date.now()+"-"+all.length,start:day+"T"+start,end:day+"T"+end,publish_at:day+"T"+start};
+        all.push(d);
+        sessionStorage.setItem("owner-local-deals",JSON.stringify(all));
+      }
       publishedCount++;
     }
     showReservation(start,end);
@@ -164,7 +165,7 @@ $("publish").onclick=async()=>{
 };
 (async()=>{
   try{
-    const r=await fetch("owner-demo.json");if(!r.ok)throw new Error();stores=(await r.json()).stores;
+    stores=(await loadBoard()).stores;
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     stores.forEach(s=>{const o=node("option","",s.name);o.value=s.id;$("storeSelect").append(o);});
     $("storeSelect").value=selected;

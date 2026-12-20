@@ -173,7 +173,7 @@ def parse_time(at: str) -> datetime:
 def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: int = 1000, at: str = "",
                       origin_store: str = "", include_scheduled: bool = False) -> dict:
     """손님 위치에서 반경 안에 있는 가게의, 지금 진행 중인 할인을 가까운 순으로 돌려준다.
-    할인은 start~end 기간 안이어야 하고, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
+    할인은 start~end 기간 안이고 가게 영업시간 안이어야 하며, hours("15:00-18:00")가 있으면 매일 그 시간에만 보인다.
     place는 손님 위치 이름(아라동 중앙로 사거리, 아라동주민센터). at은 YYYY-MM-DDTHH:MM, 비우면 지금.
     far_count는 반경 밖이라 뺀 할인 수다. origin_store를 주면 그 가게를 기준으로 검색하고
     자기 가게는 뺀다. include_scheduled는 해당 날짜의 예약 할인도 포함한다."""
@@ -205,6 +205,16 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
         s = stores.get(d["store_id"])
         if s is None:
             continue
+        hours = s.get("hours")
+        if isinstance(hours, dict):
+            hm = now.strftime("%H:%M")
+            if "월화수목금토일"[now.weekday()] in hours.get("closed_days", []):
+                continue  # 그날 쉬는 가게 (휴무일)
+            if not include_scheduled and not hours["open"] <= hm <= hours["close"]:
+                continue  # 가게 문 닫은 시간
+            br = hours.get("break")
+            if not include_scheduled and br and br["start"] <= hm < br["end"]:
+                continue  # 브레이크 타임
         dist = round(distance_m(here, (s["lat"], s["lng"])))
         if dist > radius_m:
             far += 1
@@ -213,6 +223,7 @@ def find_nearby_deals(place: str = "아라동 중앙로 사거리", radius_m: in
             **d, "discount": round((1 - d["sale_price"] / d["price"]) * 100),
             "store": s["name"], "category": s["category"], "distance_m": dist,
             "address": s["address"], "thumb": s.get("thumb"), "map": s.get("map"),
+            "store_close": s["hours"]["close"] if isinstance(s.get("hours"), dict) else None,
         })
     near.sort(key=lambda x: x["distance_m"])
     return {"place": place, "radius_m": radius_m, "at": now.isoformat(timespec="minutes"),
@@ -306,8 +317,11 @@ def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str)
         raise ToolError("날짜와 시각을 확인해 주세요.")
     if not a < b or not p < b:
         raise ToolError("공개 시각과 시작 시각은 마감보다 빨라야 해요.")
+    daily_hours = "hours" in deal
     deal.update(start=a.isoformat(timespec="minutes"), end=b.isoformat(timespec="minutes"),
-                publish_at=p.isoformat(timespec="minutes"), hours=f"{a:%H:%M}-{b:%H:%M}")
+                publish_at=p.isoformat(timespec="minutes"))
+    if daily_hours:
+        deal["hours"] = f"{a:%H:%M}-{b:%H:%M}"
     DEALS_FILE.write_text("[\n" + ",\n".join("  " + json.dumps(d, ensure_ascii=False) for d in deals) + "\n]\n",
                           encoding="utf-8")
     return deal

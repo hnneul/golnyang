@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1324 822" preserveAspectRatio="none"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>
-<g id="Food-background" fill="none" stroke="#625a55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".17" filter="url(#soft)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1324 822" preserveAspectRatio="none"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1"/></filter></defs>
+<g id="Food-background" fill="none" stroke="#625a55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".09" filter="url(#soft)">
 <g id="food-0" transform="translate(63 56) rotate(-20) scale(3.35) translate(-24 -22)"><path d="M3 20C3 9 13 4 25 4s22 7 22 18c0 7-7 11-22 11S3 29 3 20Z"/><path d="M14 10q-4 6-3 12m14-15q-5 7-4 16m15-13q-5 6-5 13"/></g>
 <g id="food-1" transform="translate(246 128) rotate(15) scale(2.65) translate(-24 -22)"><path d="M18 12c-7-6-15-2-15 8 0 9 5 16 11 16l4-2 4 2c7 0 12-8 12-16 0-9-8-14-16-8Z"/><path d="M18 12q-1-6 3-10m-2 6q4-7 11-5-2 7-11 5Z"/></g>
 <g id="food-2" transform="translate(421 -7) rotate(15) scale(2.75) translate(-24 -22)"><path d="M4 19q15-16 32 0l9-8v17l-9-7Q19 37 4 19Z"/><path d="M15 11q6 8 0 16m6-10 5 3-5 3"/><circle cx="10" cy="19" r="1.5"/></g>

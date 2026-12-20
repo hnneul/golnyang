@@ -23,7 +23,7 @@ if (document.getElementById("profileName")) {
   const dealsQuery = new URLSearchParams(backQuery);
   dealsQuery.set("section", "deals");
   document.getElementById("myDealsLink").href = "owner-map.html?" + dealsQuery + "#home";
-  fetch("owner-demo.json").then(response => response.json()).then(data => {
+  loadBoard().then(data => {
     const store = data.stores.find(item => item.id === query.get("store")) || data.stores[0];
     const set = (id, value) => { document.getElementById(id).textContent = value; };
     set("profileName", store.name);
@@ -42,11 +42,7 @@ if (document.getElementById("profileName")) {
   });
 }
 
-const infoDialog = document.getElementById("serviceInfoDialog");
-if (infoDialog) {
-  document.querySelectorAll("[data-info]").forEach(button => button.addEventListener("click", () => {
-    document.getElementById("serviceInfoHeading").textContent = button.dataset.info;
-    infoDialog.showModal();
-  }));
-  document.getElementById("serviceInfoClose").addEventListener("click", () => infoDialog.close());
-}
+document.querySelectorAll("[data-terms]").forEach(button => button.addEventListener("click", () => {
+  const ids = button.dataset.terms.split(" ");
+  openTerms(ids, ids[0]);
+}));

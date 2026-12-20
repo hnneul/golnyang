@@ -25,7 +25,7 @@ const minutes = s => Number(s.slice(0,2))*60 + Number(s.slice(3,5));
 const hhmm = n => String(Math.floor(n/60)).padStart(2,"0") + ":" + String(n%60).padStart(2,"0");
 const won = n => Number(n).toLocaleString("ko-KR") + "원";
 const categoryIcon = s => ({빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"}[s.category] || "cat");
-let stores = [], deals = [], selected = params.get("store") || "s01", result = null, requestId = 0;
+let stores = [], deals = [], views = null, selected = params.get("store") || "s01", result = null, requestId = 0;
 let sort = "near", mapView = {scale:2.6,x:0,y:0}, mapCenter = {lat:33.47445,lng:126.5456578};
 let dialogAction = null, currentView = "map";
 const toast = message => {
@@ -48,6 +48,7 @@ function dealStatus(d) {
   if ((d.start || "").slice(0,10) > today || (publish && publish > today+"T"+time) || time < a) return "reserved";
   return "live";
 }
+const shown = d => d.live ?? dealStatus(d)==="live"; // 지금 손님에게 보이는지 (서버 값이 있으면 그대로)
 function nearby(today=isoDay(dateNow())) {
   const s = store();
   return deals.filter(d => d.store_id !== s.id && dealDay(d) <= today && (d.end || "").slice(0,10) >= today)
@@ -92,16 +93,10 @@ function drawMap() {
 }
 function renderMap() {
   if (!stores.length) return;
-  const live = deals.filter(d=>dealStatus(d)==="live" && stores.some(s=>s.id===d.store_id))
-    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
-    .filter(d=>distance(mapCenter,d.shop)<=1000);
-  live.sort((a,b)=>sort==="near"?distance(mapCenter,a.shop)-distance(mapCenter,b.shop):dealHours(a)[1].localeCompare(dealHours(b)[1]));
-  $("dealCount").textContent=live.length;
-
   drawMap();
   const pins = $("mapPins"); pins.replaceChildren();
   stores.forEach(s => {
-    const ds = deals.filter(d=>d.store_id===s.id && dealStatus(d)==="live");
+    const ds = deals.filter(d=>d.store_id===s.id && shown(d));
     if (!ds.length && s.id !== selected) return;
     const p = mapPoint(s), b = el("button","map-pin"+(s.id===selected?" is-owner":""));
     b.style.left = p.x/2200*100+"%"; b.style.top = p.y/2200*100+"%";
@@ -124,6 +119,11 @@ function renderMap() {
     b.onclick=()=>{ if(s.id===selected) showView("home"); else if(ds[0]) openCustomerStore(ds[0]); };
     pins.append(b);
   });
+  const live = deals.filter(d=>shown(d) && stores.some(s=>s.id===d.store_id))
+    .map(d=>({...d,shop:stores.find(s=>s.id===d.store_id)}))
+    .filter(d=>distance(mapCenter,d.shop)<=1000);
+  live.sort((a,b)=>sort==="near"?distance(mapCenter,a.shop)-distance(mapCenter,b.shop):dealHours(a)[1].localeCompare(dealHours(b)[1]));
+  $("dealCount").textContent=live.length;
   $("mapDeals").replaceChildren();
   if (!live.length) $("mapDeals").append(el("p","empty","지금 근처에 진행 중인 할인이 없어요"));
   live.forEach(d=>{
@@ -173,6 +173,7 @@ function renderHome() {
   renderViews(); renderOwnDeals();
 }
 function exampleViews() {
+  if (views) return views;
   const base=[22,27,43,38,25,24,41,64,60,45,30,19];
   const factor=store().id==="s01"?1:0.65+(Number(store().id.slice(1))%5)*.09;
   return base.map((v,i)=>({hour:i+10,views:Math.round(v*factor)}));
@@ -288,7 +289,7 @@ function renderDetail() {
   $("detailStore").textContent=store().name;$("detailTime").textContent=dayLabel()+" "+r.best_time;
   $("detailRange").textContent=end+"까지 보여요";$("detailSay").textContent=r.reason.nearby;
   $("detailSpending").textContent=r.reason.spending;$("detailWeather").textContent=r.reason.weather;$("detailNearby").textContent=r.reason.nearby;
-  const v=exampleViews().sort((x,y)=>y.views-x.views)[0];
+  const v=[...exampleViews()].sort((x,y)=>y.views-x.views)[0];
   $("detailViews").textContent="어제 "+v.hour+"시에 가장 많이 봤어요 · 추천에는 안 써요";
   const near=nearby(selectedDay()).sort((x,y)=>Math.abs(minutes(dealHours(x)[0])-a)-Math.abs(minutes(dealHours(y)[0])-a));
   const related=near.find(d=>minutes(dealHours(d)[0])<z && minutes(dealHours(d)[1])>a);
@@ -332,31 +333,30 @@ function openAction(title,description,fields,callback,submit="확인") {
 function saveLocal() {
   try {sessionStorage.setItem("owner-local-deals",JSON.stringify(deals));}catch{}
 }
+const dealUrl = d => "/api/owner/"+d.store_id+"/deals/"+d.id;
 async function editDeal(d) {
   try {
     const {openDealEditor}=await import("./deal-management.js?v=2");
     openDealEditor(d,{store:store(),now:dateNow(),recommendedTime:result?.best_time || "17:00",onSave:async changed=>{
-      let saved;
-      try {
-        if(d.id.startsWith("local-")) {
-          saved=await api("/api/deals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-            store_id:d.store_id,item:d.item,price:d.price,sale_price:d.sale_price,copy:d.copy||"",
-            day:changed.publish_at.slice(0,10),hours:{start:changed.start.slice(11,16),end:changed.end.slice(11,16)},
-            publish_at:changed.publish_at.slice(11,16)})});
-        } else {
-          saved=await api("/api/deals/"+encodeURIComponent(d.id),{method:"PATCH",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
-        }
-      } catch(err) {throw new Error("서버에 저장하지 못했어요. 서버 연결을 확인해 주세요. "+(err.message==="Failed to fetch"?"":err.message));}
-      Object.assign(d,saved);saveLocal();renderOwnDeals();toast("할인 시간을 서버에 저장했어요");
+      if(demo) {Object.assign(d,changed);saveLocal();}
+      else {
+        await api("/api/deals/"+encodeURIComponent(d.id),{method:"PATCH",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({store_id:d.store_id,start:changed.start,end:changed.end,publish_at:changed.publish_at})});
+        ({stores,deals}=await loadBoard());
+      }
+      renderOwnDeals();toast(demo?"할인 시간을 수정했어요":"할인 시간을 서버에 저장했어요");
     }});
   } catch {toast("할인 수정 화면을 열지 못했어요");}
 }
 async function downDeal(d) {
   try {
-    const {confirmRemoval}=await import("./deal-management.js?v=2");
-    confirmRemoval(()=>{
-      deals=deals.filter(x=>x.id!==d.id);saveLocal();renderOwnDeals();toast("할인을 내렸어요");
+    const {confirmRemoval}=await import("./deal-management.js");
+    confirmRemoval(async()=>{
+      try {
+        if(!demo)await api(dealUrl(d),{method:"DELETE"});
+        deals=deals.filter(x=>x.id!==d.id);if(demo)saveLocal();
+        renderOwnDeals();toast("할인을 내렸어요");
+      } catch(e) {toast(e.message);}
     });
   } catch {toast("내리기 화면을 열지 못했어요");}
 }
@@ -379,8 +379,9 @@ $("newDeal").onclick=openPromo;$("makePromo").onclick=openPromo;
 window.addEventListener("popstate",()=>{const name=location.hash.slice(1);showView(name==="home"||name==="detail"&&result?name:"map",false);});
 (async()=>{
   try{
-    const data=await api("owner-demo.json");stores=data.stores;deals=await loadDeals(data.deals);
+    ({stores,deals}=await loadBoard());
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
+    if(!demo)views=(await api("/api/owner/"+selected+"?at="+encodeURIComponent(params.get("at")||""))).views.filter(v=>v.hour>=10 && v.hour<=21);
     const focused=stores.find(s=>s.id===params.get("focus"));if(focused)mapCenter={lat:focused.lat,lng:focused.lng};
     installMap();
     const initial=location.hash.slice(1);
