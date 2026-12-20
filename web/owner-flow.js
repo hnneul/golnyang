@@ -346,7 +346,17 @@ window.addEventListener("popstate",()=>{const name=location.hash.slice(1);showVi
 (async()=>{
   try{
     const data=await api("owner-demo.json");stores=data.stores;deals=data.deals;
-    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))deals=local;}catch{}
+    try {
+      const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));
+      const today=isoDay(dateNow());
+      const hasCurrentDemoData=Array.isArray(local) && local.some(d =>
+        d && stores.some(s=>s.id===d.store_id) &&
+        typeof d.start==="string" && typeof d.end==="string" &&
+        d.start.slice(0,10)<=today && d.end.slice(0,10)>=today &&
+        dealHours(d).every(Boolean)
+      );
+      if(Array.isArray(local) && (!demo || hasCurrentDemoData)) deals=local;
+    }catch{}
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     const focused=stores.find(s=>s.id===params.get("focus"));if(focused)mapCenter={lat:focused.lat,lng:focused.lng};
     installMap();
