@@ -5,7 +5,8 @@ const place = {name:"아라동 사거리", lat:33.47445, lng:126.5456578};
 query.delete("place"); // 이전 위치 선택 주소도 아라동 사거리로 고정
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
-let pan = {x:0,y:0}, zoom = DealMap.zoom;
+const startView = ()=>({scale:DealMap.zoom,x:0,y:0});
+let view = startView();
 let selectedDeal = null; // 핀에서 고른 할인. 없으면 가장 가까운 가게를 강조
 function now() {
   const date = new Date(query.get("at") || (query.get("demo")==="1" ? "2026-12-23T15:00:00" : Date.now()));
@@ -29,17 +30,21 @@ function point(p) {
   return {x:1100+(p.lng-126.5456578)*Math.cos(33.47445*Math.PI/180)*111320,
     y:1100-(p.lat-33.47445)*110574};
 }
-function drawMap(rows=[]) {
+function placeMap() {
   const area=$("map"), width=area.clientWidth;
   if(!width)return;
-  const scale=width*zoom/2200, p=point(place);
+  Object.assign(view,DealMap.clamp(area,view.scale,view));
+  const scale=width*view.scale/2200, p=point(place);
   const world=$("mapWorld");
-  world.style.width=width*zoom+"px";
-  world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(DealMap.centerY(area)-p.y*scale+pan.y)+"px)";
+  world.style.width=width*view.scale+"px";
+  world.style.transform="translate("+(width/2-p.x*scale+view.x)+"px,"+(DealMap.centerY(area)-p.y*scale+view.y)+"px)";
   const circle=$("mapRadius"), me=$("currentMarker");
   circle.style.left=me.style.left=p.x*scale+"px";
   circle.style.top=me.style.top=p.y*scale+"px";
   circle.style.width=2000*radius*scale+"px";
+}
+function drawMap(rows=[]) {
+  placeMap();
   const markers=$("mapMarkers");markers.replaceChildren();
   if(!rows.length)return;
   const shops=new Map();
@@ -48,7 +53,7 @@ function drawMap(rows=[]) {
   shops.forEach((list,shop)=>{
     const selected=shop===chosen.shop, deal=selected?chosen.deal:DealMap.best(list);
     const pos=point(shop), b=DealMap.pin({shop,deal,selected});
-    b.style.left=pos.x*scale+"px";b.style.top=pos.y*scale+"px";
+    b.style.left=pos.x/22+"%";b.style.top=pos.y/22+"%"; // 지도 한 변이 2200m
     b.onclick=()=>{
       if(selected){openStore(shop,deal);return;}
       selectedDeal=deal.id;render();DealMap.reveal(deal.id);
@@ -87,7 +92,7 @@ function showState(state) {
   $("stateAction").querySelector("span").textContent=error?"다시 불러오기":radius<5?"반경 넓혀 보기":"다시 불러오기";
   $("stateAction").onclick=()=>{
     if(error || radius>=5){forcedState=null;load();}
-    else if(radius<5){radius++;pan={x:0,y:0};zoom=DealMap.zoom;render();}
+    else if(radius<5){radius++;view=startView();render();}
   };
   drawMap();
 }
@@ -125,29 +130,9 @@ async function load() {
   loading=false;
   render();
 }
-$("centerMap").onclick=()=>{pan={x:0,y:0};zoom=DealMap.zoom;drawMap(forcedState||$("listPanel").hidden?[]:currentRows());};
+$("centerMap").onclick=()=>{view=startView();placeMap();};
 $("nearSort").onclick=()=>{sort="near";render();};
 $("endSort").onclick=()=>{sort="end";render();};
-let drag=null;
-$("map").addEventListener("pointerdown",e=>{
-  if(e.target.closest("button"))return;
-  drag={x:e.clientX-pan.x,y:e.clientY-pan.y};
-  $("map").setPointerCapture(e.pointerId);$("map").classList.add("dragging");
-});
-$("map").addEventListener("pointermove",e=>{
-  if(!drag)return;
-  pan={x:e.clientX-drag.x,y:e.clientY-drag.y};
-  drawMap(forcedState||$("listPanel").hidden?[]:currentRows());
-});
-function endDrag(){drag=null;$("map").classList.remove("dragging");}
-$("map").addEventListener("pointerup",endDrag);
-$("map").addEventListener("pointercancel",endDrag);
-$("map").addEventListener("wheel",e=>{
-  e.preventDefault();
-  if(drag)return;
-  const next=Math.max(DealMap.zoom,Math.min(5,zoom*(e.deltaY<0?1.15:1/1.15)));
-  pan={x:pan.x*next/zoom,y:pan.y*next/zoom};zoom=next; // 보고 있던 곳을 가운데에 둔 채 확대
-  drawMap(forcedState||$("listPanel").hidden?[]:currentRows());
-},{passive:false});
-window.addEventListener("resize",()=>drawMap(forcedState||$("listPanel").hidden?[]:currentRows()));
+DealMap.gestures($("map"),()=>view,placeMap);
+window.addEventListener("resize",placeMap);
 load();

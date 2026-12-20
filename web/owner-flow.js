@@ -96,6 +96,7 @@ function drawMap() {
     mapView.y = (p.y-point.y)*scale;
     focusedStoreId = null;
   }
+  Object.assign(mapView,DealMap.clamp(area,mapView.scale,mapView));
   layer.style.width = width*mapView.scale+"px";
   layer.style.transform = "translate("+(width/2-p.x*scale+mapView.x)+"px,"+(DealMap.centerY(area)-p.y*scale+mapView.y)+"px)";
   layer.style.setProperty("--pin-scale",1/mapView.scale);
@@ -140,21 +141,7 @@ function renderMap() {
   });
 }
 function installMap() {
-  let drag = null;
-  $("mapArea").addEventListener("pointerdown",e=>{
-    if(e.target.closest("button")) return;
-    drag={x:e.clientX-mapView.x,y:e.clientY-mapView.y}; $("mapArea").setPointerCapture(e.pointerId);
-    $("mapArea").classList.add("dragging");
-  });
-  $("mapArea").addEventListener("pointermove",e=>{
-    if (!drag) return;
-    const max=$("mapArea").clientWidth*mapView.scale/3;
-    mapView.x=Math.max(-max,Math.min(max,e.clientX-drag.x));
-    mapView.y=Math.max(-max,Math.min(max,e.clientY-drag.y)); drawMap();
-  });
-  const stop=()=>{drag=null;$("mapArea").classList.remove("dragging");};
-  $("mapArea").addEventListener("pointerup",stop); $("mapArea").addEventListener("pointercancel",stop);
-  $("mapArea").addEventListener("wheel",e=>{e.preventDefault();mapView.scale=Math.max(DealMap.zoom,Math.min(5,mapView.scale*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
+  DealMap.gestures($("mapArea"),()=>mapView,drawMap);
   $("centerMap").onclick=()=>{mapView={scale:DealMap.zoom,x:0,y:0};renderMap();};
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
