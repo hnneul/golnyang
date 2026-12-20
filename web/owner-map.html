@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>골냥이 · 사장님</title>
-  <script src="owner-flow.js?v=9" defer></script>
+  <script src="deal-source.js?v=1" defer></script>
+  <script src="owner-flow.js?v=10" defer></script>
   <link rel="stylesheet" href="owner-flow.css?v=9">
   <script src="owner-mypage.js" defer></script>
 </head>
@@ -69,8 +70,8 @@
         <svg class="map-decoration"><use href="#i-map"/></svg>
         <span class="ai-pill"><svg class="fill-icon"><use href="#i-paw"/></svg>AI 추천</span>
         <div id="aiReady" hidden>
-          <p class="ai-question">오늘 언제 올릴까요?</p>
-          <div class="ai-time">오늘 <strong id="bestTime"></strong> <small>추천합니다.</small></div>
+          <p class="ai-question">언제 올릴까요?</p>
+          <div class="ai-time"><span id="recommendDayLabel">오늘</span> <strong id="bestTime"></strong> <small>추천합니다.</small></div>
           <ul class="reasons">
             <li><span><svg class="icon"><use href="#i-card"/></svg></span><p id="homeSpending"></p></li>
             <li><span><svg class="icon"><use href="#i-sun"/></svg></span><p id="homeWeather"></p></li>

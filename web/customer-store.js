@@ -75,8 +75,8 @@ function show(d,s) {
     const r=await fetch("owner-demo.json");if(!r.ok)throw new Error();
     const data=await r.json(), s=data.stores.find(x=>x.id===q.get("store"));
     if(!s)throw new Error();
-    let deals=data.deals, localDeals=false;
-    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local)){deals=local;localDeals=true;}}catch{}
+    let deals=await loadDeals(data.deals), localDeals=false;
+    try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))localDeals=true;}catch{}
     const requested=deals.find(d=>d.id===q.get("deal") && d.store_id===s.id);
     const requestedEnded=!!requested && ended(requested);
     const current=deals.filter(d=>d.store_id===s.id && live(d));

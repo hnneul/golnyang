@@ -289,5 +289,29 @@ def register_deal(store: str, item: str, price: int, sale_price: int, start: str
     return deal
 
 
+def read_deals() -> list[dict]:
+    return json.loads(DEALS_FILE.read_text(encoding="utf-8")) if DEALS_FILE.exists() else []
+
+
+def update_deal(deal_id: str, store: str, start: str, end: str, publish_at: str) -> dict:
+    """기존 할인의 공개·마감 시각을 저장한다."""
+    s = find_store(store)
+    deals = read_deals()
+    deal = next((d for d in deals if d["id"] == deal_id and d["store_id"] == s["id"]), None)
+    if deal is None:
+        raise ToolError("수정할 할인을 찾지 못했어요.")
+    try:
+        a, b, p = map(datetime.fromisoformat, (start, end, publish_at))
+    except ValueError:
+        raise ToolError("날짜와 시각을 확인해 주세요.")
+    if not a < b or not p < b:
+        raise ToolError("공개 시각과 시작 시각은 마감보다 빨라야 해요.")
+    deal.update(start=a.isoformat(timespec="minutes"), end=b.isoformat(timespec="minutes"),
+                publish_at=p.isoformat(timespec="minutes"), hours=f"{a:%H:%M}-{b:%H:%M}")
+    DEALS_FILE.write_text("[\n" + ",\n".join("  " + json.dumps(d, ensure_ascii=False) for d in deals) + "\n]\n",
+                          encoding="utf-8")
+    return deal
+
+
 if __name__ == "__main__":
     mcp.run()  # stdio

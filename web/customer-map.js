@@ -114,8 +114,7 @@ async function load() {
     const response=await fetch("owner-demo.json",{cache:"no-store",signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error("load");
     const data=await response.json();
-    stores=data.stores;deals=data.deals;
-    try {const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))deals=local;}catch{}
+    stores=data.stores;deals=await loadDeals(data.deals);
     render();
   } catch {showState("error");}
   finally {loading=false;}

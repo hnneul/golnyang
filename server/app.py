@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from server import agent
 from server.recommend_times import publication_slots
-from server.mcp_server import STORES, find_store, get_spending_pattern, register_deal
+from server.mcp_server import STORES, find_store, get_spending_pattern, register_deal, read_deals, update_deal
 
 ROOT = Path(__file__).parent.parent
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY
@@ -199,6 +199,7 @@ class DealRequest(BaseModel):
     price: int
     sale_price: int
     hours: DealHours
+    day: str = ""
     publish_at: str = ""  # "17:30"이면 그때 손님 화면에 올라감(예약), 비우면 바로
     copy_text: str = Field("", alias="copy")  # 혜린 #70 형식은 "copy". BaseModel.copy와 이름이 겹쳐서 바꿔 받음
 
@@ -208,7 +209,27 @@ def post_deal(req: DealRequest):
     """사장님 화면의 '할인 올리기' (#12). 저장한 할인을 돌려준다."""
     try:
         return register_deal(req.store_id, req.item, req.price, req.sale_price, req.hours.start, req.hours.end,
-                             publish_at=req.publish_at, copy=req.copy_text)
+                             publish_at=req.publish_at, day=req.day, copy=req.copy_text)
+    except ToolError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/deals")
+def list_deals():
+    return {"deals": read_deals()}
+
+
+class DealUpdate(BaseModel):
+    store_id: str
+    start: str
+    end: str
+    publish_at: str
+
+
+@app.patch("/api/deals/{deal_id}")
+def patch_deal(deal_id: str, req: DealUpdate):
+    try:
+        return update_deal(deal_id, req.store_id, req.start, req.end, req.publish_at)
     except ToolError as e:
         raise HTTPException(400, str(e))
 

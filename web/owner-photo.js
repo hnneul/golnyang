@@ -11,6 +11,16 @@ function show(id,n) {
   document.querySelectorAll(".steps i").forEach((s,i)=>s.classList.toggle("done",i+1<n));
   window.scrollTo(0,0);
 }
+function chosenDay() {
+  const d=new Date(q.get("at") || (demo?"2026-12-23T15:00:00":Date.now()));
+  const today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  return q.get("day") || today;
+}
+function chosenDayLabel() {
+  const d=new Date(q.get("at") || (demo?"2026-12-23T15:00:00":Date.now()));
+  const today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  return chosenDay()===today?"오늘":chosenDay();
+}
 function home(afterPublish=false, deals=false) {
   const p=new URLSearchParams(q);p.set("store",selected);
   ["start","end","from","section"].forEach(k=>p.delete(k));
@@ -107,7 +117,7 @@ $("makeCopy").onclick=async()=>{
   }catch{copy="";$("copyError").textContent="홍보 문구를 받지 못했어요. 직접 작성해 주세요.";$("copyError").hidden=false;}
   $("copyCategory").textContent=s.category;$("copyStore").textContent=s.name;$("copyItem").textContent=items[0].name;
   $("copyPrice").textContent=money(items[0].sale_price);$("copyText").value=copy;
-  $("publishHint").textContent=start+"이 되면 근처 손님 화면에 보여요";$("publish").textContent="오늘 "+start+"에 예약하기";
+  $("publishHint").textContent=start+"이 되면 근처 손님 화면에 보여요";$("publish").textContent=chosenDayLabel()+" "+start+"에 예약하기";
   show("copyPage",3);$("makeCopy").disabled=false;
 };
 $("copyButton").onclick=async()=>{try{await navigator.clipboard.writeText($("copyText").value);$("copyButton").textContent="복사했어요";}catch{$("copyText").focus();$("copyText").select();}};
@@ -115,8 +125,8 @@ let publishing=false;
 function showReservation(start,end) {
   $("resultStore").textContent=store().name;
   $("resultItems").textContent=items.map(i=>i.name).join(", ");
-  $("resultStart").textContent="오늘 "+start;
-  $("resultEnd").textContent="오늘 "+end;
+  $("resultStart").textContent=chosenDayLabel()+" "+start;
+  $("resultEnd").textContent=chosenDayLabel()+" "+end;
   show("reservedPage",3);
 }
 $("viewReservations").onclick=()=>home(true,true);
@@ -136,9 +146,9 @@ $("publish").onclick=async()=>{
   try{
     const data=await (await fetch("owner-demo.json")).json();
     let all=data.deals;try{const local=JSON.parse(sessionStorage.getItem("owner-local-deals"));if(Array.isArray(local))all=local;}catch{}
-    const day=new Date(q.get("at")|| (demo?"2026-12-23T15:00:00":Date.now())).toISOString().slice(0,10);
+    const day=chosenDay();
     for(const item of items.slice(publishedCount)){
-      const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,copy};
+      const payload={store_id:selected,item:item.name,price:Number(item.original_price),sale_price:Number(item.sale_price),hours:{start,end},publish_at:start,day,copy};
       const d=demo?{...payload,id:"local-"+Date.now()+"-"+all.length,start:day+"T"+start,end:day+"T"+end,publish_at:day+"T"+start}:await api("/api/deals",payload);
       all.push(d);
       if(demo)sessionStorage.setItem("owner-local-deals",JSON.stringify(all));
