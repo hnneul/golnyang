@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>골냥이 · 내 근처 할인</title>
   <link rel="stylesheet" href="deal-map.css?v=1">
-  <link rel="stylesheet" href="customer-map.css?v=4">
+  <link rel="stylesheet" href="customer-map.css?v=5">
   <script src="demo-time.js?v=1"></script>
   <script src="board.js?v=1" defer></script>
   <script src="deal-map.js?v=1" defer></script>
-  <script src="customer-map.js?v=4" defer></script>
+  <script src="customer-map.js?v=5" defer></script>
 </head>
 <body>
 <main class="customer-app">
@@ -28,7 +28,11 @@
   </section>
   <section class="sheet results-sheet" aria-label="근처 할인 목록" aria-live="polite">
     <img class="handle" src="img/ui/handle.png" alt="">
-    <div id="statePanel" class="state-panel">
+    <div id="loadingPanel" class="loading-panel" role="status">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <p>근처 할인을 불러오고 있어요</p>
+    </div>
+    <div id="statePanel" class="state-panel" hidden>
       <img class="waiting-cat" src="img/ui/waiting-cat.png" alt="">
       <h1 id="stateTitle"></h1>
       <p id="stateMessage"></p>

@@ -81,6 +81,7 @@ function currentRows() {
       dealHours(a.deal)[1].localeCompare(dealHours(b.deal)[1]));
 }
 function showState(state) {
+  $("loadingPanel").hidden=true;
   $("statePanel").hidden=false;$("listPanel").hidden=true;
   const error=state==="error";
   $("stateTitle").textContent=error?"할인을 못 불러왔다냥":"근처에 오늘 할인이 없다냥";
@@ -96,6 +97,11 @@ function showState(state) {
 }
 function render() {
   $("locationName").textContent=places[placeIndex].name;
+  $("loadingPanel").hidden=!loading;
+  if(loading){
+    $("statePanel").hidden=true;$("listPanel").hidden=true;
+    drawMap();return;
+  }
   if(forcedState==="error" || forcedState==="empty"){showState(forcedState);return;}
   const rows=currentRows();
   if(!rows.length){showState("empty");return;}
@@ -114,11 +120,14 @@ function render() {
 async function load() {
   if(loading)return;
   loading=true;
+  render();
   try {
     ({stores,deals}=await loadBoard());
-    render();
-  } catch {showState("error");}
-  finally {loading=false;}
+  } catch {
+    loading=false;showState("error");return;
+  }
+  loading=false;
+  render();
 }
 $("locationButton").onclick=()=>{
   document.querySelectorAll("[data-place]").forEach(b=>b.classList.toggle("active",Number(b.dataset.place)===placeIndex));
