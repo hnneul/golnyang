@@ -26,12 +26,9 @@ const hhmm = n => String(Math.floor(n/60)).padStart(2,"0") + ":" + String(n%60).
 const won = n => Number(n).toLocaleString("ko-KR") + "원";
 const categoryIcon = s => ({빵집:"bread",과일가게:"apple",정육점:"meat",마트:"cart",카페:"cup",옷가게:"shirt",타로가게:"tarot",소품가게:"gift",레스토랑:"pan",중국집:"bowl",분식집:"pot"}[s.category] || "cat");
 let stores = [], deals = [], views = null, selected = params.get("store") || "s01", result = null, requestId = 0;
-const mapPlaces = [
-  {name:"아라동 사거리",lat:33.47445,lng:126.5456578},
-  {name:"아라동주민센터",lat:33.4762712,lng:126.5449451},
-];
-let placeIndex = params.get("place") === "1" ? 1 : 0;
-let sort = "near", mapView = {scale:2.6,x:0,y:0}, mapCenter = {...mapPlaces[placeIndex]};
+const mapCenter = {name:"아라동 사거리",lat:33.47445,lng:126.5456578};
+params.delete("place");
+let sort = "near", mapView = {scale:2.6,x:0,y:0};
 let focusedStoreId = params.get("focus");
 let picked = {store:focusedStoreId}; // 핀에서 고른 가게와 할인. 없으면 내 가게를 강조
 let dialogAction = null, currentView = "map";
@@ -62,7 +59,7 @@ function openCustomerStore(d) {
   q.set("owner",selected);q.set("store",d.store_id);q.set("deal",d.id);
   const shop=stores.find(s=>s.id===d.store_id);
   q.set("walk",Math.max(1,Math.round(distance(mapCenter,shop)/67)));
-  q.delete("focus");
+  q.delete("focus");q.delete("place");
   location.href="customer-store.html?"+q;
 }
 function ownDeals() { return deals.filter(d => d.store_id === store().id); }
@@ -155,21 +152,6 @@ function installMap() {
   $("myStore").onclick=()=>showView("home");
   $("sortNear").onclick=()=>{sort="near";$("sortNear").classList.add("selected");$("sortEnd").classList.remove("selected");renderMap();};
   $("sortEnd").onclick=()=>{sort="end";$("sortEnd").classList.add("selected");$("sortNear").classList.remove("selected");renderMap();};
-  const places=document.querySelectorAll("[data-place]");
-  $("placeButton").onclick=()=>{
-    places.forEach(b=>b.classList.toggle("active",Number(b.dataset.place)===placeIndex));
-    $("locationDialog").showModal();
-  };
-  places.forEach(b=>b.onclick=()=>{
-    placeIndex=Number(b.dataset.place);
-    mapCenter={...mapPlaces[placeIndex]};
-    $("placeButton").childNodes[1].textContent=mapPlaces[placeIndex].name+" ";
-    const q=new URLSearchParams(location.search);q.set("place",placeIndex);q.delete("focus");
-    history.replaceState(history.state,"",location.pathname+"?"+q+location.hash);
-    focusedStoreId=null;picked={};mapView={scale:2.6,x:0,y:0};
-    $("locationDialog").close();renderMap();
-  });
-  $("closeLocation").onclick=()=>$("locationDialog").close();
   window.addEventListener("resize",()=>{if(currentView==="map")drawMap();});
 }
 function renderHome() {
@@ -392,9 +374,6 @@ $("homeBack").onclick=()=>showView("map");
 $("detailBack").onclick=()=>showView("home");
 $("newDeal").onclick=openPromo;$("makePromo").onclick=openPromo;
 window.addEventListener("popstate",()=>{
-  placeIndex=new URLSearchParams(location.search).get("place")==="1"?1:0;
-  mapCenter={...mapPlaces[placeIndex]};
-  $("placeButton").childNodes[1].textContent=mapPlaces[placeIndex].name+" ";
   const name=location.hash.slice(1);showView(name==="home"||name==="detail"&&result?name:"map",false);
 });
 (async()=>{
@@ -402,7 +381,6 @@ window.addEventListener("popstate",()=>{
     ({stores,deals}=await loadBoard());
     if(!stores.some(s=>s.id===selected))selected=stores[0].id;
     if(!demo)views=(await api("/api/owner/"+selected+"?at="+encodeURIComponent(params.get("at")||""))).views.filter(v=>v.hour>=10 && v.hour<=21);
-    $("placeButton").childNodes[1].textContent=mapPlaces[placeIndex].name+" ";
     installMap();
     const initial=location.hash.slice(1);
     await showView(initial==="home" || initial==="detail"?"home":"map",false);

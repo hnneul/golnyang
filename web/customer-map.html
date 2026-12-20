@@ -9,13 +9,13 @@
   <script src="demo-time.js?v=1"></script>
   <script src="board.js?v=1" defer></script>
   <script src="deal-map.js?v=1" defer></script>
-  <script src="customer-map.js?v=5" defer></script>
+  <script src="customer-map.js?v=6" defer></script>
 </head>
 <body>
 <main class="customer-app">
   <header class="top">
     <a href="index.html" aria-label="골냥이 처음으로"><img class="logo" src="img/ui/logo.png" alt="골냥이"></a>
-    <button class="place" id="locationButton" aria-haspopup="dialog"><img src="img/ui/loc_pin.png" alt=""><span id="locationName">아라동 사거리</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+    <div class="place" aria-label="기준 위치: 아라동 사거리"><img src="img/ui/loc_pin.png" alt=""><span id="locationName">아라동 사거리</span></div>
   </header>
   <section class="map" id="map" aria-label="내 근처 할인 지도">
     <div class="map-layer" id="mapWorld">
@@ -46,12 +46,6 @@
     <div class="walking" aria-hidden="true"><img src="img/ui/walking_cat.png" alt=""><span>···</span></div>
   </section>
 </main>
-<dialog id="locationDialog" class="location-dialog" aria-labelledby="locationTitle">
-  <h2 id="locationTitle">어디 근처를 볼까요?</h2>
-  <p>고른 곳에서 1km 안의 할인을 보여 줘요.</p>
-  <button type="button" data-place="0">아라동 중앙로 사거리 <small>지금 위치</small></button>
-  <button type="button" data-place="1">아라동주민센터 <small>지금 위치</small></button>
-  <button type="button" id="closeLocation" class="close">닫기</button>
-</dialog>
+
 </body>
 </html>

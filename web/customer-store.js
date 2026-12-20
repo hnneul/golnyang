@@ -61,8 +61,8 @@ function add(parent,tag,cls,text) {
 function imageIcon(s) {
   const img=document.createElement("img");img.src="img/ui/icon_"+(icons[s.category]||"gift")+".png";img.alt="";return img;
 }
-// 손님이 고른 위치. 지도의 places와 같은 순서 (주소의 place 번호)
-const places=[{lat:33.47445,lng:126.5456578},{lat:33.4762712,lng:126.5449451}];
+// 손님 지도의 기준 위치는 아라동 사거리로 고정
+const customerPlace={lat:33.47445,lng:126.5456578};
 const distance=(a,b)=>Math.hypot((a.lat-b.lat)*110574,(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180));
 const walkMinutes=(a,b)=>Math.max(1,Math.round(distance(a,b)/67));
 function showStoreMap(store) {
@@ -174,7 +174,7 @@ function show(d,s) {
       box.tabIndex=0;box.setAttribute("role","button");box.onclick=()=>{
         const p=new URLSearchParams(q);p.set("deal",d.id);
         if(shop===s)p.set("same","1");
-        else {p.delete("same");p.set("store",shop.id);p.set("walk",walkMinutes(places[q.get("place")==="1"?1:0],shop));}
+        else {p.delete("same");p.set("store",shop.id);p.set("walk",walkMinutes(customerPlace,shop));}
         location.href="customer-store.html?"+p;
       };
       box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();box.click();}};

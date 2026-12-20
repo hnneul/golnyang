@@ -1,11 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const places = [
-  {name:"아라동 사거리", lat:33.47445, lng:126.5456578},
-  {name:"아라동주민센터", lat:33.4762712, lng:126.5449451}
-];
-let placeIndex = query.get("place")==="1" ? 1 : 0;
+const place = {name:"아라동 사거리", lat:33.47445, lng:126.5456578};
+query.delete("place"); // 이전 위치 선택 주소도 아라동 사거리로 고정
 let radius = Math.min(5, Math.max(1, Number(query.get("radius")) || 1));
 let sort = "near", stores = [], deals = [], forcedState = query.get("state"), loading = false;
 let pan = {x:0,y:0};
@@ -35,7 +32,7 @@ function point(p) {
 function drawMap(rows=[]) {
   const area=$("map"), width=area.clientWidth;
   if(!width)return;
-  const scale=width*2.6/2200, p=point(places[placeIndex]);
+  const scale=width*2.6/2200, p=point(place);
   const world=$("mapWorld");
   world.style.width=width*2.6+"px";
   world.style.transform="translate("+(width/2-p.x*scale+pan.x)+"px,"+(area.clientHeight*.6-p.y*scale+pan.y)+"px)";
@@ -59,8 +56,8 @@ function drawMap(rows=[]) {
     markers.append(b);
   });
 }
-const walkMinutes=shop=>Math.max(1,Math.round(distance(places[placeIndex],shop)/67));
-const nearestShop=rows=>rows.reduce((a,b)=>distance(places[placeIndex],b.shop)<distance(places[placeIndex],a.shop)?b:a).shop;
+const walkMinutes=shop=>Math.max(1,Math.round(distance(place,shop)/67));
+const nearestShop=rows=>rows.reduce((a,b)=>distance(place,b.shop)<distance(place,a.shop)?b:a).shop;
 function selectedRow(rows) {
   const row=rows.find(r=>r.deal.id===selectedDeal);
   if(row)return row;
@@ -71,13 +68,13 @@ function openStore(shop,deal) {
   const p=new URLSearchParams(query);
   p.set("from","customer");p.set("store",shop.id);p.set("deal",deal.id);
   p.set("walk",walkMinutes(shop));
-  p.set("place",placeIndex);p.set("radius",radius);p.delete("state");
+  p.delete("place");p.set("radius",radius);p.delete("state");
   location.href="customer-store.html?"+p;
 }
 function currentRows() {
   return deals.filter(live).map(deal=>({deal,shop:stores.find(s=>s.id===deal.store_id)}))
-    .filter(r=>r.shop && distance(places[placeIndex],r.shop)<=radius*1000)
-    .sort((a,b)=>sort==="near" ? distance(places[placeIndex],a.shop)-distance(places[placeIndex],b.shop) :
+    .filter(r=>r.shop && distance(place,r.shop)<=radius*1000)
+    .sort((a,b)=>sort==="near" ? distance(place,a.shop)-distance(place,b.shop) :
       dealHours(a.deal)[1].localeCompare(dealHours(b.deal)[1]));
 }
 function showState(state) {
@@ -86,17 +83,16 @@ function showState(state) {
   const error=state==="error";
   $("stateTitle").textContent=error?"할인을 못 불러왔다냥":"근처에 오늘 할인이 없다냥";
   $("stateMessage").textContent=error?"인터넷이 끊겼거나 서버에 연결할 수 없어요.\n잠시 뒤 다시 찾아볼까요?":
-    "반경 "+radius+"km 안에는 아직 올라온 할인이 없어요.\n조금만 더 멀리 찾아볼까요?";
-  $("stateAction").querySelector("span").textContent=error?"다시 불러오기":radius<5?"반경 넓혀 보기":"위치 바꿔 보기";
+    "반경 "+radius+"km 안에는 아직 올라온 할인이 없어요.\n"+(radius<5?"조금만 더 멀리 찾아볼까요?":"잠시 뒤 다시 찾아볼까요?");
+  $("stateAction").querySelector("span").textContent=error?"다시 불러오기":radius<5?"반경 넓혀 보기":"다시 불러오기";
   $("stateAction").onclick=()=>{
-    if(error){forcedState=null;load();}
+    if(error || radius>=5){forcedState=null;load();}
     else if(radius<5){radius++;pan={x:0,y:0};render();}
-    else $("locationDialog").showModal();
   };
   drawMap();
 }
 function render() {
-  $("locationName").textContent=places[placeIndex].name;
+  $("locationName").textContent=place.name;
   $("loadingPanel").hidden=!loading;
   if(loading){
     $("statePanel").hidden=true;$("listPanel").hidden=true;
@@ -129,15 +125,6 @@ async function load() {
   loading=false;
   render();
 }
-$("locationButton").onclick=()=>{
-  document.querySelectorAll("[data-place]").forEach(b=>b.classList.toggle("active",Number(b.dataset.place)===placeIndex));
-  $("locationDialog").showModal();
-};
-document.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>{
-  placeIndex=Number(b.dataset.place);radius=1;forcedState=null;selectedDeal=null;pan={x:0,y:0};
-  $("locationDialog").close();render();
-});
-$("closeLocation").onclick=()=>$("locationDialog").close();
 $("centerMap").onclick=()=>{pan={x:0,y:0};drawMap(forcedState||$("listPanel").hidden?[]:currentRows());};
 $("nearSort").onclick=()=>{sort="near";render();};
 $("endSort").onclick=()=>{sort="end";render();};
