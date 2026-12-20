@@ -60,3 +60,11 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
 }
 .handle > * { visibility: hidden; }
 .mine { text-decoration: none; white-space: nowrap; }
+
+/* 지도 핀의 고양이 테두리를 이미지 파일과 무관하게 표시 */
+.map-pin .pin-face {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M2 15 8 4 14 10 Q22 8 30 10 L36 4 42 15 Q43 19 43 24 V33 Q43 42 34 42 H10 Q1 42 1 33 V24 Q1 19 2 15Z' fill='%23fafafa' stroke='%2334303a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
