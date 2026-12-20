@@ -48,5 +48,5 @@ footer{margin-top:auto;padding-top:30px;display:grid;gap:12px}
 .reservation-summary p+p{border-top:1px dashed var(--line)}
 .reservation-summary p span{min-width:38px;color:var(--sub)}
 .reservation-summary strong{font-weight:400;overflow-wrap:anywhere}
-/* 모바일 전용: iOS에서 시간 입력(시작/마감) 칸이 넘쳐 겹치는 것 방지. 데스크톱(>480px)엔 영향 없음 */
-@media(max-width:480px){.time-fields label{min-width:0}.time-fields input{-webkit-appearance:none;appearance:none;min-width:0;width:100%;text-align:center}}
+/* 모바일 전용: 시작/마감 시간 칸이 넘쳐 겹치는 것만 방지 (그리드 칸이 줄어들 수 있게). 네이티브 시간 표시는 그대로 */
+@media(max-width:480px){.time-fields label{min-width:0}}
