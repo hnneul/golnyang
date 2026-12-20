@@ -1,13 +1,14 @@
+/* block: never flash a system font before these load (welcome.html preloads them). */
 @font-face {
   font-family: "Do Hyeon";
   src: url("fonts/DoHyeon-Regular.ttf") format("truetype");
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: Gaegu;
   src: url("fonts/Gaegu-Light.ttf") format("truetype");
   font-weight: 300;
-  font-display: swap;
+  font-display: block;
 }
 * { box-sizing: border-box; }
 body {
