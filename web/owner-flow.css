@@ -17,9 +17,9 @@ html,body,.app{background-color:var(--bg)}.owner-deal .actions{margin-left:auto}
 .home-view .bottom-bar{margin-top:28px}
 .lane{display:flex;flex-direction:column;justify-content:center;gap:8px;height:auto;min-height:94px;padding:8px 0 10px}.lane-other,.lane-mine{position:relative;top:auto;right:auto;height:auto;min-height:24px;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3;padding:4px 6px;box-sizing:border-box}.lane-mine .fill-icon{flex:none}.lane-other{width:fit-content}
 /* Map pins use the same cat outline as the store and deal cards. */
-.map-pin .pin-face{width:44px;height:43px;border:0;border-radius:0;background:none;isolation:isolate}
-.map-pin .pin-face::before{content:"";position:absolute;inset:0;background:url("img/ui/cat-frame.svg") center / 100% 100% no-repeat;z-index:1;pointer-events:none}
+.map-pin .pin-face{width:44px;height:43px;border:0;border-radius:0;background:transparent url("img/ui/cat-frame.svg") center / 100% 100% no-repeat;isolation:isolate}
+.map-pin .pin-face::before{content:none}
 .map-pin .pin-face::after{width:9px;height:9px;bottom:-5px;left:calc(50% - 4.5px);border:1.5px solid var(--ink);border-top:0;border-left:0;background:#fafafa;z-index:0}
 .map-pin .pin-face > *{position:relative;z-index:2}
 .map-pin .pin-percent{z-index:3}
-.map-pin.is-owner .pin-face{background:none;color:var(--ink)}
+.map-pin.is-owner .pin-face{background-color:transparent;color:var(--ink)}
