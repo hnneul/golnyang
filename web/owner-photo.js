@@ -101,7 +101,7 @@ function confirm() {
   show("confirmPage",2);drawItems();$("confirmError").hidden=true;
   if(image){$("preview").src=image;$("copyImage").src=image;}
   else {$("preview").src="img/ui/icon_bread.png";$("copyImage").src="img/ui/icon_bread.png";}
-  const now=new Date(), next=String(Math.min(23,now.getHours()+1)).padStart(2,"0")+":00";
+  const now=new Date(q.get("at") || Date.now()), next=String(Math.min(23,now.getHours()+1)).padStart(2,"0")+":00";
   const s=store(), start=q.get("start")||next;
   const toMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
   const toClock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
