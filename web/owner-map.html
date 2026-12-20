@@ -9,8 +9,8 @@
   <script src="deal-source.js?v=1" defer></script>
   <script src="deal-map.js?v=2" defer></script>
   <script src="promo/promo-card.js?v=4" defer></script>
-  <script src="owner-flow.js?v=18" defer></script>
-  <link rel="stylesheet" href="owner-flow.css?v=10">
+  <script src="owner-flow.js?v=19" defer></script>
+  <link rel="stylesheet" href="owner-flow.css?v=11">
   <link rel="stylesheet" href="deal-map.css?v=2">
   <script src="board.js"></script>
   <script src="owner-mypage.js" defer></script>
@@ -69,7 +69,8 @@
         <div><h2 id="storeName"></h2><div class="meta"><span class="outline-pill" id="storeCategory"></span><svg class="fill-icon"><use href="#i-paw"/></svg><span id="storeHours"></span></div></div>
       </div>
       <div class="mini-map">
-        <img src="img/store/minimap.png" alt="가게 주변 지도">
+        <img id="miniBase" src="map/aradong_map.svg" alt="가게 위치 지도">
+        <span class="mini-pin"><img src="img/ui/pin_big.png" alt=""><img id="miniIcon" alt=""></span>
         <span class="mini-name" id="miniName"></span>
       </div>
       <section class="ai-card" aria-live="polite">

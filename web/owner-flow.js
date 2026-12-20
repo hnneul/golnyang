@@ -63,6 +63,12 @@ function openCustomerStore(d) {
   location.href="customer-store.html?"+q;
 }
 function ownDeals() { return deals.filter(d => d.store_id === store().id); }
+// 메인 지도 그림을 확대해 내 가게 위치를 핀 끝에 맞춘다 (가게 상세 지도와 같은 배율)
+function showMiniMap(s) {
+  const scale=.8, p=mapPoint(s), name=categoryIcon(s);
+  Object.assign($("miniBase").style,{width:2200*scale+"px",left:"calc(50% - "+p.x*scale+"px)",top:"calc(50% - "+p.y*scale+"px)"});
+  $("miniIcon").src="img/ui/icon_"+(name==="cat"?"gift":name)+".png";
+}
 function shopImage(s) { const name=categoryIcon(s); if(name==="cat")return icon("cat"); const img=el("img","shop-icon");img.src="img/ui/icon_"+name+".png";img.alt="";return img; }
 function shopIcon(s, cls) { const n = el("span",cls); n.append(shopImage(s)); return n; }
 function showView(name, push = true) {
@@ -157,7 +163,7 @@ function installMap() {
 }
 function renderHome() {
   const s=store(), h=s.hours;
-  $("storeName").textContent=s.name; $("miniName").textContent=s.name; $("storeCategory").textContent=s.category;
+  $("storeName").textContent=s.name; $("miniName").textContent=s.name; showMiniMap(s); $("storeCategory").textContent=s.category;
   $("storeHours").textContent=h.open+" ~ "+h.close+(h.closed_days.length?" · "+h.closed_days.join(", ")+" 휴무":"");
   document.querySelector(".cat-avatar").replaceChildren(shopImage(s));
   renderViews(); renderOwnDeals();
