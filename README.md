@@ -66,6 +66,11 @@
 
 12/20 마감 시점 코드로 찍은 실제 화면입니다. 시각은 2026-12-23(수) 15:30, 날씨는 맑음으로 고정했고, 사장님 화면은 `s01` 골냥스 베이크샵 계정입니다.
 
+<p align="center">
+  <img src="docs/screens/01_welcome.gif" width="220" alt="시작 화면: 골냥이가 걸어가는 환영 화면"><br>
+  <sub>시작 화면</sub>
+</p>
+
 | 손님 시연 | 사장님 시연 |
 | --- | --- |
 | <img src="docs/screens/00_demo_customer.gif" width="260" alt="손님 시연: 지도, 마감 임박 순 정렬, 가게 상세"> | <img src="docs/screens/00_demo_owner.gif" width="260" alt="사장님 시연: AI 추천, 사진 인식, 가격 입력, 홍보글"> |
@@ -73,19 +78,19 @@
 
 손님 화면:
 
-| 시작 화면 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
+| 둘러보기 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
 | --- | --- | --- |
-| <img src="docs/screens/01_welcome.gif" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
+| <img src="docs/screens/02_customer_browse.png" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
 
 사장님 화면:
 
-| 사진 올리기 | 인식 결과 확인·수정 | 홍보물 결과 |
+| 내 가게 지도 | 게시 시각 추천 | 사진 올리기 |
 | --- | --- | --- |
-| <img src="docs/screens/20_photo_upload.png" width="220"> | <img src="docs/screens/22_photo_confirm.png" width="220"> | <img src="docs/screens/23b_promo_copy_full.png" width="220"> |
+| <img src="docs/screens/10_owner_map.png" width="220"> | <img src="docs/screens/12_recommend_detail.png" width="220"> | <img src="docs/screens/20_photo_upload.png" width="220"> |
 
-| 게시 시각 추천 | 올린 할인 관리 |
-| --- | --- |
-| <img src="docs/screens/12_recommend_detail.png" width="220"> | <img src="docs/screens/31_owner_deals.png" width="220"> |
+| 인식 결과 확인·수정 | 홍보물 결과 | 올린 할인 관리 |
+| --- | --- | --- |
+| <img src="docs/screens/22_photo_confirm.png" width="220"> | <img src="docs/screens/23b_promo_copy_full.png" width="220"> | <img src="docs/screens/31_owner_deals.png" width="220"> |
 
 ### 2.2 체험 방법
 
@@ -155,7 +160,7 @@ flowchart LR
         A3[게시 시각 추천]
     end
     subgraph B["(B) AI 표준"]
-        B1[MCP 서버 · 도구 6개]
+        B1[MCP 서버<br>도구 6개]
         B2[store-promo Skill]
     end
     subgraph C["(C) 개발 도구 AI"]
@@ -217,7 +222,7 @@ Claude Code를 주 개발 도구로 쓰면서, **작업마다 그 작업에 맞�
 
 | 개발 단계 | Skill | 언제, 어떻게 썼나 | 결과물 |
 | --- | --- | --- | --- |
-| 화면 디자인 → 코드 | **`figma-design-to-code`** | Figma 시안의 글꼴·간격·색·아이콘을 읽어 HTML/CSS로 옮길 때 | 추천 화면 (#78), 로그인·가입 화면 (#79), 로그인 화면 재정리 ([#87](https://github.com/hnneul/golnyang/pull/87)) |
+| 화면 디자인 → 코드 | **`figma-design-to-code`** | Figma 시안의 글꼴·간격·색·아이콘을 읽어 HTML/CSS로 옮길 때 | 추천 화면 ([#78](https://github.com/hnneul/golnyang/pull/78)), 로그인·가입 화면 ([#79](https://github.com/hnneul/golnyang/pull/79)), 로그인 화면 재정리 ([#87](https://github.com/hnneul/golnyang/pull/87)) |
 | 화면 디자인 수정 | **`figma-use`**, **`figma-generate-design`** | Figma 화면 자체를 고칠 때 | 로그인 오류 화면의 겹침 수정, 약관 줄바꿈 정리 |
 | 화면 흐름 설계 | **`figma-add-prototyping`** | Figma 화면 사이의 이동(프로토타입)을 연결할 때 | 프로토타입 연결 수정 |
 | AI 기능 구현 | **`claude-api`** | Claude API를 쓰는 코드를 만들 때 | 할인 등록 ([#73](https://github.com/hnneul/golnyang/pull/73)) |
