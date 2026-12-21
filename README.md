@@ -75,7 +75,7 @@
 
 | 시작 화면 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
 | --- | --- | --- |
-| <img src="docs/screens/01_welcome.png" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
+| <img src="docs/screens/01_welcome.gif" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
 
 사장님 화면:
 
@@ -257,7 +257,7 @@ Claude Code를 주 개발 도구로 쓰면서, **작업마다 그 작업에 맞�
 | Computer Use | PR 설명과 검사 결과를 화면에서 확인 | [PR #92](https://github.com/hnneul/golnyang/pull/92) |
 | ChatGPT | README와 발표 자료 문장 정리 | 이 문서 |
 
-**작업 방식:** 기능마다 GitHub Issue를 만들고 → Claude Code에서 작업에 맞는 Skill과 MCP를 불러 브랜치에서 구현하고 → PR 템플릿에 맞춰 "한 일 / 확인한 것"을 적은 뒤 → 사람이 화면과 동작을 직접 확인하고 합쳤습니다. 이렇게 만든 PR이 110개가 넘습니다.
+**작업 방식:** 기능마다 GitHub Issue를 만들고 → Claude Code에서 작업에 맞는 Skill과 MCP를 불러 브랜치에서 구현하고 → PR 템플릿에 맞춰 "한 일 / 확인한 것"을 적은 뒤 → 사람이 화면과 동작을 직접 확인하고 합쳤습니다. 이렇게 만든 PR이 70개입니다.
 
 ### 4.5 (D) AI를 그대로 믿지 않는 장치
 
@@ -438,7 +438,7 @@ python -m server.test_recommend         # 추천 (Claude API 호출)
 
 `test_promo`, `test_recommend`는 실제 Claude API를 부르므로 `.env`에 키가 필요합니다. `test_weather`는 Open-Meteo에 접속해야 합니다.
 
-### 10.1 실행 결과 (12/20 최종 커밋 `9714f12` 기준)
+### 10.1 실행 결과 (서버 코드 최종 커밋 `9714f12` 기준)
 
 | 테스트 | 결과 | 비고 |
 | --- | --- | --- |
