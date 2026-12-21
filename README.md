@@ -6,8 +6,9 @@
 
 **인공지능 프로그래밍 기말 프로젝트 · 주제: 전례 없는 (Unprecedented)**
 
-- **바로 체험:** [golnyang.vercel.app](https://golnyang.vercel.app/welcome.html) (모바일 화면 기준, 설치 필요 없음)
+- **배포 링크:** [golnyang.vercel.app](https://golnyang.vercel.app/welcome.html) (모바일 화면 기준, 설치 필요 없음)
 - **GitHub:** [hnneul/golnyang](https://github.com/hnneul/golnyang)
+- **Figma:** [골냥이 디자인](https://www.figma.com/design/WRuevIRRfRGa0Pvuo41s4Y/%EA%B3%A8%EB%83%A5%EC%9D%B4?node-id=442-478)
 - **팀원:** [@hnneul](https://github.com/hnneul) (개발 중심), [@gPflsdla](https://github.com/gPflsdla) (디자인 중심)
 
 <p align="center">
@@ -422,7 +423,7 @@ uvicorn server.app:app --reload
 
 ### 8.3 디자인
 
-화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
+화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 전체 시안은 [Figma](https://www.figma.com/design/WRuevIRRfRGa0Pvuo41s4Y/%EA%B3%A8%EB%83%A5%EC%9D%B4?node-id=442-478)에서 볼 수 있습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
 
 **마스코트와 로고**
 
