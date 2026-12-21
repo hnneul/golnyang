@@ -66,6 +66,11 @@
 
 12/20 마감 시점 코드로 찍은 실제 화면입니다. 시각은 2026-12-23(수) 15:30, 날씨는 맑음으로 고정했고, 사장님 화면은 `s01` 골냥스 베이크샵 계정입니다.
 
+<p align="center">
+  <img src="docs/screens/01_welcome.gif" width="220" alt="시작 화면: 골냥이가 걸어가는 환영 화면"><br>
+  <sub>시작 화면</sub>
+</p>
+
 | 손님 시연 | 사장님 시연 |
 | --- | --- |
 | <img src="docs/screens/00_demo_customer.gif" width="260" alt="손님 시연: 지도, 마감 임박 순 정렬, 가게 상세"> | <img src="docs/screens/00_demo_owner.gif" width="260" alt="사장님 시연: AI 추천, 사진 인식, 가격 입력, 홍보글"> |
@@ -73,19 +78,19 @@
 
 손님 화면:
 
-| 시작 화면 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
+| 둘러보기 | 내 근처 할인 지도 | 가게 상세 + AI 홍보물 |
 | --- | --- | --- |
-| <img src="docs/screens/01_welcome.png" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
+| <img src="docs/screens/02_customer_browse.png" width="220"> | <img src="docs/screens/03_customer_map.png" width="220"> | <img src="docs/screens/05_customer_store.png" width="220"> |
 
 사장님 화면:
 
-| 사진 올리기 | 인식 결과 확인·수정 | 홍보물 결과 |
+| 내 가게 지도 | 게시 시각 추천 | 사진 올리기 |
 | --- | --- | --- |
-| <img src="docs/screens/20_photo_upload.png" width="220"> | <img src="docs/screens/22_photo_confirm.png" width="220"> | <img src="docs/screens/23b_promo_copy_full.png" width="220"> |
+| <img src="docs/screens/10_owner_map.png" width="220"> | <img src="docs/screens/12_recommend_detail.png" width="220"> | <img src="docs/screens/20_photo_upload.png" width="220"> |
 
-| 게시 시각 추천 | 올린 할인 관리 |
-| --- | --- |
-| <img src="docs/screens/12_recommend_detail.png" width="220"> | <img src="docs/screens/31_owner_deals.png" width="220"> |
+| 인식 결과 확인·수정 | 홍보물 결과 | 올린 할인 관리 |
+| --- | --- | --- |
+| <img src="docs/screens/22_photo_confirm.png" width="220"> | <img src="docs/screens/23b_promo_copy_full.png" width="220"> | <img src="docs/screens/31_owner_deals.png" width="220"> |
 
 ### 2.2 체험 방법
 
@@ -99,6 +104,8 @@
 | 이메일 | `s01@golnyang.example` ~ `s11@golnyang.example` |
 | 공통 비밀번호 | `5dcb70d8` |
 | 대표 시연 계정 | `s01@golnyang.example` (골냥스 베이크샵) |
+
+로컬에서 직접 실행할 때는 `.env`의 `DEMO_PASSWORD`에 정한 값이 비밀번호입니다. `5dcb70d8`을 넣으면 위 표와 같게 쓸 수 있습니다.
 
 > 시연 계정은 평가·체험용이며 실제 가게, 사업자와 무관합니다. 회원가입과 사업자 확인 화면은 흐름만 보여 주며 실제로 계정을 만들지 않습니다. 개인정보는 입력하지 않아도 됩니다.
 
@@ -155,7 +162,7 @@ flowchart LR
         A3[게시 시각 추천]
     end
     subgraph B["(B) AI 표준"]
-        B1[MCP 서버 · 도구 6개]
+        B1[MCP 서버<br>도구 6개]
         B2[store-promo Skill]
     end
     subgraph C["(C) 개발 도구 AI"]
@@ -217,7 +224,7 @@ Claude Code를 주 개발 도구로 쓰면서, **작업마다 그 작업에 맞�
 
 | 개발 단계 | Skill | 언제, 어떻게 썼나 | 결과물 |
 | --- | --- | --- | --- |
-| 화면 디자인 → 코드 | **`figma-design-to-code`** | Figma 시안의 글꼴·간격·색·아이콘을 읽어 HTML/CSS로 옮길 때 | 추천 화면 (#78), 로그인·가입 화면 (#79), 로그인 화면 재정리 ([#87](https://github.com/hnneul/golnyang/pull/87)) |
+| 화면 디자인 → 코드 | **`figma-design-to-code`** | Figma 시안의 글꼴·간격·색·아이콘을 읽어 HTML/CSS로 옮길 때 | 추천 화면 ([#78](https://github.com/hnneul/golnyang/pull/78)), 로그인·가입 화면 ([#79](https://github.com/hnneul/golnyang/pull/79)), 로그인 화면 재정리 ([#87](https://github.com/hnneul/golnyang/pull/87)) |
 | 화면 디자인 수정 | **`figma-use`**, **`figma-generate-design`** | Figma 화면 자체를 고칠 때 | 로그인 오류 화면의 겹침 수정, 약관 줄바꿈 정리 |
 | 화면 흐름 설계 | **`figma-add-prototyping`** | Figma 화면 사이의 이동(프로토타입)을 연결할 때 | 프로토타입 연결 수정 |
 | AI 기능 구현 | **`claude-api`** | Claude API를 쓰는 코드를 만들 때 | 할인 등록 ([#73](https://github.com/hnneul/golnyang/pull/73)) |
@@ -257,7 +264,7 @@ Claude Code를 주 개발 도구로 쓰면서, **작업마다 그 작업에 맞�
 | Computer Use | PR 설명과 검사 결과를 화면에서 확인 | [PR #92](https://github.com/hnneul/golnyang/pull/92) |
 | ChatGPT | README와 발표 자료 문장 정리 | 이 문서 |
 
-**작업 방식:** 기능마다 GitHub Issue를 만들고 → Claude Code에서 작업에 맞는 Skill과 MCP를 불러 브랜치에서 구현하고 → PR 템플릿에 맞춰 "한 일 / 확인한 것"을 적은 뒤 → 사람이 화면과 동작을 직접 확인하고 합쳤습니다. 이렇게 만든 PR이 110개가 넘습니다.
+**작업 방식:** 기능마다 GitHub Issue를 만들고 → Claude Code에서 작업에 맞는 Skill과 MCP를 불러 브랜치에서 구현하고 → PR 템플릿에 맞춰 "한 일 / 확인한 것"을 적은 뒤 → 사람이 화면과 동작을 직접 확인하고 합쳤습니다. 이렇게 만든 PR이 70개입니다.
 
 ### 4.5 (D) AI를 그대로 믿지 않는 장치
 
@@ -438,7 +445,7 @@ python -m server.test_recommend         # 추천 (Claude API 호출)
 
 `test_promo`, `test_recommend`는 실제 Claude API를 부르므로 `.env`에 키가 필요합니다. `test_weather`는 Open-Meteo에 접속해야 합니다.
 
-### 10.1 실행 결과 (12/20 최종 커밋 `9714f12` 기준)
+### 10.1 실행 결과 (서버 코드 최종 커밋 `9714f12` 기준)
 
 | 테스트 | 결과 | 비고 |
 | --- | --- | --- |
@@ -446,7 +453,7 @@ python -m server.test_recommend         # 추천 (Claude API 호출)
 | `test_scheduled_nearby` | ✅ 통과 (1개) | 예약 할인이 예약 시각부터 보임 |
 | `test_spending` | ✅ 통과 | 없는 가게·업종, 잘못된 날짜 형식 오류 처리 확인 |
 | `test_recommend_times` | ✅ 통과 (4개) | 영업시간·브레이크·지난 시각을 뺀 게시 후보 계산 |
-| `test_deal` | ✅ 통과 (할인 등록 부분) | 예약 게시, 즉시 게시, 잘못된 입력 5가지 오류 처리 확인. 실행 시각을 12/20 15:00, 12/23 15:30으로 바꿔 돌렸을 때 통과. 23:00 이후에 돌리면 테스트용 가게(골냥 마트, 23:00 마감)가 영업 종료 필터에 걸려 실패하는데, 이는 실행 시각에 따른 테스트 문제이며 서비스 동작은 의도대로입니다. 뒷부분 API 검증은 FastAPI 필요 |
+| `test_deal` | ✅ 통과 (할인 등록 부분) | 예약 게시, 즉시 게시, 잘못된 입력 5가지 오류 처리 확인. 실행 시각을 12/20 15:00, 12/23 15:30으로 바꿔 돌렸을 때 통과. 23:00 이후나 월요일에 돌리면 테스트용 가게(골냥 마트는 23:00 마감, 골냥스 베이크샵은 월요일 휴무)가 영업 종료 필터에 걸려 실패하는데, 이는 실행 시각에 따른 테스트 문제이며 서비스 동작은 의도대로입니다. 뒷부분 API 검증은 FastAPI 필요 |
 
 ### 10.2 기능별 확인
 
