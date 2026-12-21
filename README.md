@@ -15,7 +15,7 @@
 ## 목차
 
 1. [우리가 정의한 ‘전례 없는’](#1-우리가-정의한-전례-없는)
-2. [바로 체험하기](#2-바로-체험하기)
+2. [서비스 둘러보기](#2-서비스-둘러보기)
 3. [주요 기능](#3-주요-기능)
 4. [AI 활용: 세 층으로 나누어 보기](#4-ai-활용-세-층으로-나누어-보기)
 5. [기술 구조](#5-기술-구조)
@@ -60,7 +60,7 @@
 
 ---
 
-## 2. 바로 체험하기
+## 2. 서비스 둘러보기
 
 ### 2.1 실행 화면
 
@@ -384,11 +384,67 @@ uvicorn server.app:app --reload
 | **12/18 ~ 12/19** | 💻 화면 코드 구현 | 손님 할인 목록·지도 화면, 사장님 사진 올리기 화면, 추천 화면, 로그인·가입 화면 / `register_deal`, 추천·홍보글 API |
 | **12/20** | 🔗 화면 연결·통합·배포 | 화면별 브랜치를 합쳐 실제 API에 연결, Figma 실제 에셋으로 교체, Vercel + Supabase 배포, 접근 제어, 모바일 다듬기 |
 
-11월 말부터 12월 중순까지는 기획, 화면 설계, Figma 디자인에 시간을 많이 썼습니다. Figma 작업은 Git 커밋으로 남지 않습니다. 서버 기능도 화면과 따로 먼저 만들었습니다. 12/18부터 확정된 시안을 화면 코드로 옮겼고, 12/20에 화면과 기능을 하나로 연결하고 배포하면서 작은 수정 커밋이 많이 생겼습니다. 디자인 산출물은 [`design/`](design/)에 날짜순 번호로 남겨 두었습니다.
+커밋 기록은 12/18~12/20에 몰려 있지만, 그 전 3주 동안 기획과 Figma 디자인, 서버 기능을 먼저 만들었습니다. Figma 작업은 Git 커밋으로 남지 않습니다. 12/18부터 확정된 시안을 화면 코드로 옮겼고, 12/20에 화면별 브랜치를 합쳐 실제 기능에 연결하고 배포했습니다.
 
 ### 8.2 아이디어 발전
 
 동네 할인 게시판 → AI 홍보 도우미 → **사진 등록 + 데이터 기반 게시 시각 추천** → 실제 지도 대신 아라동 일러스트 지도(가상 가게와 실제 상호가 섞이는 문제) → **골목 조율** 추가
+
+### 8.3 디자인
+
+화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
+
+**마스코트와 로고**
+
+펜툴로 다시 그린 고양이를 마스코트로 정했습니다. 마스코트는 시작 화면 모션에, 얼굴은 지도의 "나" 표시에 쓰입니다.
+
+| 마스코트 | 로고 |
+| :---: | :---: |
+| <img src="web/img/welcome/cat.png" width="160" alt="골냥이 마스코트"> | <img src="web/img/ui/logo.png" width="260" alt="골냥이 로고"> |
+
+**업종 아이콘**
+
+가게 11곳의 업종마다 선 아이콘을 하나씩 그렸습니다. 지도에서는 이 아이콘이 고양이 얼굴 모양 핀 안에 들어가고, 위에 할인율 말풍선이 붙습니다.
+
+<p>
+<img src="web/img/ui/icon_bread.png" width="40" alt="빵집"> <img src="web/img/ui/icon_apple.png" width="40" alt="과일"> <img src="web/img/ui/icon_meat.png" width="40" alt="정육점"> <img src="web/img/ui/icon_cart.png" width="40" alt="마트"> <img src="web/img/ui/icon_cup.png" width="40" alt="카페"> <img src="web/img/ui/icon_shirt.png" width="40" alt="옷가게"> <img src="web/img/ui/icon_tarot.png" width="40" alt="타로"> <img src="web/img/ui/icon_gift.png" width="40" alt="소품"> <img src="web/img/ui/icon_pan.png" width="40" alt="레스토랑"> <img src="web/img/ui/icon_bowl.png" width="40" alt="중국집"> <img src="web/img/ui/icon_pot.png" width="40" alt="분식집">
+</p>
+
+**아라동 일러스트 지도**
+
+처음에는 실제 지도를 쓰려 했지만, 실제 지도에는 진짜 상호가 보여서 가상 가게와 섞였고 시안의 단순한 느낌도 살지 않았습니다. 그래서 아라동 골목을 시안 톤 그대로 다시 그린 가상 지도로 바꿨습니다 ([#58](https://github.com/hnneul/golnyang/issues/58)). 그림에 기준 좌표와 축척을 정해 두어, 반경 1km 판정과 도보 시간은 실제 좌표처럼 계산됩니다.
+
+| 지도 시안 | 1km 반경·가게 배치 확인 |
+| :---: | :---: |
+| <img src="design/map/01_aradong_map_draft.png" width="300"> | <img src="design/map/02_aradong_map_svg_check.png" width="300"> |
+
+**인스타 홍보물 템플릿**
+
+AI가 쓴 홍보글이 들어갈 피드 템플릿을 1080×1350 크기로 그렸습니다. 글자 칸마다 위치, 크기, 최대 줄 수를 [`insta_spec.md`](design/promo/insta_spec.md)에 정해 두어, 홍보글 길이 규칙(`store-promo` Skill의 제목 25자, 본문 3~5줄)과 맞물리게 했습니다. 실제 앱은 A·B·C 세 가지를 모두 씁니다. 가게, 상품, 할인가로 템플릿을 정하기 때문에 같은 할인은 미리보기와 손님 화면에서 늘 같은 디자인으로 보이고, 할인마다 디자인이 달라 피드가 단조롭지 않습니다. 가격 칸이 없는 D안도 그렸지만, 할인 앱에는 가격이 꼭 보여야 해서 실제로는 쓰지 않았습니다.
+
+| A · 사진 강조 | B · 가격 강조 | C · 공지형 | D · 가격 없음 (미사용) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/design/promo_A.png" width="190"> | <img src="docs/design/promo_B.png" width="190"> | <img src="docs/design/promo_C.png" width="190"> | <img src="docs/design/promo_D.png" width="190"> |
+
+실제 앱에서는 사장님이 올린 상품 사진과 할인 정보가 템플릿에 채워져 이렇게 보입니다. 손님이 지도에서 가게를 눌렀을 때 나오는 화면입니다.
+
+| A · 골냥 청과 한라봉 | B · 골냥스 베이크샵 소금빵 | C · 카페 골목길 귤 에이드 |
+| :---: | :---: | :---: |
+| <img src="docs/design/real_promo_A.png" width="250"> | <img src="docs/design/real_promo_B.png" width="250"> | <img src="docs/design/real_promo_C.png" width="250"> |
+
+**컬러 팔레트**
+
+바탕은 종이처럼 따뜻한 미색(`#FAF8F5`), 글자와 테두리는 먹색(`#34303A`)으로 정했습니다. 빨강이나 파랑 같은 눈에 띄는 색은 쓰지 않고 회색과 베이지 단계만 써서, 상품 사진과 할인 정보가 먼저 눈에 들어오게 했습니다. 포인트 색은 로고 바탕의 크림색(`#FFF4E2`) 하나뿐입니다. 회색 3단계로 글자의 중요도를 나누고, 베이지 3단계는 지도의 선, 점선 구분선, 칸 채움에 썼습니다.
+
+<p align="center"><img src="docs/design/palette.png" width="640" alt="골냥이 컬러 팔레트"></p>
+
+**시안에서 실제 화면으로**
+
+Figma 시안을 `figma-design-to-code`로 옮긴 뒤, 시안과 결과를 나란히 놓고 글꼴·간격·아이콘을 맞췄습니다 ([4.4](#44-c-개발할-때-쓴-skill과-ai-도구)). 화면 글꼴은 손글씨 느낌의 Do Hyeon, 홍보물은 읽기 쉬운 Pretendard를 썼습니다.
+
+| 지도 시안 | 실제 지도 | 추천 시안 | 실제 추천 |
+| :---: | :---: | :---: | :---: |
+| <img src="design/screens/02_map_customer_draft.png" width="200"> | <img src="docs/design/real_map.png" width="160"> | <img src="design/screens/11_timing_recommend_design.png" width="140"> | <img src="docs/screens/12_recommend_detail.png" width="160"> |
 
 ---
 
