@@ -16,6 +16,7 @@
 
 1. [우리가 정의한 ‘전례 없는’](#1-우리가-정의한-전례-없는)
 2. [바로 체험하기](#2-바로-체험하기)
+   - [2.3 디자인](#23-디자인)
 3. [주요 기능](#3-주요-기능)
 4. [AI 활용: 세 층으로 나누어 보기](#4-ai-활용-세-층으로-나누어-보기)
 5. [기술 구조](#5-기술-구조)
@@ -110,6 +111,56 @@
 > 시연 계정은 평가·체험용이며 실제 가게, 사업자와 무관합니다. 회원가입과 사업자 확인 화면은 흐름만 보여 주며 실제로 계정을 만들지 않습니다. 개인정보는 입력하지 않아도 됩니다.
 
 **발표 시각 고정:** 마감 할인과 추천을 같은 조건으로 보여 주기 위해 배포 화면의 현재 시각을 **2026-12-23(수) 15:30**으로 고정했습니다. 주소의 `?at=` 값으로 바꿀 수 있습니다 (예: `customer-map.html?at=2026-12-23T15:30`).
+
+### 2.3 디자인
+
+화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
+
+**마스코트와 로고**
+
+펜툴로 다시 그린 고양이를 마스코트로 정했습니다. 마스코트는 시작 화면 모션에, 얼굴은 지도의 "나" 표시에 쓰입니다.
+
+| 마스코트 | 로고 |
+| :---: | :---: |
+| <img src="web/img/welcome/cat.png" width="160" alt="골냥이 마스코트"> | <img src="web/img/ui/logo.png" width="260" alt="골냥이 로고"> |
+
+**업종 아이콘**
+
+가게 11곳의 업종마다 선 아이콘을 하나씩 그렸습니다. 지도에서는 이 아이콘이 고양이 얼굴 모양 핀 안에 들어가고, 위에 할인율 말풍선이 붙습니다.
+
+<p>
+<img src="web/img/ui/icon_bread.png" width="40" alt="빵집"> <img src="web/img/ui/icon_apple.png" width="40" alt="과일"> <img src="web/img/ui/icon_meat.png" width="40" alt="정육점"> <img src="web/img/ui/icon_cart.png" width="40" alt="마트"> <img src="web/img/ui/icon_cup.png" width="40" alt="카페"> <img src="web/img/ui/icon_shirt.png" width="40" alt="옷가게"> <img src="web/img/ui/icon_tarot.png" width="40" alt="타로"> <img src="web/img/ui/icon_gift.png" width="40" alt="소품"> <img src="web/img/ui/icon_pan.png" width="40" alt="레스토랑"> <img src="web/img/ui/icon_bowl.png" width="40" alt="중국집"> <img src="web/img/ui/icon_pot.png" width="40" alt="분식집">
+</p>
+
+**아라동 일러스트 지도**
+
+처음에는 실제 지도를 쓰려 했지만, 실제 지도에는 진짜 상호가 보여서 가상 가게와 섞였고 시안의 단순한 느낌도 살지 않았습니다. 그래서 아라동 골목을 시안 톤 그대로 다시 그린 가상 지도로 바꿨습니다 ([#58](https://github.com/hnneul/golnyang/issues/58)). 그림에 기준 좌표와 축척을 정해 두어, 반경 1km 판정과 도보 시간은 실제 좌표처럼 계산됩니다.
+
+| 지도 시안 | 1km 반경·가게 배치 확인 |
+| :---: | :---: |
+| <img src="design/map/01_aradong_map_draft.png" width="300"> | <img src="design/map/02_aradong_map_svg_check.png" width="300"> |
+
+**인스타 홍보물 템플릿**
+
+AI가 쓴 홍보글이 들어갈 피드 템플릿을 1080×1350 크기로 그렸습니다. 글자 칸마다 위치, 크기, 최대 줄 수를 [`insta_spec.md`](design/promo/insta_spec.md)에 정해 두어, 홍보글 길이 규칙(`store-promo` Skill의 제목 25자, 본문 3~5줄)과 맞물리게 했습니다. 실제 앱은 A·B·C 세 가지를 모두 씁니다. 가게, 상품, 할인가로 템플릿을 정하기 때문에 같은 할인은 미리보기와 손님 화면에서 늘 같은 디자인으로 보이고, 할인마다 디자인이 달라 피드가 단조롭지 않습니다. 가격 칸이 없는 D안도 그렸지만, 할인 앱에는 가격이 꼭 보여야 해서 실제로는 쓰지 않았습니다.
+
+| A · 사진 강조 | B · 가격 강조 | C · 공지형 | D · 가격 없음 (미사용) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/design/promo_A.png" width="190"> | <img src="docs/design/promo_B.png" width="190"> | <img src="docs/design/promo_C.png" width="190"> | <img src="docs/design/promo_D.png" width="190"> |
+
+**컬러 팔레트**
+
+바탕은 종이처럼 따뜻한 미색(`#FAF8F5`), 글자와 테두리는 먹색(`#34303A`)으로 정했습니다. 빨강이나 파랑 같은 눈에 띄는 색은 쓰지 않고 회색과 베이지 단계만 써서, 상품 사진과 할인 정보가 먼저 눈에 들어오게 했습니다. 포인트 색은 로고 바탕의 크림색(`#FFF4E2`) 하나뿐입니다. 회색 3단계로 글자의 중요도를 나누고, 베이지 3단계로 구분선과 음식 낙서를 그렸습니다.
+
+<p align="center"><img src="docs/design/palette.png" width="640" alt="골냥이 컬러 팔레트"></p>
+
+**시안에서 실제 화면으로**
+
+Figma 시안을 `figma-design-to-code`로 옮긴 뒤, 시안과 결과를 나란히 놓고 글꼴·간격·아이콘을 맞췄습니다 ([4.4](#44-c-개발할-때-쓴-skill과-ai-도구)). 화면 글꼴은 손글씨 느낌의 Do Hyeon, 홍보물은 읽기 쉬운 Pretendard를 썼습니다.
+
+| 지도 시안 | 실제 지도 | 추천 시안 | 실제 추천 |
+| :---: | :---: | :---: | :---: |
+| <img src="design/screens/02_map_customer_draft.png" width="200"> | <img src="docs/design/real_map.png" width="160"> | <img src="design/screens/11_timing_recommend_design.png" width="140"> | <img src="docs/screens/12_recommend_detail.png" width="160"> |
 
 ---
 
