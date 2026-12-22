@@ -8,6 +8,7 @@
 
 - **배포 링크:** [golnyang.vercel.app](https://golnyang.vercel.app/welcome.html) (모바일 화면 기준, 설치 필요 없음)
   - 사장님 시연 계정: `s01@golnyang.example` / `5dcb70d8` (나머지 10곳은 [2.2 체험 방법](#22-체험-방법))
+- **발표자료:** [Canva에서 보기](https://canva.link/5fek3yjz1vj6x7c) · [PDF](docs/golnyang-final.pdf)
 - **GitHub:** [hnneul/golnyang](https://github.com/hnneul/golnyang)
 - **Figma:** [골냥이 디자인](https://www.figma.com/design/WRuevIRRfRGa0Pvuo41s4Y/%EA%B3%A8%EB%83%A5%EC%9D%B4?node-id=442-478)
 - **팀원:** [@hnneul](https://github.com/hnneul) (개발 중심), [@gPflsdla](https://github.com/gPflsdla) (디자인 중심)
