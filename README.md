@@ -6,8 +6,10 @@
 
 **인공지능 프로그래밍 기말 프로젝트 · 주제: 전례 없는 (Unprecedented)**
 
-- **바로 체험:** [golnyang.vercel.app](https://golnyang.vercel.app/welcome.html) (모바일 화면 기준, 설치 필요 없음)
+- **배포 링크:** [golnyang.vercel.app](https://golnyang.vercel.app/welcome.html) (모바일 화면 기준, 설치 필요 없음)
+  - 사장님 시연 계정: `s01@golnyang.example` / `5dcb70d8` (나머지 10곳은 [2.2 체험 방법](#22-체험-방법))
 - **GitHub:** [hnneul/golnyang](https://github.com/hnneul/golnyang)
+- **Figma:** [골냥이 디자인](https://www.figma.com/design/WRuevIRRfRGa0Pvuo41s4Y/%EA%B3%A8%EB%83%A5%EC%9D%B4?node-id=442-478)
 - **팀원:** [@hnneul](https://github.com/hnneul) (개발 중심), [@gPflsdla](https://github.com/gPflsdla) (디자인 중심)
 
 <p align="center">
@@ -422,7 +424,7 @@ uvicorn server.app:app --reload
 
 ### 8.3 디자인
 
-화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
+화면, 마스코트, 지도, 홍보물은 모두 Figma에서 직접 그린 뒤 코드로 옮겼습니다. 전체 시안은 [Figma](https://www.figma.com/design/WRuevIRRfRGa0Pvuo41s4Y/%EA%B3%A8%EB%83%A5%EC%9D%B4?node-id=442-478)에서 볼 수 있습니다. 시안과 중간 산출물은 [`design/`](design/)에 날짜순으로 남겨 두었습니다.
 
 **마스코트와 로고**
 
@@ -531,7 +533,7 @@ python -m server.test_recommend         # 추천 (Claude API 호출)
 
 `test_promo`, `test_recommend`는 실제 Claude API를 부르므로 `.env`에 키가 필요합니다. `test_weather`는 Open-Meteo에 접속해야 합니다.
 
-### 10.1 실행 결과 (서버 코드 최종 커밋 `28e7856` 기준, 12/21 실행)
+### 10.1 실행 결과 (서버 코드 최종 커밋 `28e7856` 기준)
 
 | 테스트 | 결과 | 비고 |
 | --- | --- | --- |
@@ -542,7 +544,7 @@ python -m server.test_recommend         # 추천 (Claude API 호출)
 | `test_scheduled_nearby` | ✅ 통과 (1개) | 예약 할인이 예약 시각부터 보임 |
 | `test_spending` | ✅ 통과 | 없는 가게·업종, 잘못된 날짜 형식 오류 처리 확인 |
 | `test_recommend_times` | ✅ 통과 (4개) | 영업시간·브레이크·지난 시각을 뺀 게시 후보 계산 |
-| `test_deal` | ✅ 통과 (할인 등록 부분) | 예약 게시, 즉시 게시, 잘못된 입력 5가지 오류 처리 확인. 실행 시각을 12/20 15:00, 12/23 15:30으로 바꿔 돌렸을 때 통과. 23:00 이후나 월요일에 돌리면 테스트용 가게(골냥 마트는 23:00 마감, 골냥스 베이크샵은 월요일 휴무)가 영업 종료 필터에 걸려 실패하는데, 이는 실행 시각에 따른 테스트 문제이며 서비스 동작은 의도대로입니다. 뒷부분 API 검증은 FastAPI 필요 |
+| `test_deal` | ✅ 통과 | 예약 게시, 즉시 게시, 잘못된 입력 5가지 오류 처리, 할인 등록 API의 로그인·남의 가게 차단 확인. 23:00 이후나 월요일에 돌리면 테스트용 가게(골냥 마트는 23:00 마감, 골냥스 베이크샵은 월요일 휴무)가 영업 종료 필터에 걸려 실패하는데, 이는 실행 시각에 따른 테스트 문제이며 서비스 동작은 의도대로입니다 |
 | `test_weather` | ✅ 통과 | 날씨 코드 변환, 시연용 비 예보, 실제 Open-Meteo 예보 24시간 확인 |
 | `test_promo` | ✅ 통과 | 가게 11곳 홍보글 생성(Claude 호출), 받은 가격만 쓰는지, 길이 규칙 확인 |
 | `test_recommend` | ✅ 통과 | 휴무일 안내, 영업시간 안 30분 단위 추천, 근거 3가지와 도구 호출, 지난 시각 제외 확인(Claude 호출) |
